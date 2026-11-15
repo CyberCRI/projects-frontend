@@ -240,7 +240,7 @@ export default defineLazyEventHandler(() => {
           /* HANDLE TOOLS (single source of truth for tool status) */
           const statusEvent = toolChunkToStatusEvent(chunk, conversationId)
           if (!statusEvent) {
-            if (!['on_tool_event'].includes(chunk?.event)) {
+            if (!['on_tool_event', 'on_tool_error'].includes(chunk?.event)) {
               console.error('Unknown tool event', chunk?.event)
             }
             continue
