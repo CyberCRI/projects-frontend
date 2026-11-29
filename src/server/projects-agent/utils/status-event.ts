@@ -32,6 +32,16 @@ export function thinkingEvent(conversationId: string): StatusEvent {
   }
 }
 
+// An MCP elicitation pauses the run by throwing an interrupt: not a real error
+function isGraphInterrupt(err: any) {
+  return (
+    err?.name === 'GraphInterrupt' ||
+    err?.name === 'NodeInterrupt' ||
+    err?.lc_error_code === 'GRAPH_INTERRUPT' ||
+    /interrupt/i.test(err?.constructor?.name || '')
+  )
+}
+
 // Map a langgraph "tools" stream chunk to a status event (null if it should not be shown)
 export function toolChunkToStatusEvent(chunk: any, conversationId: string): StatusEvent | null {
   let status: StatusState
@@ -43,6 +53,7 @@ export function toolChunkToStatusEvent(chunk: any, conversationId: string): Stat
       status = 'end'
       break
     case 'on_tool_error':
+      if (isGraphInterrupt(chunk.error)) return null
       status = 'error'
       break
     default:

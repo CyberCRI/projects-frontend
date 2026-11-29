@@ -61,6 +61,27 @@ const liveMessages = ref([]) // new message e.g not in history yet
 
 const chatBox = useTemplateRef('deep-chat')
 
+// elicitations
+const ELICITATION_PLACEHOLDER = '…'
+const pendingElicitation = ref(null)
+const pendingElicitationAnswer = ref(null)
+
+const answerElicitation = async (responses) => {
+  // responses = { [requestKey]: { action, content? } }
+  const interruptId = pendingElicitation.value.elicitations[0].id // TODO multiple
+  pendingElicitationAnswer.value = { [interruptId]: responses }
+  pendingElicitation.value = null
+
+  // Let Vue flush the DOM update caused by pendingElicitation = null before
+  // deep-chat submits. Otherwise a deep-chat re-render can swap the view
+  // between the submit and the streamed reply.
+  await nextTick()
+
+  // Re-read the ref at call time. Don't hold a reference taken before the
+  // flush, because deep-chat replaces `submitUserMessage` on re-render.
+  chatBox.value?.submitUserMessage({ text: ELICITATION_PLACEHOLDER }) // ignored by the interceptor, bubble hidden in onMessage
+}
+
 // const CONVERSATION_LIMIT = 50
 const addToConversation = (...args) => {
   liveMessages.value.push(...args)
@@ -93,7 +114,18 @@ if (!conversationStarted.value) {
 }
 
 const requestInterceptor = (requestDetails) => {
-  // console.log('requestInterceptor', requestDetails)
+  console.log('requestInterceptor', requestDetails)
+  // Elicitation answer: send it as-is, without touching history/conversation state
+  if (pendingElicitationAnswer.value) {
+    requestDetails.body = {
+      conversationId: conversationId.value,
+      elicitationResponses: pendingElicitationAnswer.value,
+    }
+    pendingElicitationAnswer.value = null
+    return requestDetails
+  }
+
+  // Normal message
   const requestMessage = [requestDetails.body.messages[requestDetails.body.messages.length - 1]]
   const allMessages = conversationStarted.value
     ? requestMessage
@@ -187,6 +219,26 @@ const responseInterceptor = (response) => {
       overwrite: true,
     }
   }
+
+  // elicititation
+  if (response.role === 'elicitations') {
+    pendingElicitation.value = response
+    // the "fetching data" meta bubble is stale now: the run is paused, hide it
+    if (replacedByNext) {
+      nextTick(() => {
+        const bubbles = chatBox.value?.shadowRoot?.querySelectorAll('.outer-message-container')
+        const last = bubbles?.[bubbles.length - 1]
+        if (last) last.style.display = 'none'
+      })
+    }
+    // Not a real message: don't store it, and don't let it overwrite/keep
+    // the previous meta bubble state for the resumed stream
+    replacedByNext = false
+    responseMessageAcc = ''
+    conversationId.value = response.conversationId
+    return { ...response, overwrite: false }
+  }
+
   if (!IS_STREAMED.value || response.is_done) {
     // only add complete response, not individual chunks, to live messages
     const text = IS_STREAMED.value ? response.done_text || responseMessageAcc : response.text
@@ -202,7 +254,7 @@ const responseInterceptor = (response) => {
   conversationId.value = response.conversationId
 
   // reset accumulator is last message is replaceable (tool message), else accumulate tokens
-  if (replacedByNext) responseMessageAcc = ''
+  if (replacedByNext) responseMessageAcc = response.text || ''
   else responseMessageAcc += response.text
 
   // no way to know when a true message begin, so just assume next is not overwrite
@@ -358,6 +410,14 @@ function scrollToBottom() {
 }
 
 function onMessage(event) {
+  // hide the technical placeholder user bubble sent to answer an elicitation
+  if (event?.message?.role === 'user' && event.message.text === ELICITATION_PLACEHOLDER) {
+    nextTick(() => {
+      const bubbles = chatBox.value?.shadowRoot?.querySelectorAll('.outer-message-container')
+      const last = bubbles?.[bubbles.length - 1]
+      if (last) last.style.display = 'none'
+    })
+  }
   emit('new-message', event)
   nextTick(scrollToBottom)
 }
@@ -461,6 +521,12 @@ async function exportConversation() {
     isExporting.value = false
   }
 }
+
+watch(pendingElicitation, (pending) => {
+  const root = chatBox.value?.shadowRoot
+  const input = root?.querySelector('#input')
+  if (input) input.style.display = pending ? 'none' : ''
+})
 </script>
 
 <template>
@@ -499,6 +565,15 @@ async function exportConversation() {
       <slot />
     </div>
   </deep-chat>
+
+  <div v-if="pendingElicitation" class="eliciation-form">
+    <ElicitationForm
+      :elicitation="pendingElicitation"
+      @elicitation-canceled="answerElicitation"
+      @elicitation-answered="answerElicitation"
+      @elicitation-declined="answerElicitation"
+    />
+  </div>
   <div class="action-bar">
     <LpiButton
       v-if="agentSlug && isAdmin"
