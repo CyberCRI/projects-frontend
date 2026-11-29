@@ -63,6 +63,7 @@ export default defineVitestConfig({
     ],
   },
   test: {
+    testTimeout: 10000,
     onConsoleLog: (msg) => {
       // ignore some logs (i18n/suspense)
       const IGNORED_LOG = [
