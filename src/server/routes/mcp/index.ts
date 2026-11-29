@@ -1,14 +1,21 @@
 import {
-  requireBearerAuth,
   getOAuthProtectedResourceMetadataUrl,
+  createMcpHandler,
+  requireBearerAuth,
 } from '@modelcontextprotocol/server'
-import { NodeStreamableHTTPServerTransport } from '@modelcontextprotocol/node'
 import { traceMcp } from '@/server/projects-agent/tracers/trace-mcp'
 import { verifierFactory } from '@/server/utils/token-verifier'
 import { exchangeToken } from '@/server/utils/token-exchange'
+import { toNodeHandler } from '@modelcontextprotocol/node'
 import jwtDebugInfo from '@/server/utils/token-safe-log'
 import { applyMcpCors } from '@/server/utils/mcp-cors'
 import createMCPServer from '~/mcp-server'
+
+// Serves the 2026-07-28 protocol (needed by tools asking the user for input, "elicitation":
+// they return `inputRequired(...)`), and falls back to stateless serving for 2025-era clients.
+// The server is created for each request (stateless), so no request id collision.
+const mcpHandler = toNodeHandler(createMcpHandler(createMCPServer))
+
 export default defineEventHandler(async (event) => {
   const cors = applyMcpCors(event)
   if (cors) return cors
@@ -87,47 +94,14 @@ export default defineEventHandler(async (event) => {
     }
   }
 
-  //   const eventStream = createEventStream(event)
-  // Create a new transport for each request to prevent request ID collisions
-  const transport = new NodeStreamableHTTPServerTransport({
-    sessionIdGenerator: undefined,
-    enableJsonResponse: false,
-    allowedOrigins: ['*'],
-  })
-  traceMcp('New MCP connection established')
-
-  // const body = await readBody(event)
-
-  traceMcp('MCP connection request:')
-  traceMcp(/*req.headers, req.method,*/ req.url /*body*/)
-
-  const mcpServer = createMCPServer()
-
-  //   res.on('close', () => {
-  //     transport.close()
-  //   })
-  // on h3 connection closed
-  //   req.on('connect', () => {
-  //     console.log('MCP connection opened')
-  //   })
-  res.on('close', () => {
-    traceMcp('MCP connection closed, closing transport')
-    transport.close()
-    mcpServer.close()
-  })
-
-  //   eventStream.onClosed(() => {
-  //     console.log('MCP connection closed, closing transport')
-  //     //       transport.close()
-  //   })
-
   if (exchangedToken) {
     req.headers['authorization'] = `Bearer ${exchangedToken}`
   }
 
-  await mcpServer.connect(transport)
-  await transport.handleRequest(req, res)
+  traceMcp('MCP connection request:')
+  traceMcp(req.url)
 
+  await mcpHandler(req, res)
   // return transport.handleRequest(req, res)
   // get res body
   //   return eventStream.send()
