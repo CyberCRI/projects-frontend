@@ -92,6 +92,9 @@ $form-gutter: 0.6rem;
   margin-block: 1rem;
   font-weight: 600;
   font-size: 1.1rem;
+
+  // keep the line breaks of multi-line messages (ex: content preview)
+  white-space: pre-line;
 }
 
 .field {
