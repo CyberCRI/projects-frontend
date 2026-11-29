@@ -169,6 +169,14 @@ export default defineLazyEventHandler(() => {
       handleFlush(event)
     }
 
+    // agent.getState is typed `never` because of the agent generics mess: cast it
+    async function getInterrupts(): Promise<any[]> {
+      const state = (await agent.getState(config)) as unknown as {
+        tasks?: { interrupts?: any[] }[]
+      }
+      return (state.tasks ?? []).flatMap((t) => t.interrupts ?? [])
+    }
+
     const filterSpecialTag = filterSpecialTagFactory()
     // TODO: fix typescript mess with agent.stream return type
     // TODO rethrow interrupt exception when chepointis enabled
@@ -182,8 +190,7 @@ export default defineLazyEventHandler(() => {
           'Elicitation response from client:',
           JSON.stringify(elicitationResponses, null, 2)
         )
-        const state = await agent.getState(config)
-        const pending = state.tasks.flatMap((t: any) => t.interrupts || [])
+        const pending = await getInterrupts()
         if (!pending.length) {
           throw new Error('No pending elicitation for this conversation (expired?)')
         }
@@ -285,8 +292,7 @@ export default defineLazyEventHandler(() => {
         }
       }
       // Paused on an MCP elicitation? Keep the checkpoint (briefly) and ask the client.
-      const finalState = await agent.getState(config)
-      const interrupts = finalState.tasks.flatMap((t: any) => t.interrupts || [])
+      const interrupts = await getInterrupts()
       if (interrupts.length) {
         expireThreadLater(conversationId)
         respond({
