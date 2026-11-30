@@ -21,11 +21,7 @@ const organizationCode = useOrganizationCode()
 
 const { t } = useNuxtI18n()
 
-const modulesGroup: ModulesQuery<PeopleGroupModulesKeys> = [
-  'members',
-  'subgroups',
-  'featured_projects',
-]
+const modulesGroup: ModulesQuery<PeopleGroupModulesKeys> = ['members', 'subgroups']
 
 const queryHierarchy = computed<QueryFilterGroupHierarchy>(() => ({
   modules: modulesGroup,

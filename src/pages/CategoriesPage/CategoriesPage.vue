@@ -14,9 +14,7 @@ const { t } = useNuxtI18n()
 
 const forceSearch = ref(false)
 
-if (!projectCategoriesStore._root?.value?.id) {
-  await projectCategoriesStore.getRootProjectCategory()
-}
+await projectCategoriesStore.getAllProjectCategories()
 
 const categories = computed(() => projectCategoriesStore.hierarchy)
 
@@ -43,9 +41,7 @@ const hasSearch = computed(() => {
 })
 
 watchEffect(() => {
-  if (projectCategoriesStore.all?.length === 0) {
-    forceSearch.value = true
-  }
+  forceSearch.value = !projectCategoriesStore.all?.length
 })
 </script>
 
