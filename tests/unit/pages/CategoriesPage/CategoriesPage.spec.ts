@@ -23,6 +23,10 @@ describe('CategoriesPage', () => {
     registerEndpoint(`organization/${organizationCode}/categories-hierarchy/`, () => {
       return ProjectCategoryOutputFactory.generate()
     })
+
+    registerEndpoint(`organization/${organizationCode}/category/`, () => {
+      return ProjectCategoryOutputFactory.generate()
+    })
     const wrapper = await lpiShallowMountSuspended(CategoriesPage)
     await flushPromises()
 
