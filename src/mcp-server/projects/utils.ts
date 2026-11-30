@@ -11,6 +11,24 @@ export const addIfExists = <T, Res>(key: string, obj: any, func: (data: T) => Re
   return {}
 }
 
+/**
+ * Plain text of an html string, server side
+ * (`html2Text` / `textIsEmpty` from `functs/tiptap` need the DOM and return '' on the server)
+ */
+export const htmlToText = (html: string) =>
+  html
+    .replace(/<(script|style)[\s\S]*?<\/\1>/gi, ' ')
+    .replace(/<\/(p|div|li|h[1-6]|blockquote|tr)>|<br\s*\/?>/gi, '\n')
+    .replace(/<[^>]*>/g, '')
+    .replace(/&nbsp;/gi, ' ')
+    .replace(/&amp;/gi, '&')
+    .replace(/&lt;/gi, '<')
+    .replace(/&gt;/gi, '>')
+    .replace(/&quot;/gi, '"')
+    .replace(/&#0?39;/gi, "'")
+    .replace(/\n{3,}/g, '\n\n')
+    .trim()
+
 export const tagMapPreview = (tag: TagModel) => ({
   item_type: 'tag',
   ...pick(tag, ['id', 'title', 'description']),

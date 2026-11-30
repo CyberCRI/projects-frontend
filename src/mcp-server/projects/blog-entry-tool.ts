@@ -4,29 +4,12 @@ import { /* clientAPI,*/ getProject, postBlogEntry } from 'shared-projects-front
 import { FETCH_PROJECT_SLUG_OR_ID, mapBlogEntry } from './project-tool'
 import { getUserToken, mcpOptions, resultFromTool } from './base'
 import type { McpServer } from '@modelcontextprotocol/server'
+import { htmlToText } from './utils'
 import { z } from 'zod'
 
 const TITLE_MAX_LENGTH = 200
 
 const todayDate = () => new Date().toISOString().substring(0, 10)
-
-/**
- * Plain text of an html string, server side
- * (`html2Text` / `textIsEmpty` from `functs/tiptap` need the DOM and return '' on the server)
- */
-const htmlToText = (html: string) =>
-  html
-    .replace(/<(script|style)[\s\S]*?<\/\1>/gi, ' ')
-    .replace(/<\/(p|div|li|h[1-6]|blockquote|tr)>|<br\s*\/?>/gi, '\n')
-    .replace(/<[^>]*>/g, '')
-    .replace(/&nbsp;/gi, ' ')
-    .replace(/&amp;/gi, '&')
-    .replace(/&lt;/gi, '<')
-    .replace(/&gt;/gi, '>')
-    .replace(/&quot;/gi, '"')
-    .replace(/&#0?39;/gi, "'")
-    .replace(/\n{3,}/g, '\n\n')
-    .trim()
 
 /**
  * Light cleanup of the LLM html: the editor (TipTap) drops unknown nodes anyway when the entry
@@ -62,6 +45,7 @@ export default (server: McpServer) => {
         'Requires an authenticated user who can edit the project.',
         'Write the title and content in the language of the conversation (or of the project).',
         'The content is HTML, using only simple tags: p, h2, h3, ul, ol, li, strong, em, a, blockquote, br. Images are not supported.',
+        'Once the blog entry is successfuly created, display the link (link url field in the payload) as a markdown link with the blog tile',
       ].join(' '),
       inputSchema: z.object({
         // required: the project is always decided by the LLM, never left empty
@@ -166,10 +150,19 @@ export default (server: McpServer) => {
       }
       const entry = await postBlogEntry(project.id, body, opts)
 
+      // TODO: make a composable and special purpose env (without /mcp)
+      // and use it to absolutize all url from mcp tools
+      function absoluteUrl(path) {
+        const baseUrl = useRuntimeConfig()
+          .appMcpServerUrl.replace(/\/$/, '')
+          .replace(/\/mcp$/, '')
+        return baseUrl + '/' + path.replace(/^\//, '')
+      }
+
       return {
         status: 'published',
         project: { id: project.id, slug: project.slug, title: project.title },
-        link_url: project.slug ? `/projects/${project.slug}/` : undefined,
+        link_url: project.slug ? absoluteUrl(`/projects/${project.slug}/blogs`) : undefined,
         ...mapBlogEntry(entry),
       }
     })

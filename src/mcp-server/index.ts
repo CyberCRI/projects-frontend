@@ -1,3 +1,4 @@
+import registerBlogEntryTemplateTool from './projects/blog-entry-template-tool'
 import registerOrganizationTool from './projects/organization-tool'
 import registerInstructionTool from './projects/instruction-tool'
 import registerResearcherTool from './projects/researcher-tool'
@@ -57,6 +58,8 @@ function createMCPServer() {
   registerEventTool(server)
 
   registerBlogEntryTool(server)
+
+  registerBlogEntryTemplateTool(server)
 
   return server
 }
