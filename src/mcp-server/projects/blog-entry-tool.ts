@@ -7,13 +7,8 @@ import type { McpServer } from '@modelcontextprotocol/server'
 import { z } from 'zod'
 
 const TITLE_MAX_LENGTH = 200
-const PREVIEW_MAX_LENGTH = 500
 
-// what the user answers in the confirmation form
-const confirmationSchema = z.object({
-  title: z.string().trim().min(1).max(TITLE_MAX_LENGTH),
-  publish: z.boolean(),
-})
+const todayDate = () => new Date().toISOString().substring(0, 10)
 
 /**
  * Plain text of an html string, server side
@@ -45,8 +40,14 @@ const cleanHtml = (html: string) =>
     .replace(/(href|src)\s*=\s*("\s*javascript:[^"]*"|'\s*javascript:[^']*')/gi, '')
     .trim()
 
-const truncate = (text: string, max: number) =>
-  text.length > max ? `${text.substring(0, max).trimEnd()}…` : text
+// what the user answers in the confirmation form
+const confirmationSchema = z.object({
+  title: z.string().trim().min(1).max(TITLE_MAX_LENGTH),
+  // an emptied editor is an invalid answer: the form is asked again
+  content: z.string().refine((content) => !!htmlToText(cleanHtml(content))),
+  date: z.iso.date(),
+  publish: z.boolean(),
+})
 
 export default (server: McpServer) => {
   server.registerTool(
@@ -55,7 +56,7 @@ export default (server: McpServer) => {
       title: 'Create a project blog entry',
       description: [
         'Publish a new blog entry (news post) in a project.',
-        'The user is asked to review and confirm the entry (and can fix its title) before it is published, so do NOT ask for a confirmation in the chat first: just call this tool once you have drafted the entry.',
+        'The user is asked to review and confirm the entry (and can edit its title, content and date) before it is published, so do NOT ask for a confirmation in the chat first: just call this tool once you have drafted the entry.',
         'The target project is required and is chosen by you, not by the user.',
         FETCH_PROJECT_SLUG_OR_ID,
         'Requires an authenticated user who can edit the project.',
@@ -71,9 +72,15 @@ export default (server: McpServer) => {
           ),
         title: z.string().min(1).max(TITLE_MAX_LENGTH).describe('The title of the blog entry'),
         content: z.string().min(1).describe('The content of the blog entry, as simple HTML'),
+        date: z.iso
+          .date()
+          .optional()
+          .describe(
+            'The date of the blog entry (YYYY-MM-DD). Defaults to today: only set it if the user gave a date. The user can still change it when confirming.'
+          ),
       }),
     },
-    resultFromTool(async ({ idOrSlug, title, content }, ctx) => {
+    resultFromTool(async ({ idOrSlug, title, content, date }, ctx) => {
       if (!getUserToken(ctx)) {
         throw new Error('Authentication required: you must be logged in to create a blog entry')
       }
@@ -100,15 +107,11 @@ export default (server: McpServer) => {
           return { status: 'cancelled', message: 'The user chose not to publish the blog entry.' }
         }
         // ask the user to review: the project (not editable, chosen by the LLM) is
-        // in the message, the title is editable
+        // in the message, the title, content and date are editable
         return inputRequired({
           inputRequests: {
             confirm: inputRequired.elicit({
-              message: [
-                `Publish this blog entry in the project "${project.title}" (${project.slug ?? project.id})?`,
-                '',
-                truncate(text, PREVIEW_MAX_LENGTH),
-              ].join('\n'),
+              message: `Publish this blog entry in the project "${project.title}" (${project.slug ?? project.id})?`,
               requestedSchema: {
                 type: 'object',
                 properties: {
@@ -119,13 +122,26 @@ export default (server: McpServer) => {
                     minLength: 1,
                     maxLength: TITLE_MAX_LENGTH,
                   },
+                  content: {
+                    type: 'string',
+                    title: 'Content',
+                    default: html,
+                  },
+                  date: {
+                    type: 'string',
+                    format: 'date',
+                    title: 'Date',
+                    default: date ?? todayDate(),
+                  },
                   publish: {
                     type: 'boolean',
                     title: 'Publish this blog entry',
                     default: true,
                   },
                 },
-                required: ['title', 'publish'],
+                required: ['title', 'content', 'date', 'publish'],
+                // custom widget for the form: rich text editor for the (html) content
+                'x-widgets': { content: 'html' },
               },
             }),
           },
@@ -142,8 +158,10 @@ export default (server: McpServer) => {
       const body: BlogEntryForm = {
         project_id: project.id,
         title: answer.title,
-        content: html,
-        created_at: new Date().toISOString(),
+        // the user may have edited the content: sanitize what comes back from the form
+        content: cleanHtml(answer.content),
+        // noon UTC: the day does not change whatever the timezone
+        created_at: `${answer.date}T12:00:00.000Z`,
         images_ids: [],
       }
       const entry = await postBlogEntry(project.id, body, opts)

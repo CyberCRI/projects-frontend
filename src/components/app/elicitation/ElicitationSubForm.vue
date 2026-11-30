@@ -3,9 +3,16 @@
     <p class="subform-message">{{ message }}</p>
 
     <div v-for="{ key, def } in fields" :key="key" class="field">
+      <!-- html (rich text editor) -->
+      <ElicitationHtmlField
+        v-if="isHtmlField(requestedSchema, key, def)"
+        :field-name="fieldName(key)"
+        :field-property="def"
+        :is-required="isRequired(key)"
+      />
       <!-- string -->
       <ElicitationStringField
-        v-if="isStringField(def)"
+        v-else-if="isStringField(def)"
         :field-name="fieldName(key)"
         :field-property="def"
         :is-required="isRequired(key)"
@@ -52,6 +59,7 @@
 <script setup lang="ts">
 import {
   isBooleanField,
+  isHtmlField,
   isMultiSelectField,
   isNumericField,
   isSingleSelectField,
