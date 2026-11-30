@@ -41,7 +41,7 @@ const hasSearch = computed(() => {
 })
 
 watchEffect(() => {
-  forceSearch.value = projectCategoriesStore.all?.length === 0
+  forceSearch.value = !projectCategoriesStore.all?.length
 })
 </script>
 
