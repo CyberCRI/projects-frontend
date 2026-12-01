@@ -1,30 +1,7 @@
 <script setup lang="ts">
 import RecommendationBlock from '@/components/search/Recommendations/RecommendationBlock.vue'
-import { usePermissionProject } from '~/composables/usePermissions/useProjectPermissions'
-import useOrganizationsStore from '@/stores/useOrganizations'
-import useUsersStore from '@/stores/useUsers'
-const organizationsStore = useOrganizationsStore()
-const usersStore = useUsersStore()
+
 const router = useRouter()
-
-const { canCreateProject } = usePermissionProject(null)
-
-const showOnbordingTodos = computed(() => {
-  if (!usersStore.isConnected) {
-    return false
-  }
-  if (!organizationsStore.current?.onboarding_enabled) {
-    return false
-  }
-  const status = usersStore.userFromApi?.onboarding_status || {}
-  return (
-    status.show_progress &&
-    (status.complete_profile ||
-      status.explore_projects ||
-      (status.create_project && canCreateProject.value) ||
-      status.take_tour)
-  )
-})
 
 const search = (options) => {
   router.push({ name: 'Search', query: options })
@@ -35,12 +12,7 @@ useLpiHead2({})
 
 <template>
   <div>
-    <!-- oboarding todos -->
-    <OnboardingTodoBlock v-if="showOnbordingTodos" />
-
-    <HomeHeaderConnected v-if="usersStore.isConnected" />
-    <HomeHeaderAnonymous v-else />
-
+    <HomeHeaderAnonymous />
     <div class="page-section-medium">
       <div class="search-input-container">
         <HomeSearchOptions class="search-options" @search="search" />
@@ -53,7 +25,6 @@ useLpiHead2({})
             <ProjectCategoriesDropdownElementLink :category="category" />
           </template>
         </ProjectCategoriesDropdown>
-        <HomeButtons v-if="usersStore.isConnected" />
         <LocationsLink />
         <RecommendationBlock />
       </div>

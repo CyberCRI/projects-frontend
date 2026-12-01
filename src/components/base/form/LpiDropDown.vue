@@ -38,6 +38,7 @@
 </template>
 
 <script setup lang="ts">
+import type { Option } from '~/components/base/form/LpiDropDownElementButton.vue'
 import LpiDropDownElement from '~/components/base/form/LpiDropDownElement.vue'
 import IconImage from '~/components/base/media/IconImage.vue'
 
@@ -45,7 +46,7 @@ defineEmits(['close'])
 
 const props = defineProps<{
   defaultLabel: string
-  options: any[]
+  options: Option[]
 }>()
 
 const modelValue = defineModel<number | { id: number }>()

@@ -16,6 +16,7 @@ const DEFAULT_PROJECT_PATATOID = urlPatatoid(3)
 const DEFAULT_IMAGE_PATATOID = urlPatatoid(4)
 const DEFAULT_NEWS_PATATOID = urlPatatoid(5)
 const DEFAULT_ANNOUNCEMENT_PATATOID = urlPatatoid(6)
+const DEFAULT_PATATOID = urlPatatoid(7)
 
 /**
  * Description
@@ -69,6 +70,7 @@ export {
   usePatatoid,
   usePatatoids,
   getPatatoidFile,
+  DEFAULT_PATATOID,
   DEFAULT_USER_PATATOID,
   DEFAULT_GROUP_PATATOID,
   DEFAULT_PROJECT_PATATOID,
