@@ -9,12 +9,13 @@ const router = useRouter()
 
 const { canCreateProject } = usePermissionProject(null)
 
-const organization = computed(() => organizationsStore.current)
-const loggedIn = computed(() => usersStore.isConnected)
-
 const showOnbordingTodos = computed(() => {
-  if (!loggedIn.value) return false
-  if (!organization.value?.onboarding_enabled) return false
+  if (!usersStore.isConnected) {
+    return false
+  }
+  if (!organizationsStore.current?.onboarding_enabled) {
+    return false
+  }
   const status = usersStore.userFromApi?.onboarding_status || {}
   return (
     status.show_progress &&
@@ -37,7 +38,7 @@ useLpiHead2({})
     <!-- oboarding todos -->
     <OnboardingTodoBlock v-if="showOnbordingTodos" />
 
-    <HomeHeaderConnected v-if="loggedIn" />
+    <HomeHeaderConnected v-if="usersStore.isConnected" />
     <HomeHeaderAnonymous v-else />
 
     <div class="page-section-medium">
@@ -52,7 +53,7 @@ useLpiHead2({})
             <ProjectCategoriesDropdownElementLink :category="category" />
           </template>
         </ProjectCategoriesDropdown>
-        <HomeButtons v-if="loggedIn" />
+        <HomeButtons v-if="usersStore.isConnected" />
         <LocationsLink />
         <RecommendationBlock />
       </div>

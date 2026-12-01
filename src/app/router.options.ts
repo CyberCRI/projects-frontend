@@ -62,7 +62,7 @@ const routes = ({
       // TODO: fix kc authorized rerirects to / and remove this
       path: '/dashboard',
       name: 'Dashboard',
-      component: () => import(`../pages/NewHomePage/NewHomePage.vue`),
+      component: () => import(`../pages/HomePage/NewHomePage.vue`),
       meta: {
         resetScroll: true,
       },

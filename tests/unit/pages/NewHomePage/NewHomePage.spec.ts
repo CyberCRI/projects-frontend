@@ -1,5 +1,5 @@
 import { lpiShallowMountSuspended } from '~~/tests/helpers/LpiMount'
-import NewHomePage from '~/pages/NewHomePage/NewHomePage.vue'
+import NewHomePage from '~/pages/HomePage/NewHomePage.vue'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { flushPromises } from '@vue/test-utils'
 
