@@ -196,6 +196,7 @@ const onDeleteConfirm = () => {
     :is-opened="stateModals.add"
     :query="{
       exclude_groups_in_project: project.id,
+      managed_groups: true,
     }"
     @submit="onSelectedGroup"
     @close="closeModals('add')"
