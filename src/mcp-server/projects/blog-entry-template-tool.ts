@@ -34,7 +34,7 @@ export default (server: McpServer) => {
     {
       title: 'Get a project blog entry template',
       description: [
-        'When planing creation of a blog entry for a project get the template it should follow',
+        'When planing creation of a blog entry for a project get the template it should follow. Call this before "create-blog-entry".',
         'The target project is required and is chosen by you, not by the user.',
         FETCH_PROJECT_SLUG_OR_ID,
         'Requires an authenticated user who can edit the project.',

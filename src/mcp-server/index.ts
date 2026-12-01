@@ -1,5 +1,6 @@
 import registerBlogEntryTemplateTool from './projects/blog-entry-template-tool'
 import registerOrganizationTool from './projects/organization-tool'
+import registerBlogEntryPrompt from './prompts/blog-entry-prompt'
 import registerInstructionTool from './projects/instruction-tool'
 import registerResearcherTool from './projects/researcher-tool'
 import registerBlogEntryTool from './projects/blog-entry-tool'
@@ -60,6 +61,9 @@ function createMCPServer() {
   registerBlogEntryTool(server)
 
   registerBlogEntryTemplateTool(server)
+
+  // prompts (user-invoked guides, not tools)
+  registerBlogEntryPrompt(server)
 
   return server
 }

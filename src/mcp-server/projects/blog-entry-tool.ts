@@ -39,6 +39,7 @@ export default (server: McpServer) => {
       title: 'Create a project blog entry',
       description: [
         'Publish a new blog entry (news post) in a project.',
+        'Call "get-blog-entry-template" first to follow the template of the project (the "write-blog-entry" prompt describes the full workflow).',
         'The user is asked to review and confirm the entry (and can edit its title, content and date) before it is published, so do NOT ask for a confirmation in the chat first: just call this tool once you have drafted the entry.',
         'The target project is required and is chosen by you, not by the user.',
         FETCH_PROJECT_SLUG_OR_ID,
