@@ -1,0 +1,135 @@
+<script setup lang="ts">
+import { defaultProfileSettings, useProfileSettingsForm } from '~/form/profile'
+import VisibilityButton from '~/components/base/form/VisibilityButton.vue'
+import type { UserSettingsForm } from 'shared-projects-frontend/models'
+import { patchUser } from 'shared-projects-frontend/apis'
+import Field from '~/components/base/form/Field.vue'
+import useUsersStore from '~/stores/useUsers'
+import { formEqual } from '~/form/base'
+
+withDefaults(
+  defineProps<{
+    isOpened?: boolean
+  }>(),
+  {
+    isOpened: false,
+  }
+)
+
+const emit = defineEmits<{
+  close: []
+}>()
+
+const { t } = useNuxtI18n()
+
+const userStore = useUsersStore()
+const organizationCode = useOrganizationCode()
+
+const defaultLocalForm = (): UserSettingsForm => {
+  return {
+    ...defaultProfileSettings(),
+    ...userStore.settings,
+  }
+}
+
+const { form, errors, validate, jumpToFirstError, formFieldTargetIds } = useProfileSettingsForm({
+  default: defaultLocalForm(),
+})
+const asyncing = ref(false)
+
+const isEqual = useBlockNavigation(() => formEqual(form.value, defaultLocalForm()))
+const toaster = useToaster()
+const onSubmit = async () => {
+  if (!(await validate())) {
+    return jumpToFirstError()
+  }
+  asyncing.value = true
+  return patchUser(organizationCode, userStore.id, { settings: form.value })
+    .then(() => userStore.refreshUser())
+    .then(() => emit('close'))
+    .catch(() => {
+      toaster.pushError(t('error-update'))
+    })
+    .finally(() => {
+      asyncing.value = false
+    })
+}
+</script>
+
+<template>
+  <BaseDrawer
+    :is-opened="isOpened"
+    :asyncing="asyncing"
+    :title="$t('profile.edit-settings')"
+    no-footer
+    class="small"
+  >
+    <FormPanel
+      :asyncing="asyncing"
+      :is-form-equal="isEqual"
+      @close="emit('close')"
+      @confirm="onSubmit"
+    >
+      <div class="list-container m-auto">
+        <Field
+          :label="$t('home.card.events')"
+          :errors="errors.events"
+          :data-field-target="formFieldTargetIds.events"
+        >
+          <VisibilityButton v-model="form.events" />
+        </Field>
+        <Field
+          :label="$t('home.card.news')"
+          :errors="errors.news"
+          :data-field-target="formFieldTargetIds.news"
+        >
+          <VisibilityButton v-model="form.news" />
+        </Field>
+        <Field
+          :label="$t('home.card.announcements')"
+          :errors="errors.announcements"
+          :data-field-target="formFieldTargetIds.announcements"
+        >
+          <VisibilityButton v-model="form.announcements" />
+        </Field>
+
+        <Field
+          :label="$t('home.card.publications')"
+          :errors="errors.publications"
+          :data-field-target="formFieldTargetIds.publications"
+        >
+          <VisibilityButton v-model="form.publications" />
+        </Field>
+        <Field
+          :label="$t('home.card.profiles')"
+          :errors="errors.profiles"
+          :data-field-target="formFieldTargetIds.profiles"
+        >
+          <VisibilityButton v-model="form.profiles" />
+        </Field>
+        <Field
+          :label="$t('home.card.projects')"
+          :errors="errors.projects"
+          :data-field-target="formFieldTargetIds.projects"
+        >
+          <VisibilityButton v-model="form.projects" />
+        </Field>
+
+        <Field
+          :label="$t('home.card.groups')"
+          :errors="errors.groups"
+          :data-field-target="formFieldTargetIds.groups"
+        >
+          <VisibilityButton v-model="form.groups" />
+        </Field>
+        <Field
+          :label="$t('home.card.fundings')"
+          :errors="errors.fundings"
+          :data-field-target="formFieldTargetIds.fundings"
+        >
+          <VisibilityButton v-model="form.fundings" />
+        </Field>
+      </div>
+    </FormPanel>
+  </BaseDrawer>
+</template>

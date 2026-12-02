@@ -2,8 +2,11 @@
 import HomeCard from '~/components/home/Connected/HomeCard.vue'
 import LpiButton from '~/components/base/button/LpiButton.vue'
 import TextInput from '~/components/base/form/TextInput.vue'
+import { haveChatBot } from '~/composables/haveChatBot'
 
 const { t } = useNuxtI18n()
+
+const chatBotEnabled = haveChatBot()
 
 const options = computed(() => [
   {
@@ -18,12 +21,22 @@ const options = computed(() => [
   },
 ])
 
+const router = useRouter()
 const search = ref('')
 const searchMode = ref<'chat' | 'search'>('search')
 
 const toaster = useToaster()
 const submit = () => {
-  toaster.pushInfo(`search ${searchMode.value}: ${search.value}`)
+  if (searchMode.value === 'search') {
+    router.push({
+      name: 'Search',
+      query: {
+        search: search.value,
+      },
+    })
+  } else {
+    toaster.pushInfo(`search ${searchMode.value}: ${search.value}`)
+  }
 }
 </script>
 
@@ -37,8 +50,19 @@ const submit = () => {
         class="textarea"
       />
       <div class="search-buttons">
-        <LpiSelect v-model="searchMode" :options="options" class="search-select" />
-        <LpiButton btn-icon="ArrowRight" :title="$t('common.search')" @click="submit" />
+        <LpiSelect
+          v-if="chatBotEnabled"
+          v-model="searchMode"
+          :options="options"
+          class="search-select"
+        />
+        <div v-else />
+        <LpiButton
+          class="search-submit"
+          btn-icon="ArrowRight"
+          :title="$t('common.search')"
+          @click="submit"
+        />
       </div>
     </div>
   </HomeCard>
@@ -49,7 +73,8 @@ const submit = () => {
   display: grid;
   grid-template-rows: 1fr auto;
   gap: 1rem;
-  height: 100%;
+
+  // height: 100%;
   align-content: center;
   padding: 0 1rem;
 }
@@ -71,5 +96,9 @@ const submit = () => {
 :deep(.search-select .selected-label),
 :deep(.search-select .menu-dropdown) {
   color: var(--primary-dark) !important;
+}
+
+.search-submit {
+  align-self: flex-end;
 }
 </style>

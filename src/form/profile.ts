@@ -1,6 +1,6 @@
+import type { UserForm, UserSettingsForm } from 'shared-projects-frontend/models'
 import { email, helpers, required, url } from '@vuelidate/validators'
 import { NULL_CONTENT, VALID_NAME_REGEX } from '~/functs/constants'
-import type { UserForm } from 'shared-projects-frontend/models'
 import { checkPhoneNumber, requiredContent } from '~/form/base'
 import type { Rules } from '~/interfaces/utils'
 
@@ -28,6 +28,19 @@ export const defaultProfileForm = (): UserForm => {
     location: '',
     skype: '',
     facebook: '',
+  }
+}
+
+export const defaultProfileSettings = (): UserSettingsForm => {
+  return {
+    events: true,
+    news: true,
+    announcements: true,
+    publications: true,
+    profiles: true,
+    groups: true,
+    fundings: true,
+    projects: true,
   }
 }
 
@@ -100,6 +113,13 @@ export const useProfileFormBio = (options = {}) => {
   return useForm<ProfileFormBio>({
     rules,
     default: defaultProfileFormBio(),
+    ...options,
+  })
+}
+
+export const useProfileSettingsForm = (options = {}) => {
+  return useForm<UserSettingsForm>({
+    default: defaultProfileSettings(),
     ...options,
   })
 }

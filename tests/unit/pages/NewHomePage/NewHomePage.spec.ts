@@ -1,6 +1,6 @@
 import { lpiShallowMountSuspended } from '~~/tests/helpers/LpiMount'
-import NewHomePage from '~/pages/HomePage/NewHomePage.vue'
 import { beforeEach, describe, expect, it } from 'vitest'
+import HomePage from '~/pages/HomePage/HomePage.vue'
 import { flushPromises } from '@vue/test-utils'
 
 import { ProjectCategoryOutputFactory } from '~~/tests/factories/project-category.factory'
@@ -19,7 +19,7 @@ function connectedStore(usersStore) {
   usersStore.userFromApi = usersStore.userFromToken = user
 }
 
-const router = [{ name: 'Home', path: '/', component: NewHomePage }]
+const router = [{ name: 'Home', path: '/', component: HomePage }]
 
 describe('NewHomePage', () => {
   let usersStore
@@ -33,13 +33,13 @@ describe('NewHomePage', () => {
   })
 
   it('should render NewHomePage', async () => {
-    const wrapper = await lpiShallowMountSuspended(NewHomePage, { router })
+    const wrapper = await lpiShallowMountSuspended(HomePage, { router })
 
     expect(wrapper.exists()).toBeTruthy()
   })
 
   it('should contain site header as non connected user', async () => {
-    const wrapper = await lpiShallowMountSuspended(NewHomePage, {
+    const wrapper = await lpiShallowMountSuspended(HomePage, {
       router,
     })
     // org header should be visible
@@ -60,7 +60,7 @@ describe('NewHomePage', () => {
 
   it('should contain user header as a connected user', async () => {
     connectedStore(usersStore)
-    const wrapper = await lpiShallowMountSuspended(NewHomePage, { router })
+    const wrapper = await lpiShallowMountSuspended(HomePage, { router })
     // TODO mock loadEvent and loadInstructions
     await flushPromises() // wait for data to be "loaded"
     // org header should not be visible

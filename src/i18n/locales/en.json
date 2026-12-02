@@ -987,10 +987,10 @@
     "login": "Login",
     "account-request": "Request an account",
     "new-project": "New project",
-    "short-title": {
-      "events": "Calendar",
-      "projects": "Your projects",
-      "instructions": "Instructions"
+    "cards": {
+      "events": "Events",
+      "News": "News",
+      "Announcement": "Announcements"
     },
     "create-project": "Create a project",
     "check-locations": "Check our locations",

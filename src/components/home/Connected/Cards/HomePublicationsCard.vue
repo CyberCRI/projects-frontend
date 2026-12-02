@@ -1,0 +1,53 @@
+<script setup lang="ts">
+import ResearcherDocument from '~/components/profile/modules/Documents/ResearcherDocument.vue'
+import { getPublicationsRecommendationsForUser } from '~/api/v2/recommendations.service'
+import HomeCardPreview from '~/components/home/Connected/HomeCardPreview.vue'
+import { researchDocumentSkeleton } from '~/skeletons/crisalid.skeletons'
+import { factoryPagination } from '~/skeletons/base.skeletons'
+import FetchLoader from '~/components/base/FetchLoader.vue'
+
+const props = withDefaults(
+  defineProps<{
+    limit?: number
+  }>(),
+  {
+    limit: 3,
+  }
+)
+
+const organizationCode = useOrganizationCode()
+
+const { status, data: documents } = getPublicationsRecommendationsForUser(organizationCode, {
+  paginationConfig: {
+    limit: props.limit,
+  },
+  default: () => factoryPagination(researchDocumentSkeleton, props.limit),
+})
+</script>
+
+<template>
+  <HomeCardPreview
+    :title="$t('home.cards.publications')"
+    :see-more="{ name: 'Groups' }"
+    :show-mode="false"
+  >
+    <FetchLoader :status="status" skeleton only-error>
+      <div class="list-container">
+        <ResearcherDocument
+          v-for="document in documents"
+          :key="document.id"
+          document-type="publications"
+          :document="document"
+          :similar="false"
+          class="document"
+        />
+      </div>
+    </FetchLoader>
+  </HomeCardPreview>
+</template>
+
+<style lang="scss" scoped>
+.document {
+  border: 0;
+}
+</style>

@@ -3,7 +3,7 @@ import HomeOrganizationCard from '~/components/home/Connected/Cards/HomeOrganiza
 import { usePermissionProject } from '~/composables/usePermissions/useProjectPermissions'
 import HomeContentCards from '~/components/home/Connected/Cards/HomeContentCards.vue'
 import HomeSearchCard from '~/components/home/Connected/Cards/HomeSearchCard.vue'
-import HomeCard from '~/components/home/Connected/HomeCard.vue'
+import UserSettingsDrawer from '~/components/people/UserSettingsDrawer.vue'
 import LpiButton from '~/components/base/button/LpiButton.vue'
 import useOrganizationsStore from '@/stores/useOrganizations'
 import useUsersStore from '@/stores/useUsers'
@@ -26,7 +26,7 @@ const showOnbordingTodos = computed(() => {
   )
 })
 
-const { stateModals, openModals } = useModals({
+const { stateModals, openModals, closeModals } = useModals({
   organize: false,
 })
 </script>
@@ -82,6 +82,8 @@ const { stateModals, openModals } = useModals({
 
       <HomeContentCards />
     </div>
+
+    <UserSettingsDrawer :is-opened="stateModals.organize" @close="closeModals('organize')" />
   </div>
 </template>
 
@@ -91,7 +93,7 @@ const { stateModals, openModals } = useModals({
 .home-container {
   display: grid;
   grid-template-rows: auto 48px 1fr;
-  gap: 1rem;
+  gap: 2.3rem;
 }
 
 .home-buttons {

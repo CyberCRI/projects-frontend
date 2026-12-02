@@ -1,0 +1,45 @@
+<script setup lang="ts">
+import HomeCardPreview from '~/components/home/Connected/HomeCardPreview.vue'
+import { factoryPagination } from '~/skeletons/base.skeletons'
+import FetchLoader from '~/components/base/FetchLoader.vue'
+import { eventSkeleton } from '~/skeletons/event.skeletons'
+import { getAllEvents } from '~/api/v2/event.service'
+
+const props = withDefaults(
+  defineProps<{
+    limit?: number
+  }>(),
+  {
+    limit: 3,
+  }
+)
+
+const organizationCode = useOrganizationCode()
+
+const { status, data: events } = getAllEvents(organizationCode, {
+  paginationConfig: {
+    limit: props.limit,
+  },
+  default: () => factoryPagination(eventSkeleton, props.limit),
+})
+</script>
+
+<template>
+  <HomeCardPreview
+    :title="$t('home.cards.events')"
+    :see-more="{ name: 'CalendarPage' }"
+    :show-mode="false"
+  >
+    <FetchLoader :status="status" skeleton only-error>
+      <div class="list-container list-divider">
+        <EventItem v-for="event in events" :key="event.id" :event="event" class="event" />
+      </div>
+    </FetchLoader>
+  </HomeCardPreview>
+</template>
+
+<style lang="scss" scoped>
+.event {
+  border: 0;
+}
+</style>

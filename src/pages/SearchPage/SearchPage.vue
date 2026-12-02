@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import type { QueryFilterSearch } from 'shared-projects-frontend/models'
-
 const { onboardingTrap } = useOnboardingStatus()
 const { t } = useNuxtI18n()
 

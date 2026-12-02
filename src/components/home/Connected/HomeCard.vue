@@ -12,7 +12,7 @@ const props = withDefaults(
   }
 )
 
-const backgroundColor = computed(() => {
+const backgroundcolorcss = computed(() => {
   if (props.backgroundColor.startsWith('#')) {
     return props.backgroundColor
   }
@@ -31,11 +31,12 @@ const backgroundColor = computed(() => {
 
 .card {
   border-radius: variables.$border-radius-m;
-  --border-color: v-bind(`var(--${props.color}) `);
-  --background-color: v-bind(backgroundColor);
+
+  --border-color: v-bind(`var(--${color}) `);
+  --background-color: v-bind(backgroundcolorcss);
+
   border: 2px solid var(--border-color);
   background-color: var(--background-color);
-
   width: 100%;
   height: 100%;
 }

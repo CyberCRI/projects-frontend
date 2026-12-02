@@ -1,21 +1,48 @@
 <script setup lang="ts">
-import HomeCardPreview from '~/components/home/Connected/HomeCardPreview.vue'
+import HomePublicationsCard from '~/components/home/Connected/Cards/HomePublicationsCard.vue'
+import HomeAnnouncementCard from '~/components/home/Connected/Cards/HomeAnnouncementCard.vue'
+import HomeProjectsCard from '~/components/home/Connected/Cards/HomeProjectsCard.vue'
+import HomeGroupsCard from '~/components/home/Connected/Cards/HomeGroupsCard.vue'
+import HomeEventsCard from '~/components/home/Connected/Cards/HomeEventsCard.vue'
+import HomeUsersCard from '~/components/home/Connected/Cards/HomeUsersCard.vue'
+import HomeNewsCard from '~/components/home/Connected/Cards/HomeNewsCard.vue'
+import NothingHere from '~/components/base/NothingHere.vue'
+import useUsersStore from '~/stores/useUsers'
+import { omit } from 'es-toolkit'
+
+const userStore = useUsersStore()
+
+const empty = computed(
+  () => Object.values(omit(userStore.settings, ['id'])).filter((v) => v).length === 0
+)
+
+// const isResearcher = computed(() => userStore.user?.researcher)
 </script>
 
 <template>
   <div class="home-contents">
-    <HomeCardPreview title="test-title" :to="{ name: 'Home' }" />
-    <HomeCardPreview title="test-title" :to="{ name: 'Home' }" />
-    <HomeCardPreview title="test-title" :to="{ name: 'Home' }" />
-    <HomeCardPreview title="test-title" :to="{ name: 'Home' }" />
-    <HomeCardPreview title="test-title" :to="{ name: 'Home' }" />
+    <HomeUsersCard v-if="userStore.settings.profiles" />
+    <HomeProjectsCard v-if="userStore.settings.projects" />
+    <HomeEventsCard v-if="userStore.settings.events" />
+    <HomeNewsCard v-if="userStore.settings.news" />
+    <HomeAnnouncementCard v-if="userStore.settings.announcements" />
+    <HomeGroupsCard v-if="userStore.settings.groups" />
+    <HomePublicationsCard v-if="userStore.settings.publications" />
   </div>
+  <NothingHere v-if="empty" />
 </template>
 
 <style lang="scss" scoped>
+@use '~/design/scss/variables';
+
 .home-contents {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 1rem;
+
+  @media screen and (max-width: variables.$min-desktop) {
+    display: flex;
+    flex-direction: column;
+  }
 }
 </style>

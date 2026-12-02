@@ -5,6 +5,7 @@ import type {
   ProjectForm,
   TranslatedTemplate,
 } from 'shared-projects-frontend/models'
+import type { Option } from '~/components/base/form/LpiDropDownElementButton.vue'
 import { getTemplate } from 'shared-projects-frontend/apis'
 import { useProjectTemplatesForm } from '~/form/project'
 import Field from '~/components/base/form/Field.vue'
@@ -68,6 +69,10 @@ const onChangeCategories = async (categorie: TranslatedProjectCategory) => {
     form.value.template = null
   }
 }
+
+const optionsTemplates = computed(() => {
+  return form.value.categorie.templates satisfies Option[]
+})
 </script>
 
 <template>
@@ -96,7 +101,7 @@ const onChangeCategories = async (categorie: TranslatedProjectCategory) => {
     <LpiDropDown
       v-model="form.template"
       class="w-full"
-      :options="form.categorie.templates"
+      :options="optionsTemplates"
       data-test="select-project-template"
       :default-label="$t('project.form.select-template')"
     >

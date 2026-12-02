@@ -1,0 +1,44 @@
+<script setup lang="ts">
+import ProjectRecommendationItem from '~/components/search/Recommendations/ProjectRecommendationItem.vue'
+import { getProjectsRecommendationsForUser } from '~/api/v2/recommendations.service'
+import HomeCardPreview from '~/components/home/Connected/HomeCardPreview.vue'
+import { projectSkeleton } from '~/skeletons/project.skeletons'
+import { factoryPagination } from '~/skeletons/base.skeletons'
+import FetchLoader from '~/components/base/FetchLoader.vue'
+
+const props = withDefaults(
+  defineProps<{
+    limit?: number
+  }>(),
+  {
+    limit: 3,
+  }
+)
+
+const organizationCode = useOrganizationCode()
+
+const { status, data: projects } = getProjectsRecommendationsForUser(organizationCode, {
+  paginationConfig: {
+    limit: props.limit,
+  },
+  default: () => factoryPagination(projectSkeleton, props.limit),
+})
+</script>
+
+<template>
+  <HomeCardPreview
+    :title="$t('home.cards.project-recomendation')"
+    :see-more="{ name: 'ProjectRecommendationPage' }"
+    :show-mode="false"
+  >
+    <FetchLoader :status="status" skeleton only-error>
+      <ul class="list-container">
+        <ProjectRecommendationItem
+          v-for="project in projects"
+          :key="project.id"
+          :project="project"
+        />
+      </ul>
+    </FetchLoader>
+  </HomeCardPreview>
+</template>
