@@ -8,7 +8,7 @@ const props = withDefaults(
   }>(),
   {
     backgroundColor: 'transparent',
-    color: 'primary',
+    color: 'lighter-gray',
   }
 )
 
@@ -35,9 +35,8 @@ const backgroundcolorcss = computed(() => {
   --border-color: v-bind(`var(--${color}) `);
   --background-color: v-bind(backgroundcolorcss);
 
-  border: 2px solid var(--border-color);
+  border: 1px solid var(--border-color);
   background-color: var(--background-color);
-  width: 100%;
-  height: 100%;
+  padding: 1rem;
 }
 </style>

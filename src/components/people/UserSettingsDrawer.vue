@@ -44,7 +44,16 @@ const onSubmit = async () => {
     return jumpToFirstError()
   }
   asyncing.value = true
-  return patchUser(organizationCode, userStore.id, { settings: form.value })
+  return patchUser(
+    organizationCode,
+    userStore.id,
+    { settings: form.value },
+    {
+      query: {
+        module: 'none',
+      },
+    }
+  )
     .then(() => userStore.refreshUser())
     .then(() => emit('close'))
     .catch(() => {
@@ -60,9 +69,10 @@ const onSubmit = async () => {
   <BaseDrawer
     :is-opened="isOpened"
     :asyncing="asyncing"
-    :title="$t('profile.edit-settings')"
+    :title="$t('home.organise-block')"
     no-footer
     class="small"
+    @close="$emit('close')"
   >
     <FormPanel
       :asyncing="asyncing"
@@ -72,21 +82,21 @@ const onSubmit = async () => {
     >
       <div class="list-container m-auto">
         <Field
-          :label="$t('home.card.events')"
+          :label="$t('home.cards.events')"
           :errors="errors.events"
           :data-field-target="formFieldTargetIds.events"
         >
           <VisibilityButton v-model="form.events" />
         </Field>
         <Field
-          :label="$t('home.card.news')"
+          :label="$t('home.cards.news')"
           :errors="errors.news"
           :data-field-target="formFieldTargetIds.news"
         >
           <VisibilityButton v-model="form.news" />
         </Field>
         <Field
-          :label="$t('home.card.announcements')"
+          :label="$t('home.cards.announcements')"
           :errors="errors.announcements"
           :data-field-target="formFieldTargetIds.announcements"
         >
@@ -94,21 +104,21 @@ const onSubmit = async () => {
         </Field>
 
         <Field
-          :label="$t('home.card.publications')"
+          :label="$t('home.cards.publications')"
           :errors="errors.publications"
           :data-field-target="formFieldTargetIds.publications"
         >
           <VisibilityButton v-model="form.publications" />
         </Field>
         <Field
-          :label="$t('home.card.profiles')"
+          :label="$t('home.cards.profiles')"
           :errors="errors.profiles"
           :data-field-target="formFieldTargetIds.profiles"
         >
           <VisibilityButton v-model="form.profiles" />
         </Field>
         <Field
-          :label="$t('home.card.projects')"
+          :label="$t('home.cards.projects')"
           :errors="errors.projects"
           :data-field-target="formFieldTargetIds.projects"
         >
@@ -116,14 +126,14 @@ const onSubmit = async () => {
         </Field>
 
         <Field
-          :label="$t('home.card.groups')"
+          :label="$t('home.cards.groups')"
           :errors="errors.groups"
           :data-field-target="formFieldTargetIds.groups"
         >
           <VisibilityButton v-model="form.groups" />
         </Field>
         <Field
-          :label="$t('home.card.fundings')"
+          :label="$t('home.cards.fundings')"
           :errors="errors.fundings"
           :data-field-target="formFieldTargetIds.fundings"
         >

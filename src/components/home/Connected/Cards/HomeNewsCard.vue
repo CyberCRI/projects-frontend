@@ -2,6 +2,7 @@
 import HomeCardPreview from '~/components/home/Connected/HomeCardPreview.vue'
 import { factoryPagination } from '~/skeletons/base.skeletons'
 import FetchLoader from '~/components/base/FetchLoader.vue'
+import NewPreview from '~/components/cards/NewPreview.vue'
 import { newsSkeleton } from '~/skeletons/news.skeletons'
 import { getAllNews } from '~/api/v2/news.service'
 
@@ -27,12 +28,13 @@ const { status, data: news } = getAllNews(organizationCode, {
 <template>
   <HomeCardPreview
     :title="$t('home.cards.news')"
+    :help="$t('home.cards.news-help')"
     :see-more="{ name: 'NewsListPage' }"
     :show-mode="false"
   >
     <FetchLoader :status="status" skeleton only-error>
-      <div class="list-container list-divider">
-        <NewsItem v-for="item in news" :key="item.id" :news="item" class="news" />
+      <div class="list-container">
+        <NewPreview v-for="item in news" :key="item.id" :news="item" class="news" />
       </div>
     </FetchLoader>
   </HomeCardPreview>
@@ -41,5 +43,10 @@ const { status, data: news } = getAllNews(organizationCode, {
 <style lang="scss" scoped>
 .news {
   border: 0;
+  width: 100%;
+
+  :deep(.card-container) {
+    width: 100%;
+  }
 }
 </style>

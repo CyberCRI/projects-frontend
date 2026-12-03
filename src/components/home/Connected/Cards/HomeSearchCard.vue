@@ -46,7 +46,7 @@ const submit = () => {
       <TextInput
         v-model="search"
         input-type="textarea"
-        :placeholder="$t('common.search-placeholder')"
+        :placeholder="$t('home.search-placeholder')"
         class="textarea"
       />
       <div class="search-buttons">
@@ -76,7 +76,6 @@ const submit = () => {
 
   // height: 100%;
   align-content: center;
-  padding: 0 1rem;
 }
 
 .search-buttons {
@@ -87,6 +86,10 @@ const submit = () => {
 
 :deep(.textarea textarea) {
   border: 0;
+
+  &:focus {
+    outline: none;
+  }
 }
 
 :deep(.search-select:not(.active)) {

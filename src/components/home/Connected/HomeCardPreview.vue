@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import HomeCard from '~/components/home/Connected/HomeCard.vue'
 import LpiButton from '~/components/base/button/LpiButton.vue'
+import IconImage from '~/components/base/media/IconImage.vue'
 import ToolTip from '~/components/base/ToolTip.vue'
 import type { RouteLocationRaw } from 'vue-router'
 import Title from '~/components/base/Title.vue'
@@ -36,11 +37,13 @@ defineEmits<{
           :hover="true"
           :interactive="true"
           :secondary="true"
-          :is-text-content="false"
+          :is-text-content="true"
+          placement="top"
         >
           <template #custom-content>
             {{ help }}
           </template>
+          <IconImage class="icon" name="Information" />
         </ToolTip>
       </div>
 
@@ -75,8 +78,7 @@ defineEmits<{
 <style lang="scss" scoped>
 .card-content {
   display: grid;
-  grid-template-rows: 1fr 8fr 1fr;
-  padding: 0 1rem;
+  grid-template-rows: auto 1fr auto;
   gap: 1rem;
   height: 100%;
 }
@@ -84,11 +86,12 @@ defineEmits<{
 .card-title {
   display: flex;
   justify-content: flex-start;
-  align-items: center;
+  align-items: baseline;
   gap: 0.5rem;
 
   .title {
     color: var(--primary);
+    display: inline-block;
   }
 }
 
@@ -96,5 +99,16 @@ defineEmits<{
   display: flex;
   align-items: center;
   justify-content: space-between;
+}
+
+.list-preview {
+  height: 302px;
+  overflow: scroll;
+  overflow-x: hidden;
+  padding: 0.3rem;
+}
+
+:deep(.icon) {
+  fill: var(--primary);
 }
 </style>

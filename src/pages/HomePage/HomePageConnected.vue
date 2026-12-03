@@ -27,7 +27,7 @@ const showOnbordingTodos = computed(() => {
 })
 
 const { stateModals, openModals, closeModals } = useModals({
-  organize: false,
+  organise: false,
 })
 </script>
 
@@ -71,19 +71,19 @@ const { stateModals, openModals, closeModals } = useModals({
         </div>
 
         <LpiButton
-          :label="$t('home.organize-block')"
+          :label="$t('home.organise-block')"
           secondary
           btn-icon="Pen"
-          class="white-bg"
+          class="white-bg borderless"
           data-test="empty-dashboard-create-project"
-          @click="openModals('organize')"
+          @click="openModals('organise')"
         />
       </div>
 
       <HomeContentCards />
     </div>
 
-    <UserSettingsDrawer :is-opened="stateModals.organize" @close="closeModals('organize')" />
+    <UserSettingsDrawer :is-opened="stateModals.organise" @close="closeModals('organise')" />
   </div>
 </template>
 

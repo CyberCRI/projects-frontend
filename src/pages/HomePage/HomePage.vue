@@ -6,7 +6,7 @@ const usersStore = useUsersStore()
 </script>
 
 <template>
-  <div class="home-container">
+  <div class="home-container page-section-extra-wide page-top">
     <HomePageConnected v-if="usersStore.isConnected" />
     <HomePageAnnymous v-else />
   </div>
@@ -16,8 +16,11 @@ const usersStore = useUsersStore()
 @use '~/design/scss/variables';
 
 .home-container {
-  // add 4rem padding top to avoid home-navbar
-  margin: 4rem 0;
   padding: 0 4rem;
+  margin-bottom: 1rem;
+
+  @media screen and (max-width: variables.$min-desktop) {
+    padding: 0 1rem;
+  }
 }
 </style>

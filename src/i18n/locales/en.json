@@ -989,9 +989,25 @@
     "new-project": "New project",
     "cards": {
       "events": "Events",
-      "News": "News",
-      "Announcement": "Announcements"
+      "events-help": "Discover upcoming scientific events, conferences, seminars, workshops and research-related activities connected to your fields of interest and research network.",
+      "news": "News",
+      "news-help": "Stay up to date with the latest news, discoveries, research developments and updates from researchers and institutions connected to your research fields.",
+      "announcements": "Announcements",
+      "announcements-help": "Find important announcements, opportunities, calls for participation and updates shared by researchers, teams and institutions in your research network.",
+      "publications": "Publications",
+      "publications-help": "Explore the latest scientific publications from researchers working in your fields of interest, including publications from your collaborators and research network.",
+      "groups": "Teams & profiles with your research fields",
+      "groups-help": "Discover research teams, laboratories and scientific groups working on topics related to your research interests and expertise.",
+      "projects": "Projects in your research fields",
+      "projects-help": "Explore ongoing and completed research projects related to your fields of interest, including projects involving researchers and teams from your network.",
+      "profiles": "Profiles in your research fields",
+      "profiles-help": "Discover researchers and experts whose scientific interests, expertise and research activities match your fields of interest.",
+      "fundings": "Calls for projects",
+      "fundings-help": "Find funding opportunities, grant programmes and calls for research projects relevant to your scientific fields and research activities."
     },
+    "search-placeholder": "Hello Sol, how can I help you? (ex: microbiology projects updated in the last 3 weeks)",
+    "update-profile": "Update my profile",
+    "organise-block": "Organise blocks",
     "create-project": "Create a project",
     "check-locations": "Check our locations",
     "our-locations": "Our locations",

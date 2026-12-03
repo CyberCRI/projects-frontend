@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import HomeCardPreview from '~/components/home/Connected/HomeCardPreview.vue'
+import EventPreview from '~/components/cards/EventPreview.vue'
 import { factoryPagination } from '~/skeletons/base.skeletons'
 import FetchLoader from '~/components/base/FetchLoader.vue'
 import { eventSkeleton } from '~/skeletons/event.skeletons'
@@ -27,12 +28,13 @@ const { status, data: events } = getAllEvents(organizationCode, {
 <template>
   <HomeCardPreview
     :title="$t('home.cards.events')"
+    :help="$t('home.cards.events-help')"
     :see-more="{ name: 'CalendarPage' }"
     :show-mode="false"
   >
     <FetchLoader :status="status" skeleton only-error>
-      <div class="list-container list-divider">
-        <EventItem v-for="event in events" :key="event.id" :event="event" class="event" />
+      <div class="list-container">
+        <EventPreview v-for="event in events" :key="event.id" :event="event" class="event" />
       </div>
     </FetchLoader>
   </HomeCardPreview>

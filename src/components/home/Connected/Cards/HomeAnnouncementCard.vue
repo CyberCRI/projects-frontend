@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import AnnouncementItem from '~/components/project/modules/Announcements/AnnouncementItem.vue'
 import HomeCardPreview from '~/components/home/Connected/HomeCardPreview.vue'
+import AnnouncementPreview from '~/components/cards/AnnouncementPreview.vue'
 import { announcementSkeleton } from '~/skeletons/announcement.skeletons'
 import { getAnnouncements } from '~/api/v2/announcements.service'
 import { factoryPagination } from '~/skeletons/base.skeletons'
@@ -29,12 +29,13 @@ const { status, data: announcements } = getAnnouncements(organizationCode, {
 <template>
   <HomeCardPreview
     :title="$t('home.cards.announcements')"
+    :help="$t('home.cards.announcements-help')"
     :see-more="{ name: 'CalendarPage' }"
     :show-mode="false"
   >
     <FetchLoader :status="status" skeleton only-error>
-      <div class="list-container list-divider">
-        <AnnouncementItem
+      <div class="list-container">
+        <AnnouncementPreview
           :is="NuxtLink"
           v-for="announcement in announcements"
           :key="announcement.id"

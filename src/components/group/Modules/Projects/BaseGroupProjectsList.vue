@@ -3,7 +3,7 @@ import type { TranslatedPeopleGroupModel, TranslatedProject } from 'shared-proje
 
 import { getGroupProject } from '~/api/v2/group.service'
 
-import ProjectPreview from '~/components/project/ProjectPreview.vue'
+import ProjectPreview from '~/components/cards/ProjectPreview.vue'
 
 import ProjectSelectDrawer from '~/components/drawer/Project/ProjectSelectDrawer.vue'
 import { postGroupProjects, removeGroupProject } from 'shared-projects-frontend/apis'

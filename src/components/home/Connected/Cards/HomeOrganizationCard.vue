@@ -33,7 +33,7 @@ const organizationsStore = useOrganizationsStore()
 <style lang="scss" scoped>
 .organization-card {
   display: grid;
-  grid-template-columns: 87px 1fr;
+  grid-template-columns: 130px 1fr;
   column-gap: 1rem;
   height: 100%;
   align-content: center;
@@ -47,11 +47,12 @@ const organizationsStore = useOrganizationsStore()
 
   .organizations-texts {
     overflow: hidden;
+    font-size: 1.3rem;
   }
 }
 
 .cropped-image {
   border-radius: 10px;
-  height: 87px;
+  height: 130px;
 }
 </style>

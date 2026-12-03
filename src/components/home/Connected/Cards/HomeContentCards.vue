@@ -21,13 +21,13 @@ const empty = computed(
 
 <template>
   <div class="home-contents">
-    <HomeUsersCard v-if="userStore.settings.profiles" />
-    <HomeProjectsCard v-if="userStore.settings.projects" />
-    <HomeEventsCard v-if="userStore.settings.events" />
-    <HomeNewsCard v-if="userStore.settings.news" />
-    <HomeAnnouncementCard v-if="userStore.settings.announcements" />
-    <HomeGroupsCard v-if="userStore.settings.groups" />
-    <HomePublicationsCard v-if="userStore.settings.publications" />
+    <HomeUsersCard v-if="userStore.settings.profiles" :limit="10" />
+    <HomeProjectsCard v-if="userStore.settings.projects" :limit="10" />
+    <HomeEventsCard v-if="userStore.settings.events" :limit="10" />
+    <HomeNewsCard v-if="userStore.settings.news" :limit="10" />
+    <HomeAnnouncementCard v-if="userStore.settings.announcements" :limit="10" />
+    <HomeGroupsCard v-if="userStore.settings.groups" :limit="10" />
+    <HomePublicationsCard v-if="userStore.settings.publications" :limit="10" />
   </div>
   <NothingHere v-if="empty" />
 </template>
@@ -41,8 +41,11 @@ const empty = computed(
   gap: 1rem;
 
   @media screen and (max-width: variables.$min-desktop) {
-    display: flex;
-    flex-direction: column;
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  @media screen and (max-width: variables.$min-tablet) {
+    grid-template-columns: 1fr;
   }
 }
 </style>

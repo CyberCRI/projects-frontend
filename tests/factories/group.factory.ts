@@ -5,6 +5,7 @@ import type {
   GroupModelInput,
 } from 'shared-projects-frontend/models'
 import { BaseTranslatedLocationModelFactory } from './location.factory'
+import { TranslatedTagFactory } from '~~/tests/factories/tag.factory'
 import { OrganizationOutputFactory } from './organization.factory'
 import { createFactory } from 'faker-create-factory'
 import { ImageFactory } from './image.factory'
@@ -55,6 +56,7 @@ export const peopleGroupFactory = createFactory<PeopleGroupModel>((faker) => ({
 
 export const groupTranslatedFactory = createFactory<TranslatedPeopleGroupModel>((faker) => ({
   ...peopleGroupFactory.generate(),
+  tags: TranslatedTagFactory.generateMany(3),
   locations: BaseTranslatedLocationModelFactory.generateMany(3),
   $t: {
     name: faker.name.title(),

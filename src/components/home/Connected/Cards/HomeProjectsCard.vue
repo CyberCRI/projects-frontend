@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import ProjectRecommendationItem from '~/components/search/Recommendations/ProjectRecommendationItem.vue'
 import { getProjectsRecommendationsForUser } from '~/api/v2/recommendations.service'
 import HomeCardPreview from '~/components/home/Connected/HomeCardPreview.vue'
+import ProjectPreview from '~/components/cards/ProjectPreview.vue'
 import { projectSkeleton } from '~/skeletons/project.skeletons'
 import { factoryPagination } from '~/skeletons/base.skeletons'
 import FetchLoader from '~/components/base/FetchLoader.vue'
@@ -27,18 +27,26 @@ const { status, data: projects } = getProjectsRecommendationsForUser(organizatio
 
 <template>
   <HomeCardPreview
-    :title="$t('home.cards.project-recomendation')"
+    :title="$t('home.cards.projects')"
+    :help="$t('home.cards.projects-help')"
     :see-more="{ name: 'ProjectRecommendationPage' }"
     :show-mode="false"
   >
     <FetchLoader :status="status" skeleton only-error>
       <ul class="list-container">
-        <ProjectRecommendationItem
+        <ProjectPreview
           v-for="project in projects"
           :key="project.id"
           :project="project"
+          class="project"
         />
       </ul>
     </FetchLoader>
   </HomeCardPreview>
 </template>
+
+<style lang="scss" scoped>
+.project {
+  border: 0;
+}
+</style>

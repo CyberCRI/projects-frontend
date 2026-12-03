@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import BaseModuleHeader from '~/components/modules/BaseModuleHeader.vue'
 import type { TranslatedProject } from 'shared-projects-frontend/models'
-import ProjectPreview from '~/components/project/ProjectPreview.vue'
+import ProjectPreview from '~/components/cards/ProjectPreview.vue'
 import SectionHeader from '~/components/base/SectionHeader.vue'
 import FetchLoader from '@/components/base/FetchLoader.vue'
 
