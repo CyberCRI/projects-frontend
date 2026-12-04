@@ -2,12 +2,11 @@
 import HomeCard from '~/components/home/Connected/HomeCard.vue'
 import LpiButton from '~/components/base/button/LpiButton.vue'
 import TextInput from '~/components/base/form/TextInput.vue'
-import { haveChatBot } from '~/composables/haveChatBot'
 import useUsersStore from '~/stores/useUsers'
 
 const { t } = useNuxtI18n()
 
-const chatBotEnabled = haveChatBot()
+const chatBotStore = useChatBot()
 const userStore = useUsersStore()
 
 const options = computed(() => [
@@ -27,7 +26,6 @@ const router = useRouter()
 const search = ref('')
 const searchMode = ref<'chat' | 'search'>('search')
 
-const toaster = useToaster()
 const submit = () => {
   if (searchMode.value === 'search') {
     router.push({
@@ -37,7 +35,7 @@ const submit = () => {
       },
     })
   } else {
-    toaster.pushInfo(`search ${searchMode.value}: ${search.value}`)
+    chatBotStore.openWithConversation(search.value)
   }
 }
 </script>
@@ -53,7 +51,7 @@ const submit = () => {
       />
       <div class="search-buttons">
         <LpiSelect
-          v-if="chatBotEnabled"
+          v-if="chatBotStore.chatBotEnabled"
           v-model="searchMode"
           :options="options"
           class="search-select"
