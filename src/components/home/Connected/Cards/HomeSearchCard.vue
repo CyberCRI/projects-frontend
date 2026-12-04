@@ -3,10 +3,12 @@ import HomeCard from '~/components/home/Connected/HomeCard.vue'
 import LpiButton from '~/components/base/button/LpiButton.vue'
 import TextInput from '~/components/base/form/TextInput.vue'
 import { haveChatBot } from '~/composables/haveChatBot'
+import useUsersStore from '~/stores/useUsers'
 
 const { t } = useNuxtI18n()
 
 const chatBotEnabled = haveChatBot()
+const userStore = useUsersStore()
 
 const options = computed(() => [
   {
@@ -46,7 +48,7 @@ const submit = () => {
       <TextInput
         v-model="search"
         input-type="textarea"
-        :placeholder="$t('home.search-placeholder')"
+        :placeholder="$t('home.search-placeholder', { given_name: userStore.user.given_name })"
         class="textarea"
       />
       <div class="search-buttons">

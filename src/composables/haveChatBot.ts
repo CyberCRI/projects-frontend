@@ -19,7 +19,8 @@ export const haveChatBot = () => {
     return (
       runtime.public.appChatbotEnabled &&
       usersStore.isConnected &&
-      organizationStore.current?.chat_url
+      (runtime.public.appChatbotEnabled ||
+        (organizationStore.current?.chat_button_text && organizationStore.current?.chat_url))
     )
   })
 
