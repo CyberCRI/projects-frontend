@@ -31,6 +31,13 @@
         </span>
       </time>
     </template>
+
+    <template #tags>
+      <div class="element-info skeletons-background">
+        <IconImage class="icon-small" name="Calendar" />
+        <DisplayDate :date="[event.start_date, event.end_date]" />
+      </div>
+    </template>
   </BaseCard>
 </template>
 
@@ -95,5 +102,10 @@ const isRunning = computed(() => {
   .year {
     opacity: 0.7;
   }
+}
+
+.element-info {
+  display: grid;
+  grid-template-columns: auto 1fr;
 }
 </style>

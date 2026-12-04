@@ -1005,7 +1005,8 @@
       "fundings": "Calls for projects",
       "fundings-help": "Find funding opportunities, grant programmes and calls for research projects relevant to your scientific fields and research activities."
     },
-    "search-placeholder": "Hello {given_name}, how can I help you? (ex: microbiology projects updated in the last 3 weeks)",
+    "search-placeholder": "Hello {given_name}, how can I help you? (ex: projects name, laboratory name ...)",
+    "search-chat-placeholder": "Hello {given_name}, how can I help you? (ex: microbiology projects updated in the last 3 weeks ...)",
     "update-profile": "Update my profile",
     "organise-block": "Organise blocks",
     "create-project": "Create a project",

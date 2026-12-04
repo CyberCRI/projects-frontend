@@ -13,22 +13,26 @@
 
       <div class="card-info">
         <div class="card-texts">
-          <h3 class="skeletons-text text-ellipsis">{{ title }}</h3>
-          <pre v-if="shortContent" class="skeletons-text text-ellipsis">{{ shortContent }}</pre>
-          <pre class="skeletons-text text-ellipsis">{{ sanitizeContent }}</pre>
+          <h3 class="skeletons-text text-ellipsis" :title="title">{{ title }}</h3>
+          <pre v-if="shortContent" class="skeletons-text text-ellipsis" :title="shortContent">{{
+            shortContent
+          }}</pre>
+          <pre class="skeletons-text text-ellipsis" :title="sanitizeContent">{{
+            sanitizeContent
+          }}</pre>
         </div>
-        <div class="card-tags">
-          <!-- @vue-expect-error tagList is not typed -->
-          <TagsList :tags="tags" :to="toTags" />
-        </div>
+        <slot name="tags">
+          <div v-if="tags?.length" class="card-tags">
+            <!-- @vue-expect-error tagList is not typed -->
+            <TagsList :tags="tags" :to="toTags" />
+          </div>
+        </slot>
+        <DateTime v-if="date" :date="date" class="card-date" />
       </div>
     </NuxtLink>
     <div v-if="extra" class="card-extra">
       <slot name="action">
         <slot name="extra" />
-        <time v-if="date" class="card-date skeletons-text" :datetime="date.toString()">
-          {{ dateShow }}
-        </time>
       </slot>
     </div>
   </div>
@@ -37,6 +41,7 @@
 <script setup lang="ts">
 import type { ImageModel, TranslatedTag } from 'shared-projects-frontend/models'
 import TagsList from '~/components/tags/TagsList.vue'
+import DateTime from '~/components/base/DateTime.vue'
 import type { RouteLocationRaw } from 'vue-router'
 import { html2Text } from '~/functs/tiptap'
 
@@ -66,9 +71,7 @@ const props = withDefaults(
   }
 )
 
-const { locale } = useNuxtI18n()
 const tags = computed(() => (props.tags ?? []).slice(0, 3))
-const dateShow = computed(() => new Date(props.date).toLocaleDateString(locale.value))
 
 const sanitizeContent = computed(() => html2Text(props.content))
 </script>
@@ -84,7 +87,7 @@ const sanitizeContent = computed(() => html2Text(props.content))
   z-index: 2;
 
   &.extra {
-    grid-template-columns: 1fr 87px;
+    grid-template-columns: 1fr auto;
   }
 }
 
@@ -106,7 +109,7 @@ const sanitizeContent = computed(() => html2Text(props.content))
 
 .card-info {
   display: grid;
-  grid-template-rows: 1fr auto;
+  grid-template-rows: 1fr auto auto;
   gap: 0.2rem;
 
   .card-texts {
@@ -114,14 +117,14 @@ const sanitizeContent = computed(() => html2Text(props.content))
   }
 }
 
+.card-date {
+  text-align: start;
+}
+
 .card-extra {
   display: grid;
   grid-template-rows: 1fr auto;
   place-items: baseline end;
-
-  .card-date {
-    align-self: flex-end;
-  }
 
   .icon {
     width: variables.pxtorem(30px);

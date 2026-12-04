@@ -47,7 +47,7 @@ defineEmits<{
         </ToolTip>
       </div>
 
-      <div class="list-preview">
+      <div class="list-preview hide-scrollbar">
         <slot />
       </div>
 

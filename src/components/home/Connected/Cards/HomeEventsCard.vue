@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import HomeCardPreview from '~/components/home/Connected/HomeCardPreview.vue'
+import type { QueryFilterEvent } from 'shared-projects-frontend/models'
 import EventPreview from '~/components/cards/EventPreview.vue'
 import { factoryPagination } from '~/skeletons/base.skeletons'
 import FetchLoader from '~/components/base/FetchLoader.vue'
 import { eventSkeleton } from '~/skeletons/event.skeletons'
 import { getAllEvents } from '~/api/v2/event.service'
+import { nowDate } from '~/functs/date'
 
 const props = withDefaults(
   defineProps<{
@@ -16,8 +18,14 @@ const props = withDefaults(
 )
 
 const organizationCode = useOrganizationCode()
+const now = nowDate()
 
+const query = ref<QueryFilterEvent>({
+  ordering: 'start_date',
+  from_date: now.toISOString(),
+})
 const { status, data: events } = getAllEvents(organizationCode, {
+  query,
   paginationConfig: {
     limit: props.limit,
   },

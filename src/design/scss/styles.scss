@@ -16,6 +16,15 @@
   }
 }
 
+.hide-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
 // shadow effect on hover
 
 $shadow-hover-duration: 0.3s;

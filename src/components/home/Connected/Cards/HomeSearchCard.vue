@@ -38,6 +38,17 @@ const submit = () => {
     chatBotStore.openWithConversation(search.value)
   }
 }
+
+const searchPlaceholder = computed(() => {
+  switch (searchMode.value) {
+    case 'chat':
+      return $t('home.search-chat-placeholder', { given_name: userStore.user.given_name })
+    case 'search':
+      return $t('home.search-placeholder', { given_name: userStore.user.given_name })
+    default:
+      return ''
+  }
+})
 </script>
 
 <template>
@@ -46,7 +57,7 @@ const submit = () => {
       <TextInput
         v-model="search"
         input-type="textarea"
-        :placeholder="$t('home.search-placeholder', { given_name: userStore.user.given_name })"
+        :placeholder="searchPlaceholder"
         class="textarea"
       />
       <div class="search-buttons">

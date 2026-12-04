@@ -24,6 +24,6 @@ withDefaults(
     news: TranslatedNews
     extra?: boolean
   }>(),
-  { extra: true }
+  { extra: false }
 )
 </script>

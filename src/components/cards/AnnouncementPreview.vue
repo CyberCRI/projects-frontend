@@ -32,7 +32,7 @@ const props = withDefaults(
     project?: TranslatedProject
     extra?: boolean
   }>(),
-  { extra: true, project: null }
+  { extra: false, project: null }
 )
 
 const { t } = useNuxtI18n()
