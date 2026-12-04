@@ -28,6 +28,7 @@ const { status, data: announcements } = getAnnouncements(organizationCode, {
 
 <template>
   <HomeCardPreview
+    v-if="announcements.length"
     :title="$t('home.cards.announcements')"
     :help="$t('home.cards.announcements-help')"
     :see-more="{ name: 'CalendarPage' }"

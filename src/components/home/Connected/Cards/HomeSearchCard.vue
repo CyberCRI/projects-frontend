@@ -13,12 +13,12 @@ const userStore = useUsersStore()
 const options = computed(() => [
   {
     id: 0,
-    label: t('search.search'),
+    label: t('search.search-title'),
     value: 'search',
   },
   {
     id: 1,
-    label: t('search.chat'),
+    label: t('search.search-chat'),
     value: 'chat',
   },
 ])

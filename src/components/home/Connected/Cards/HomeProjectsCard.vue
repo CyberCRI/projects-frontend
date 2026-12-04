@@ -27,6 +27,7 @@ const { status, data: projects } = getProjectsRecommendationsForUser(organizatio
 
 <template>
   <HomeCardPreview
+    v-if="projects.length"
     :title="$t('home.cards.projects')"
     :help="$t('home.cards.projects-help')"
     :see-more="{ name: 'ProjectRecommendationPage' }"

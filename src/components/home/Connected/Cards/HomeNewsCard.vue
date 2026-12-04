@@ -27,6 +27,7 @@ const { status, data: news } = getAllNews(organizationCode, {
 
 <template>
   <HomeCardPreview
+    v-if="news.length"
     :title="$t('home.cards.news')"
     :help="$t('home.cards.news-help')"
     :see-more="{ name: 'NewsListPage' }"

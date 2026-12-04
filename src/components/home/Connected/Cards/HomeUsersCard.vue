@@ -30,6 +30,7 @@ const { status, data: users } = getUsersRecommendationsForUser(organizationCode,
 
 <template>
   <HomeCardPreview
+    v-if="users.length"
     :title="$t('home.cards.profiles')"
     :help="$t('home.cards.profiles-help')"
     :see-more="{ name: 'UserRecommendationPage' }"

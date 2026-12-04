@@ -27,6 +27,7 @@ const { status, data: groups } = getGroupsRecommendationsForUser(organizationCod
 
 <template>
   <HomeCardPreview
+    v-if="groups.length"
     :title="$t('home.cards.groups')"
     :help="$t('home.cards.groups-help')"
     :see-more="{ name: 'Groups' }"

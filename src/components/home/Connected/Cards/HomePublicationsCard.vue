@@ -27,6 +27,7 @@ const { status, data: documents } = getPublicationsRecommendationsForUser(organi
 
 <template>
   <HomeCardPreview
+    v-if="documents.length"
     :title="$t('home.cards.publications')"
     :help="$t('home.cards.publications-help')"
     :see-more="{ name: 'Groups' }"

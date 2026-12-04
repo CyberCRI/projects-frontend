@@ -27,6 +27,7 @@ const { status, data: events } = getAllEvents(organizationCode, {
 
 <template>
   <HomeCardPreview
+    v-if="events.length"
     :title="$t('home.cards.events')"
     :help="$t('home.cards.events-help')"
     :see-more="{ name: 'CalendarPage' }"
