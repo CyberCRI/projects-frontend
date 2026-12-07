@@ -463,18 +463,37 @@ const routes = ({
         resetScroll: true,
       },
     },
+    // all recomendations pages from user connected
     {
       path: '/recommendations/projects',
       name: 'ProjectRecommendationPage',
-      component: () => import('../pages/ProjectRecommendationPage/ProjectRecommendationPage.vue'),
+      component: () => import('../pages/Recommendations/ProjectRecommendationPage.vue'),
       meta: {
         resetScroll: true,
       },
     },
     {
-      path: '/recommendations/people',
+      path: '/recommendations/users',
       name: 'UserRecommendationPage',
-      component: () => import('../pages/UserRecommendationPage/UserRecommendationPage.vue'),
+      component: () => import('../pages/Recommendations/UserRecommendationPage.vue'),
+      meta: {
+        resetScroll: true,
+        requiresAuth: true,
+      },
+    },
+    {
+      path: '/recommendations/groups',
+      name: 'GroupRecommendationPage',
+      component: () => import('../pages/Recommendations/GroupRecommendationPage.vue'),
+      meta: {
+        resetScroll: true,
+        requiresAuth: true,
+      },
+    },
+    {
+      path: '/recommendations/publications',
+      name: 'PublicationRecommendationPage',
+      component: () => import('../pages/Recommendations/PublicationRecommendationPage.vue'),
       meta: {
         resetScroll: true,
         requiresAuth: true,

@@ -1,4 +1,4 @@
-import UserRecommendationPage from '~/pages/UserRecommendationPage/UserRecommendationPage.vue'
+import UserRecommendationPage from '~/pages/Recommendations/UserRecommendationPage.vue'
 import { lpiMountSuspended } from '~~/tests/helpers/LpiMount'
 
 import { PaginationsFactory } from '~~/tests/factories/paginations.factory'

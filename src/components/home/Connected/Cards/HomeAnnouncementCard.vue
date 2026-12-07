@@ -31,7 +31,7 @@ const { status, data: announcements } = getAnnouncements(organizationCode, {
     v-if="announcements.length"
     :title="$t('home.cards.announcements')"
     :help="$t('home.cards.announcements-help')"
-    :see-more="{ name: 'CalendarPage' }"
+    :see-more="{ name: 'AnnouncementsPage' }"
     :show-mode="false"
   >
     <FetchLoader :status="status" skeleton only-error>

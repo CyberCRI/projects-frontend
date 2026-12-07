@@ -30,7 +30,7 @@ const { status, data: groups } = getGroupsRecommendationsForUser(organizationCod
     v-if="groups.length"
     :title="$t('home.cards.groups')"
     :help="$t('home.cards.groups-help')"
-    :see-more="{ name: 'Groups' }"
+    :see-more="{ name: 'GroupRecommendationPage' }"
     :show-mode="false"
   >
     <FetchLoader :status="status" skeleton only-error>

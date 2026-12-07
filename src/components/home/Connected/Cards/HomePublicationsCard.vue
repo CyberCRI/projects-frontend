@@ -21,6 +21,9 @@ const { status, data: documents } = getPublicationsRecommendationsForUser(organi
   paginationConfig: {
     limit: props.limit,
   },
+  query: {
+    serializer: 'light',
+  },
   default: () => factoryPagination(researchDocumentSkeleton, props.limit),
 })
 </script>
@@ -30,7 +33,7 @@ const { status, data: documents } = getPublicationsRecommendationsForUser(organi
     v-if="documents.length"
     :title="$t('home.cards.publications')"
     :help="$t('home.cards.publications-help')"
-    :see-more="{ name: 'Groups' }"
+    :see-more="{ name: 'PublicationRecommendationPage' }"
     :show-mode="false"
   >
     <FetchLoader :status="status" skeleton only-error>

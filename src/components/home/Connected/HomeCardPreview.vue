@@ -8,7 +8,7 @@ import Title from '~/components/base/Title.vue'
 
 withDefaults(
   defineProps<{
-    seeMore: RouteLocationRaw
+    seeMore?: RouteLocationRaw
     mode?: 'summary' | 'list'
     title: string
     help?: string
@@ -18,6 +18,7 @@ withDefaults(
     mode: 'summary',
     help: null,
     showMode: true,
+    seeMore: null,
   }
 )
 
@@ -51,8 +52,14 @@ defineEmits<{
         <slot />
       </div>
 
-      <div class="card-footer">
-        <LpiButton secondary :to="seeMore" btn-icon="ArrowRight" :label="$t('common.see-all')" />
+      <div v-if="seeMore || showMode" class="card-footer">
+        <LpiButton
+          v-if="seeMore"
+          secondary
+          :to="seeMore"
+          btn-icon="ArrowRight"
+          :label="$t('common.see-all')"
+        />
 
         <template v-if="showMode">
           <LpiButton

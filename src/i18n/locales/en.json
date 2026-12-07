@@ -2610,7 +2610,13 @@
     "projects": {
       "title": "Recommended projects"
     },
-    "people": {
+    "publications": {
+      "title": "Recommended publications"
+    },
+    "groups": {
+      "title": "Recommended groups"
+    },
+    "users": {
       "title": "Recommended persons"
     }
   },
