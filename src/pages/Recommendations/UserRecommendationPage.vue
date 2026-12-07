@@ -9,6 +9,9 @@ import { userSkeleton } from '~/skeletons/user.skeletons'
 
 const organizationCode = useOrganizationCode()
 const { status, data, pagination } = getUsersRecommendationsForUser(organizationCode, {
+  query: {
+    modules: 'none',
+  },
   default: () => factoryPagination(userSkeleton, 10),
 })
 </script>

@@ -12,6 +12,9 @@ const {
   data: documents,
   pagination,
 } = getPublicationsRecommendationsForUser(organizationCode, {
+  query: {
+    modules: 'none',
+  },
   default: () => factoryPagination(researchDocumentSkeleton),
 })
 </script>
