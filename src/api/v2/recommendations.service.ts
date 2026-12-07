@@ -1,5 +1,4 @@
 import {
-  getRandomProjectsRecommendationsForUser as fetchRandomProjectsRecommendationsForUser,
   getRecommendationsUsers as fetchRecommendationsUsers,
   getRecommendationsProjects as fetchRecommendationsProjects,
   getRecommendationsGroups as fetchRecommendationsGroups,
@@ -7,26 +6,23 @@ import {
 } from 'shared-projects-frontend/apis'
 import type {
   OrganizationModel,
-  QueryFilterDocument,
-  QueryFilterGroup,
-  QueryFilterProject,
-  QueryFilterRecomendation,
-  QueryFilterUser,
+  QueryFilterRecommendationDocument,
+  QueryFilterRecommendationGroup,
+  QueryFilterRecommendationProject,
+  QueryFilterRecommendationUser,
 } from 'shared-projects-frontend/models'
-import type { UseAsyncApiConfig, UseAsyncPaginationApiConfig } from '@/api/v2/base.service'
+import type { UseAsyncPaginationApiConfig } from '@/api/v2/base.service'
 import type { RefOrRaw } from '~/interfaces/utils'
 import { onlyRefs } from '@/functs/onlyRefs'
 
 const DEFAULT_CONFIG = {}
 
-type Config = UseAsyncApiConfig<QueryFilterRecomendation>
-
 export const getProjectsRecommendationsForUser = (
   organizationCode: RefOrRaw<OrganizationModel['code']>,
-  config: UseAsyncPaginationApiConfig<QueryFilterProject> = {}
+  config: UseAsyncPaginationApiConfig<QueryFilterRecommendationProject> = {}
 ) => {
   const { translateProjects } = useAutoTranslate()
-  const key = computed(() => `${unref(organizationCode)}::user-recomendations-projects`)
+  const key = computed(() => `${unref(organizationCode)}::recommendations::projects`)
 
   return useAsyncPaginationAPI(
     key,
@@ -43,34 +39,12 @@ export const getProjectsRecommendationsForUser = (
   )
 }
 
-export const getRandomProjectsRecommendationsForUser = (
-  organizationCode: RefOrRaw<OrganizationModel['code']>,
-  config: Config = {}
-) => {
-  const { translateProjects } = useAutoTranslate()
-  const key = computed(() => `${unref(organizationCode)}::user-recomendations-projects-random`)
-
-  return useAsyncAPI(
-    key,
-    ({ config }) =>
-      fetchRandomProjectsRecommendationsForUser(unref(organizationCode), {
-        ...DEFAULT_CONFIG,
-        ...config,
-      }),
-    {
-      translate: translateProjects,
-      watch: onlyRefs([organizationCode]),
-      ...config,
-    }
-  )
-}
-
 export const getUsersRecommendationsForUser = (
   organizationCode: RefOrRaw<OrganizationModel['code']>,
-  config: UseAsyncPaginationApiConfig<QueryFilterUser> = {}
+  config: UseAsyncPaginationApiConfig<QueryFilterRecommendationUser> = {}
 ) => {
   const { translateUsers } = useAutoTranslate()
-  const key = computed(() => `${unref(organizationCode)}::user-recomendations-users`)
+  const key = computed(() => `${unref(organizationCode)}::recommendations::users`)
 
   return useAsyncPaginationAPI(
     key,
@@ -87,36 +61,12 @@ export const getUsersRecommendationsForUser = (
   )
 }
 
-export const getRandomUsersRecommendationsForUser = (
-  organizationCode: RefOrRaw<OrganizationModel['code']>,
-  config: Config = {}
-) => {
-  const { translateUsers } = useAutoTranslate()
-  const key = computed(() => `${unref(organizationCode)}::user-recomendations-users-random`)
-
-  return useAsyncAPI(
-    key,
-    ({ config }) =>
-      fetchRecommendationsUsers(unref(organizationCode), {
-        ...DEFAULT_CONFIG,
-        ...config,
-      }),
-    {
-      translate: translateUsers,
-      watch: onlyRefs([organizationCode]),
-      ...config,
-    }
-  )
-}
-
-// new
-
 export const getGroupsRecommendationsForUser = (
   organizationCode: RefOrRaw<OrganizationModel['code']>,
-  config: UseAsyncPaginationApiConfig<QueryFilterGroup> = {}
+  config: UseAsyncPaginationApiConfig<QueryFilterRecommendationGroup> = {}
 ) => {
   const { translateGroups } = useAutoTranslate()
-  const key = computed(() => `${unref(organizationCode)}::recomendations::groups`)
+  const key = computed(() => `${unref(organizationCode)}::recommendations::groups`)
 
   return useAsyncPaginationAPI(
     key,
@@ -135,10 +85,10 @@ export const getGroupsRecommendationsForUser = (
 
 export const getPublicationsRecommendationsForUser = (
   organizationCode: RefOrRaw<OrganizationModel['code']>,
-  config: UseAsyncPaginationApiConfig<QueryFilterDocument> = {}
+  config: UseAsyncPaginationApiConfig<QueryFilterRecommendationDocument> = {}
 ) => {
   const { translateResearcherDocuments } = useAutoTranslate()
-  const key = computed(() => `${unref(organizationCode)}::recomendations::publications`)
+  const key = computed(() => `${unref(organizationCode)}::recommendations::publications`)
 
   return useAsyncPaginationAPI(
     key,

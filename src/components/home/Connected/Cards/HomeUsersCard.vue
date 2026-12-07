@@ -21,9 +21,6 @@ const { status, data: users } = getUsersRecommendationsForUser(organizationCode,
   paginationConfig: {
     limit: props.limit,
   },
-  query: {
-    ordering: '?',
-  },
   default: () => factoryPagination(userSkeleton, props.limit),
 })
 </script>

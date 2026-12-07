@@ -17,7 +17,7 @@
         section: 'people',
       },
     }"
-    :content="user.$t.short_description"
+    :content="content"
     :extra="extra"
   />
 </template>
@@ -26,6 +26,7 @@
 import type { TranslatedUserModel } from 'shared-projects-frontend/models'
 import { useUserFullName } from '~/composables/user/useUserFullName'
 import BaseCard from '~/components/cards/BaseCard.vue'
+import { getFirstTextNotEmpty } from '~/functs/tiptap'
 
 const props = withDefaults(
   defineProps<{
@@ -44,4 +45,8 @@ const tags = computed(() => {
   }
   return []
 })
+
+const content = computed(
+  () => getFirstTextNotEmpty([props.user.$t.short_description, props.user.$t.description]) || ''
+)
 </script>
