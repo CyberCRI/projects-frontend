@@ -30,7 +30,7 @@ withDefaults(
       <SectionHeader :title="title" :quantity="pagination.count.value" :has-button="false" />
     </BaseModuleHeader>
 
-    <ul class="project-list list-divider">
+    <ul class="project-list list-divider my4">
       <li v-for="project in projects" :key="project.id">
         <ProjectPreview :project="project" />
       </li>

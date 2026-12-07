@@ -97,7 +97,7 @@ const onDeleteConfirm = () => {
       @add="openModals('add')"
     />
     <ul class="project-list list-divider">
-      <li v-for="project in data" :key="project.id">
+      <li v-for="project in data" :key="project.id" class="my4">
         <ProjectPreview :project="project">
           <template v-if="editable" #action>
             <ContextActionMenuInline can-delete @delete="onDelete(project)" />
