@@ -1,16 +1,21 @@
 <script lang="ts" setup>
-withDefaults(
+import { defineTempoaryModel } from '~/composables/defineTempoaryModel'
+
+const props = withDefaults(
   defineProps<{
     pagination?: Pagination
+    autoFusion?: boolean
   }>(),
   {
     pagination: null,
+    autoFusion: true,
   }
 )
 
-const search = defineModel<string>({ default: '' })
+const parentModel = defineModel<string>({ default: '' })
+const { model: search, fusion } = defineTempoaryModel(parentModel, { autoFusion: props.autoFusion })
 
-const deleteSearch = () => (search.value = '')
+const deleteSearch = () => fusion('')
 
 const emit = defineEmits<{
   search: []
@@ -22,6 +27,11 @@ const LIMIT_OPTIONS = [
   { value: 50, label: '50' },
   { value: 100, label: '100' },
 ]
+
+const onSearch = () => {
+  fusion()
+  emit('search')
+}
 </script>
 
 <template>
@@ -30,12 +40,13 @@ const LIMIT_OPTIONS = [
       <SearchInput
         v-model="search"
         :full="true"
+        :debounce="300"
         :placeholder="$t('browse.placeholder')"
         class="search-input"
-        @enter="emit('search')"
+        @enter="onSearch"
         @delete-query="deleteSearch"
       />
-      <LpiButton :label="$t('browse.page-title')" :secondary="false" @click="emit('search')" />
+      <LpiButton :label="$t('browse.page-title')" :secondary="false" @click="onSearch" />
     </div>
 
     <div v-if="pagination" class="num-results-label">

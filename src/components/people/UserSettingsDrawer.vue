@@ -70,6 +70,7 @@ const onSubmit = async () => {
     :is-opened="isOpened"
     :asyncing="asyncing"
     :title="$t('home.organise-block')"
+    icon="Cog"
     no-footer
     class="small"
     @close="$emit('close')"

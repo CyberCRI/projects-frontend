@@ -37,6 +37,6 @@ const backgroundcolorcss = computed(() => {
 
   border: 1px solid var(--border-color);
   background-color: var(--background-color);
-  padding: 1rem;
+  padding: 0.5rem;
 }
 </style>

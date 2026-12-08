@@ -71,7 +71,8 @@ const searchPlaceholder = computed(() => {
         <LpiButton
           class="search-submit"
           btn-icon="ArrowRight"
-          :title="$t('common.search')"
+          label-hover
+          :label="$t('search.label')"
           @click="submit"
         />
       </div>
@@ -84,8 +85,7 @@ const searchPlaceholder = computed(() => {
   display: grid;
   grid-template-rows: 1fr auto;
   gap: 1rem;
-
-  // height: 100%;
+  height: 100%;
   align-content: center;
 }
 

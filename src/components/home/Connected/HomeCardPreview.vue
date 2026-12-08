@@ -9,10 +9,8 @@ import Title from '~/components/base/Title.vue'
 withDefaults(
   defineProps<{
     seeMore?: RouteLocationRaw
-    mode?: 'summary' | 'list'
     title: string
     help?: string
-    showMode?: boolean
   }>(),
   {
     mode: 'summary',
@@ -22,6 +20,8 @@ withDefaults(
   }
 )
 
+const attrs = useAttrs()
+
 defineEmits<{
   summary: []
   list: []
@@ -29,7 +29,7 @@ defineEmits<{
 </script>
 
 <template>
-  <HomeCard>
+  <HomeCard v-bind="attrs">
     <div class="card-content">
       <div class="card-title">
         <Title :title="title" class="title" />
@@ -48,35 +48,14 @@ defineEmits<{
         </ToolTip>
       </div>
 
-      <div class="list-preview hide-scrollbar">
-        <slot />
-      </div>
+      <slot name="content">
+        <div class="list-preview hide-scrollbar">
+          <slot />
+        </div>
+      </slot>
 
-      <div v-if="seeMore || showMode" class="card-footer">
-        <LpiButton
-          v-if="seeMore"
-          secondary
-          :to="seeMore"
-          btn-icon="ArrowRight"
-          :label="$t('common.see-all')"
-        />
-
-        <template v-if="showMode">
-          <LpiButton
-            v-if="mode === 'summary'"
-            secondary
-            btn-icon="StarLine"
-            :label="$t('common.read-digest')"
-            @click="$emit('summary')"
-          />
-          <LpiButton
-            v-else
-            secondary
-            btn-icon="ChatBubble"
-            :label="$t('common.back-list')"
-            @click="$emit('list')"
-          />
-        </template>
+      <div v-if="seeMore" class="card-footer">
+        <LpiButton secondary :to="seeMore" btn-icon="ArrowRight" :label="$t('common.see-all')" />
       </div>
     </div>
   </HomeCard>

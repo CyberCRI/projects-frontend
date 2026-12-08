@@ -41,6 +41,7 @@ export const defaultProfileSettings = (): UserSettingsForm => {
     groups: true,
     fundings: true,
     projects: true,
+    summary: true,
   }
 }
 

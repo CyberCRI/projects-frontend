@@ -29,19 +29,18 @@ const { status, data: users } = getUsersRecommendationsForUser(organizationCode,
 </script>
 
 <template>
-  <HomeCardPreview
-    v-if="users.length"
-    :title="$t('home.cards.profiles')"
-    :help="$t('home.cards.profiles-help')"
-    :see-more="{ name: 'UserRecommendationPage' }"
-    :show-mode="false"
-  >
-    <FetchLoader :status="status" skeleton only-error>
+  <FetchLoader :status="status" skeleton only-error>
+    <HomeCardPreview
+      v-if="users.length"
+      :title="$t('home.cards.profiles')"
+      :help="$t('home.cards.profiles-help')"
+      :see-more="{ name: 'UserRecommendationPage' }"
+    >
       <ul class="list-container">
         <UserPreview v-for="user in users" :key="user.id" :user="user" class="user shadow-drop" />
       </ul>
-    </FetchLoader>
-  </HomeCardPreview>
+    </HomeCardPreview>
+  </FetchLoader>
 </template>
 
 <style lang="scss" scoped>

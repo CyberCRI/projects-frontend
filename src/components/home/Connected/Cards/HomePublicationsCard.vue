@@ -29,14 +29,13 @@ const { status, data: documents } = getPublicationsRecommendationsForUser(organi
 </script>
 
 <template>
-  <HomeCardPreview
-    v-if="documents.length"
-    :title="$t('home.cards.publications')"
-    :help="$t('home.cards.publications-help')"
-    :see-more="{ name: 'PublicationRecommendationPage' }"
-    :show-mode="false"
-  >
-    <FetchLoader :status="status" skeleton only-error>
+  <FetchLoader :status="status" skeleton only-error>
+    <HomeCardPreview
+      v-if="documents.length"
+      :title="$t('home.cards.publications')"
+      :help="$t('home.cards.publications-help')"
+      :see-more="{ name: 'PublicationRecommendationPage' }"
+    >
       <div class="list-container">
         <ResearcherDocument
           v-for="document in documents"
@@ -47,8 +46,8 @@ const { status, data: documents } = getPublicationsRecommendationsForUser(organi
           class="document"
         />
       </div>
-    </FetchLoader>
-  </HomeCardPreview>
+    </HomeCardPreview>
+  </FetchLoader>
 </template>
 
 <style lang="scss" scoped>

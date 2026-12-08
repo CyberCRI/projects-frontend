@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import HomeOrganizationCard from '~/components/home/Connected/Cards/HomeOrganizationCard.vue'
 import { usePermissionProject } from '~/composables/usePermissions/useProjectPermissions'
+import HomeFeaturedCard from '~/components/home/Connected/Cards/HomeFeaturedCard.vue'
 import HomeContentCards from '~/components/home/Connected/Cards/HomeContentCards.vue'
 import HomeSearchCard from '~/components/home/Connected/Cards/HomeSearchCard.vue'
 import UserSettingsDrawer from '~/components/people/UserSettingsDrawer.vue'
@@ -39,26 +39,25 @@ const { stateModals, openModals, closeModals } = useModals({
     <div class="home-container">
       <!-- header -->
       <div class="home-header">
-        <HomeOrganizationCard />
+        <HomeFeaturedCard />
         <HomeSearchCard />
       </div>
 
       <!-- buttons -->
       <div class="home-buttons">
+        <LpiButton
+          :label="$t('home.create-project')"
+          secondary
+          btn-icon="Plus"
+          class="white-bg"
+          data-test="create-project"
+          :to="{ name: 'createProject' }"
+        />
         <div class="home-buttons">
           <LpiButton
-            :label="$t('home.create-project')"
-            secondary
-            btn-icon="Plus"
-            class="white-bg"
-            data-test="create-project"
-            :to="{ name: 'createProject' }"
-          />
-
-          <LpiButton
             :label="$t('home.update-profile')"
-            secondary
             btn-icon="Pen"
+            label-hover
             class="white-bg"
             data-test="update-profile"
             :to="{
@@ -68,16 +67,16 @@ const { stateModals, openModals, closeModals } = useModals({
               },
             }"
           />
-        </div>
 
-        <LpiButton
-          :label="$t('home.organise-block')"
-          secondary
-          btn-icon="Pen"
-          class="white-bg borderless"
-          data-test="empty-dashboard-create-project"
-          @click="openModals('organise')"
-        />
+          <LpiButton
+            :label="$t('home.organise-block')"
+            btn-icon="Cog"
+            class="white-bg borderless"
+            label-hover
+            data-test="empty-dashboard-create-project"
+            @click="openModals('organise')"
+          />
+        </div>
       </div>
 
       <HomeContentCards />
@@ -92,8 +91,8 @@ const { stateModals, openModals, closeModals } = useModals({
 
 .home-container {
   display: grid;
-  grid-template-rows: auto 48px 1fr;
-  gap: 2.3rem;
+  grid-template-rows: 175px 48px auto 1fr;
+  gap: 0.5rem;
 }
 
 .home-buttons {

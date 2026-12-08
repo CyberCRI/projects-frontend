@@ -44,6 +44,7 @@ export const userSkeleton = (def?: Partial<UserModel>): UserModel => ({
     groups: true,
     fundings: true,
     projects: true,
+    summary: true,
   },
   skype: null,
 

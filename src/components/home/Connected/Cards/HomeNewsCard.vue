@@ -26,19 +26,18 @@ const { status, data: news } = getAllNews(organizationCode, {
 </script>
 
 <template>
-  <HomeCardPreview
-    v-if="news.length"
-    :title="$t('home.cards.news')"
-    :help="$t('home.cards.news-help')"
-    :see-more="{ name: 'NewsListPage' }"
-    :show-mode="false"
-  >
-    <FetchLoader :status="status" skeleton only-error>
+  <FetchLoader :status="status" skeleton only-error>
+    <HomeCardPreview
+      v-if="news.length"
+      :title="$t('home.cards.news')"
+      :help="$t('home.cards.news-help')"
+      :see-more="{ name: 'NewsListPage' }"
+    >
       <div class="list-container">
         <NewPreview v-for="item in news" :key="item.id" :news="item" class="news" />
       </div>
-    </FetchLoader>
-  </HomeCardPreview>
+    </HomeCardPreview>
+  </FetchLoader>
 </template>
 
 <style lang="scss" scoped>

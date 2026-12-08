@@ -27,14 +27,13 @@ const { status, data: announcements } = getAnnouncements(organizationCode, {
 </script>
 
 <template>
-  <HomeCardPreview
-    v-if="announcements.length"
-    :title="$t('home.cards.announcements')"
-    :help="$t('home.cards.announcements-help')"
-    :see-more="{ name: 'AnnouncementsPage' }"
-    :show-mode="false"
-  >
-    <FetchLoader :status="status" skeleton only-error>
+  <FetchLoader :status="status" skeleton only-error>
+    <HomeCardPreview
+      v-if="announcements.length"
+      :title="$t('home.cards.announcements')"
+      :help="$t('home.cards.announcements-help')"
+      :see-more="{ name: 'AnnouncementsPage' }"
+    >
       <div class="list-container">
         <AnnouncementPreview
           :is="NuxtLink"
@@ -45,8 +44,8 @@ const { status, data: announcements } = getAnnouncements(organizationCode, {
           class="announcement"
         />
       </div>
-    </FetchLoader>
-  </HomeCardPreview>
+    </HomeCardPreview>
+  </FetchLoader>
 </template>
 
 <style lang="scss" scoped>

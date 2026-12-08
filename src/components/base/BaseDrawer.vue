@@ -7,6 +7,7 @@
       <div v-if="isOpened" class="drawer" data-test="drawer-layout-container">
         <header :class="{ scrolled }" class="drawer__header">
           <div class="header-text">
+            <IconImage v-if="icon" :name="icon" class="icon" />
             <slot name="header_prefix" />
 
             <div class="header__title">
@@ -66,6 +67,8 @@ import LpiButton from '~/components/base/button/LpiButton.vue'
 import type { StyleValue } from 'vue'
 
 import { onClient, onClientUnmounted } from '~/composables/onClient'
+import IconImage from '~/components/base/media/IconImage.vue'
+import type { IconImageChoice } from '~/functs/IconImage'
 
 const props = withDefaults(
   defineProps<{
@@ -76,6 +79,7 @@ const props = withDefaults(
     customStyle?: StyleValue
     confirmActionDisabled?: boolean
     asyncing?: boolean
+    icon?: IconImageChoice
   }>(),
   {
     isOpened: false,
@@ -84,6 +88,7 @@ const props = withDefaults(
     customStyle: () => ({}),
     confirmActionDisabled: false,
     asyncing: false,
+    icon: null,
   }
 )
 
@@ -261,6 +266,7 @@ $slide-duration: 400ms;
   display: flex;
   flex-direction: row;
   align-items: center;
+  gap: 0.2rem;
 
   .header__title {
     font-size: variables.$font-size-2xl;

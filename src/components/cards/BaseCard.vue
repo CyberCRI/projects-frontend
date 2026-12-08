@@ -14,12 +14,12 @@
       <div class="card-info">
         <div class="card-texts">
           <h3 class="skeletons-text text-ellipsis" :title="title">{{ title }}</h3>
-          <pre v-if="shortContent" class="skeletons-text text-ellipsis" :title="shortContent">{{
-            shortContent
-          }}</pre>
-          <pre class="skeletons-text text-ellipsis" :title="sanitizeContent">{{
-            sanitizeContent
-          }}</pre>
+          <ContentCropped v-if="shortContent" class="skeletons-text" :title="shortContent">
+            {{ shortContent }}
+          </ContentCropped>
+          <ContentCropped class="skeletons-text" :title="sanitizeContent">
+            {{ sanitizeContent }}
+          </ContentCropped>
         </div>
         <slot name="tags">
           <div v-if="tags?.length" class="card-tags">
@@ -39,6 +39,8 @@
 </template>
 
 <script setup lang="ts">
+import ContentCropped from '~/components/base/ContentCropped.vue'
+
 import type { ImageModel, TranslatedTag } from 'shared-projects-frontend/models'
 import TagsList from '~/components/tags/TagsList.vue'
 import DateTime from '~/components/base/DateTime.vue'

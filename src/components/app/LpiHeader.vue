@@ -2,12 +2,16 @@
   <div :class="{ scrolled }" class="header">
     <header class="header__container page-section-full">
       <div :class="{ 'header__arrows--nav-open': isNavOpen }" class="header__directory">
-        <NuxtLink to="/" data-test="lpi-logo">
+        <NuxtLink to="/" data-test="lpi-logo" :title="$t('home.home')">
           <img
+            v-if="organisation?.logo_image?.variations?.medium && false"
             :src="organisation?.logo_image?.variations?.medium || ''"
             alt=""
             class="header__logo"
           />
+          <div v-else class="header__icon">
+            <IconImage name="Home" class="icon" />
+          </div>
         </NuxtLink>
       </div>
 
@@ -715,8 +719,16 @@ export default {
     }
   }
 
-  .header__logo {
+  .header__logo,
+  .header__icon {
     height: variables.pxtorem(25px);
+  }
+
+  .header__icon {
+    fill: white;
+    background-color: var(--primary-dark);
+    border-radius: 99px;
+    padding: 0.3rem;
   }
 
   .header__arrows {

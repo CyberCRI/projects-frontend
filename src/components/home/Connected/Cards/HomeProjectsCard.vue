@@ -26,14 +26,13 @@ const { status, data: projects } = getProjectsRecommendationsForUser(organizatio
 </script>
 
 <template>
-  <HomeCardPreview
-    v-if="projects.length"
-    :title="$t('home.cards.projects')"
-    :help="$t('home.cards.projects-help')"
-    :see-more="{ name: 'ProjectRecommendationPage' }"
-    :show-mode="false"
-  >
-    <FetchLoader :status="status" skeleton only-error>
+  <FetchLoader :status="status" skeleton only-error>
+    <HomeCardPreview
+      v-if="projects.length"
+      :title="$t('home.cards.projects')"
+      :help="$t('home.cards.projects-help')"
+      :see-more="{ name: 'ProjectRecommendationPage' }"
+    >
       <ul class="list-container">
         <ProjectPreview
           v-for="project in projects"
@@ -42,8 +41,8 @@ const { status, data: projects } = getProjectsRecommendationsForUser(organizatio
           class="project"
         />
       </ul>
-    </FetchLoader>
-  </HomeCardPreview>
+    </HomeCardPreview>
+  </FetchLoader>
 </template>
 
 <style lang="scss" scoped>

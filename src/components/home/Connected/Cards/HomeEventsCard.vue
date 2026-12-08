@@ -34,19 +34,18 @@ const { status, data: events } = getAllEvents(organizationCode, {
 </script>
 
 <template>
-  <HomeCardPreview
-    v-if="events.length"
-    :title="$t('home.cards.events')"
-    :help="$t('home.cards.events-help')"
-    :see-more="{ name: 'CalendarPage' }"
-    :show-mode="false"
-  >
-    <FetchLoader :status="status" skeleton only-error>
+  <FetchLoader :status="status" skeleton only-error>
+    <HomeCardPreview
+      v-if="events.length"
+      :title="$t('home.cards.events')"
+      :help="$t('home.cards.events-help')"
+      :see-more="{ name: 'CalendarPage' }"
+    >
       <div class="list-container">
         <EventPreview v-for="event in events" :key="event.id" :event="event" class="event" />
       </div>
-    </FetchLoader>
-  </HomeCardPreview>
+    </HomeCardPreview>
+  </FetchLoader>
 </template>
 
 <style lang="scss" scoped>

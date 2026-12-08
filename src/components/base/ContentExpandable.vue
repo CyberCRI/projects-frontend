@@ -120,7 +120,7 @@ watchEffect(() => emit('expanded', !showLess.value))
       bottom: 0;
       left: 0;
       width: 100%;
-      height: calc(v-bind('heightLimit') * 1px / 5);
+      height: calc(v-bind('actualHeight') * 1px / 5);
       background: var(--white);
       background: linear-gradient(0deg, rgb(255 255 255 / 100%) 5%, rgb(255 255 255 / 0%) 100%);
     }

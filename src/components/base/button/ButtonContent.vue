@@ -9,14 +9,16 @@
     class="btn-icon loader skeletons-background"
   />
 
-  <span
-    v-if="label"
-    data-test="button-label"
-    class="label skeletons-text"
-    :class="{ 'no-text-transform': noTextTransform }"
-  >
-    {{ label }}
-  </span>
+  <Transition>
+    <span
+      v-if="label"
+      data-test="button-label"
+      class="label skeletons-text"
+      :class="{ 'no-text-transform': noTextTransform }"
+    >
+      {{ label }}
+    </span>
+  </Transition>
 </template>
 <script setup lang="ts">
 import LoaderSimple from '~/components/base/loader/LoaderSimple.vue'

@@ -2,12 +2,12 @@
   <div :class="{ 'big-input': bigInput, disabled: disabled }" class="input-ctn">
     <slot name="label">
       <div class="field-header">
-        <div class="label-form">
+        <dv v-if="label || $slots.inLabel" class="label-form">
           <label v-if="label" v-bind="attrsLabel" class="skeletons-text">
             {{ formatedLabel }}
           </label>
           <slot name="in-label" />
-        </div>
+        </dv>
         <span v-if="help || $slots.help" class="description skeletons-text">
           <slot name="help">
             {{ help }}

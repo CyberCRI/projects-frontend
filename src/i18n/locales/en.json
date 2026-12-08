@@ -994,7 +994,7 @@
       "news-help": "Stay up to date with the latest news, discoveries, research developments and updates from researchers and institutions connected to your research fields.",
       "announcements": "Announcements",
       "announcements-help": "Find important announcements, opportunities, calls for participation and updates shared by researchers, teams and institutions in your research network.",
-      "publications": "Publications",
+      "publications": "Publications Recommended",
       "publications-help": "Explore the latest scientific publications from researchers working in your fields of interest, including publications from your collaborators and research network.",
       "groups": "Teams & profiles with your research fields",
       "groups-help": "Discover research teams, laboratories and scientific groups working on topics related to your research interests and expertise.",
@@ -1005,7 +1005,7 @@
       "fundings": "Calls for projects",
       "fundings-help": "Find funding opportunities, grant programmes and calls for research projects relevant to your scientific fields and research activities."
     },
-    "search-placeholder": "Hello {given_name}, how can I help you? (ex: projects name, laboratory name ...)",
+    "search-placeholder": "(ex: projects name, laboratory name ...)",
     "search-chat-placeholder": "Hello {given_name}, how can I help you? (ex: microbiology projects updated in the last 3 weeks ...)",
     "update-profile": "Update my profile",
     "organise-block": "Organise blocks",

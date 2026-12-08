@@ -2,6 +2,7 @@
 import HomePublicationsCard from '~/components/home/Connected/Cards/HomePublicationsCard.vue'
 import HomeAnnouncementCard from '~/components/home/Connected/Cards/HomeAnnouncementCard.vue'
 import HomeProjectsCard from '~/components/home/Connected/Cards/HomeProjectsCard.vue'
+import HomeCardSummary from '~/components/home/Connected/Cards/HomeCardSummary.vue'
 import HomeGroupsCard from '~/components/home/Connected/Cards/HomeGroupsCard.vue'
 import HomeEventsCard from '~/components/home/Connected/Cards/HomeEventsCard.vue'
 import HomeUsersCard from '~/components/home/Connected/Cards/HomeUsersCard.vue'
@@ -20,6 +21,8 @@ const empty = computed(
 </script>
 
 <template>
+  <HomeCardSummary v-if="userStore.settings.summary || true" />
+
   <div class="home-contents">
     <HomeUsersCard v-if="userStore.settings.profiles" :limit="10" />
     <HomeProjectsCard v-if="userStore.settings.projects" :limit="10" />
@@ -47,5 +50,9 @@ const empty = computed(
   @media screen and (max-width: variables.$min-tablet) {
     grid-template-columns: 1fr;
   }
+}
+
+.att {
+  height: 150px;
 }
 </style>

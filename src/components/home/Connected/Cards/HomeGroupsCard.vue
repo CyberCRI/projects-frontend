@@ -26,14 +26,13 @@ const { status, data: groups } = getGroupsRecommendationsForUser(organizationCod
 </script>
 
 <template>
-  <HomeCardPreview
-    v-if="groups.length"
-    :title="$t('home.cards.groups')"
-    :help="$t('home.cards.groups-help')"
-    :see-more="{ name: 'GroupRecommendationPage' }"
-    :show-mode="false"
-  >
-    <FetchLoader :status="status" skeleton only-error>
+  <FetchLoader :status="status" skeleton only-error>
+    <HomeCardPreview
+      v-if="groups.length"
+      :title="$t('home.cards.groups')"
+      :help="$t('home.cards.groups-help')"
+      :see-more="{ name: 'GroupRecommendationPage' }"
+    >
       <div class="list-container">
         <GroupPreview
           v-for="group in groups"
@@ -42,8 +41,8 @@ const { status, data: groups } = getGroupsRecommendationsForUser(organizationCod
           class="group shadow-drop"
         />
       </div>
-    </FetchLoader>
-  </HomeCardPreview>
+    </HomeCardPreview>
+  </FetchLoader>
 </template>
 
 <style lang="scss" scoped>

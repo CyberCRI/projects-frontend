@@ -72,7 +72,10 @@ watch(
   () => (hideSuggestions.value = false)
 )
 
-const deleteValue = () => (tempModel.value = '')
+const deleteValue = () => {
+  tempModel.value = ''
+  emit('delete-query')
+}
 const onEnter = () => emit('enter')
 
 const acceptSuggestion = (suggestion: string) => {

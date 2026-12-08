@@ -1,6 +1,4 @@
 <script setup lang="ts">
-import HelpField from '~/components/base/form/HelpField.vue'
-
 const props = withDefaults(
   defineProps<{
     title: string
@@ -18,16 +16,15 @@ useLpiHead2({
 
 <template>
   <div class="page-section-wide page-top recommendation-page">
-    <h1 class="page-title">
-      {{ title }}
-    </h1>
-    <div v-if="help" class="recommendations-info">
-      <HelpField :description="help" />
-    </div>
+    <LayoutTab :title="title" :notice="help">
+      <template #filters>
+        <slot name="filters" />
+      </template>
 
-    <div class="recommendations-contents">
-      <slot />
-    </div>
+      <div class="recommendations-contents">
+        <slot />
+      </div>
+    </LayoutTab>
   </div>
 </template>
 
