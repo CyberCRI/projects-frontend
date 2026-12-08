@@ -14,6 +14,9 @@
 
     <SearchFilters
       ref="searchFilters"
+      v-model:sort-by="sortBy"
+      v-model:in-my-groups="inMyGroups"
+      v-model:life-status="lifeStatus"
       :selected-section="selectedSection"
       :search="search"
       :query="query"
@@ -26,11 +29,20 @@
 </template>
 
 <script setup lang="ts">
+import {
+  ALL_LIFE_STATUSES,
+  DEFAULT_SEARCH_SORT_BY,
+  type LifeStatusChoice,
+  PROJECT_LIFE_STATUSES,
+  SEARCH_SORT_BY,
+  type SearchQuery,
+  type SearchSortBy,
+  useSearchV2,
+} from '~/composables/useSearch'
 import type { AllSearchSections } from '~/components/search/Filters/useSectionFilters'
 import SearchFilters from '~/components/search/Filters/SearchFilters.vue'
 import type { QueryFilterSearch } from 'shared-projects-frontend/models'
 import SearchInput from '~/components/base/form/SearchInput.vue'
-import { useSearchV2 } from '~/composables/useSearch'
 
 const props = withDefaults(
   defineProps<{
@@ -76,9 +88,55 @@ const setFilters = (f) => {
   })
 }
 
+// sort mode and "in my groups" live in the query (and the url) like the filters,
+// default values are removed (null) to keep the url clean.
+// `sort_by` / `in_my_groups` are not declared in the shared QueryFilterSearch model
+const setSearchQuery = setQuery as <K extends keyof SearchQuery>(
+  key: K,
+  value: SearchQuery[K] | null
+) => void
+
+const isSearchSortBy = (value: unknown): value is SearchSortBy =>
+  (SEARCH_SORT_BY as readonly unknown[]).includes(value)
+
+const sortBy = computed<SearchSortBy>({
+  get: () => {
+    const value = (query.value as SearchQuery).sort_by
+    return isSearchSortBy(value) ? value : DEFAULT_SEARCH_SORT_BY
+  },
+  set: (value: SearchSortBy) =>
+    setSearchQuery('sort_by', value === DEFAULT_SEARCH_SORT_BY ? null : value),
+})
+
+const inMyGroups = computed<boolean>({
+  get: () => {
+    const value = (query.value as SearchQuery).in_my_groups
+    return value === true || value === 'true'
+  },
+  set: (value: boolean) => setSearchQuery('in_my_groups', value ? true : null),
+})
+
+const isProjectLifeStatus = (value: unknown): value is (typeof PROJECT_LIFE_STATUSES)[number] =>
+  (PROJECT_LIFE_STATUSES as readonly unknown[]).includes(value)
+
+const lifeStatus = computed<LifeStatusChoice>({
+  get: () => {
+    const value = (query.value as SearchQuery).life_status
+    return isProjectLifeStatus(value) ? value : ALL_LIFE_STATUSES
+  },
+  set: (value: LifeStatusChoice) =>
+    setSearchQuery('life_status', value === ALL_LIFE_STATUSES ? null : value),
+})
+
 const setSections = (section: AllSearchSections) => {
   selectedSection.value = section !== 'all' ? section : null
-  setQuery('types', section !== 'all' ? [section] : null)
+  const nextQuery: SearchQuery = {
+    ...query.value,
+    types: section !== 'all' ? [section] : null,
+  }
+  // life status only applies to projects: drop it when it can't be seen anymore
+  if (section !== 'all' && section !== 'project') nextQuery.life_status = null
+  setQuerys(nextQuery)
 }
 
 watch(query, () => emit('onQuery', query.value), { deep: true, immediate: true })

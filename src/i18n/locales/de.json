@@ -1967,7 +1967,23 @@
     "main-tags": "oder wählen Sie aus den wichtigsten Tags",
     "label": "Suche",
     "empty": "Es gibt keine Ergebnisse",
-    "results": "Suchergebnisse"
+    "results": "Suchergebnisse",
+    "in-my-groups": "Nur in meinen Gruppen",
+    "sort": {
+      "label": "Sortieren nach",
+      "relevance": "Relevanz",
+      "recently-created": "Zuletzt erstellt",
+      "recently-updated": "Zuletzt aktualisiert",
+      "most-viewed": "Meistgesehen",
+      "most-followed": "Meistgefolgt",
+      "most-popular": "Am beliebtesten",
+      "name-asc": "Name (A → Z)",
+      "name-desc": "Name (Z → A)"
+    },
+    "life-status": {
+      "label": "Projektstatus",
+      "all": "Alle Status"
+    }
   },
   "sdg": {
     "1": {
