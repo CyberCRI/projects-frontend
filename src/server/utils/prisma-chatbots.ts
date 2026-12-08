@@ -1,21 +1,37 @@
 import { PrismaClient } from '~~/prisma-chatbot-db/generated/prisma/client'
 import { PrismaPg } from '@prisma/adapter-pg'
 
-const prismaClientSingleton = () => {
-  const connectionString = process.env.NUXT_APP_CHATBOT_PROMPT_DB
-  if (!connectionString) throw new Error('NUXT_APP_CHATBOT_PROMPT_DB is not set')
-  const adapter = new PrismaPg({ connectionString })
-  return new PrismaClient({ adapter })
-}
+const connectionString = process.env.NUXT_APP_CHATBOT_PROMPT_DB
 
-type PrismaClientSingleton = ReturnType<typeof prismaClientSingleton>
+export const isChatbotDbEnabled = !!connectionString
+
+if (!isChatbotDbEnabled) {
+  console.warn('[chatbot] NUXT_APP_CHATBOT_PROMPT_DB is not set — agents/chatbots are disabled')
+}
 
 const globalForPrisma = globalThis as unknown as {
-  chatbotPrisma: PrismaClientSingleton | undefined
+  chatbotPrisma: PrismaClient | undefined
 }
 
-export const chatbotPrisma = globalForPrisma.chatbotPrisma ?? prismaClientSingleton()
-
-if (process.env.NODE_ENV !== 'production') {
-  globalForPrisma.chatbotPrisma = chatbotPrisma
+const getClient = (): PrismaClient => {
+  if (globalForPrisma.chatbotPrisma) return globalForPrisma.chatbotPrisma
+  if (!connectionString) {
+    throw createError({
+      statusCode: 503,
+      statusMessage: 'Chatbot database is not configured',
+    })
+  }
+  const adapter = new PrismaPg({ connectionString })
+  const client = new PrismaClient({ adapter })
+  globalForPrisma.chatbotPrisma = client
+  return client
 }
+
+// Lazy client: only instantiated on first use, so the app can start without the chatbot DB.
+export const chatbotPrisma = new Proxy({} as PrismaClient, {
+  get(_target, prop) {
+    const client = getClient()
+    const value = Reflect.get(client, prop, client)
+    return typeof value === 'function' ? value.bind(client) : value
+  },
+})

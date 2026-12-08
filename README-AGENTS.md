@@ -44,7 +44,7 @@ configuration différents :
 Les agents ne sont actifs que si cette variable est définie :
 
 ```bash
-NUXT_APP_CHATBOT_ENABLED=1
+NUXT_PUBLIC_APP_CHATBOT_ENABLED=1
 ```
 
 ### Accès au Serveur MCP de Projects
@@ -324,7 +324,7 @@ LANGSMITH_PROJECT=projects-chatbot
 
 | Problème                           |  Solution Possible |
 | ---------------------------------- | ---------------------------------------------------------- |
-| Agent non actif                    | Vérifier `NUXT_APP_CHATBOT_ENABLED=1` |
+| Agent non actif                    | Vérifier `NUXT_PUBLIC_APP_CHATBOT_ENABLED=1` |
 | Erreur connection DB Vectorielle   | Vérifier extension `pgvector` installée |
 | Modèle introuvable                 | Vérifier prefix provider (`openai:`, `anthropic:`...) |
 | Tokens limités rapidement          | activer ou diminuer `MEMORY_SLIDING_WINDOW_SIZE` |
