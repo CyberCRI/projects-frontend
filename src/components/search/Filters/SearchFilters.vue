@@ -232,6 +232,7 @@ watch(() => props.query, hydrateFilters)
         <span>{{ $t('search.life-status.label') }}</span>
         <LpiSelect
           v-model="lifeStatus"
+          class="flat"
           :options="lifeStatusOptions"
           :placeholder="$t('search.life-status.label')"
           data-test="search-life-status"
@@ -241,6 +242,7 @@ watch(() => props.query, hydrateFilters)
         <span>{{ $t('search.sort.label') }}</span>
         <LpiSelect
           v-model="sortBy"
+          class="flat"
           :options="sortOptions"
           :placeholder="$t('search.sort.label')"
           data-test="search-sort-by"
@@ -288,5 +290,9 @@ watch(() => props.query, hydrateFilters)
 
 .filters-drawer {
   position: absolute; // this prevent layout shift when opening drawer
+}
+
+.in-my-groups {
+  line-height: 1.3;
 }
 </style>

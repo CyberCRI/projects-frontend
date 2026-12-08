@@ -240,6 +240,37 @@ const clickOutside = () => {
   }
 }
 
+// discreet style (e.g. search options): inline text, no box until opened
+.lpi-select.flat {
+  background: transparent;
+  border-color: transparent;
+
+  .menu-header {
+    padding: 0;
+    padding-right: variables.$space-l; // room for the chevron
+    color: var(--primary-dark);
+
+    &.placeholder {
+      color: var(--primary-dark);
+
+      &--open {
+        padding-top: 0;
+      }
+    }
+  }
+
+  .svg {
+    right: 0;
+    fill: var(--primary-dark);
+  }
+
+  // opened: the list keeps its white box and border so options stay readable
+  &.active {
+    background: variables.$white;
+    border-color: var(--light-gray);
+  }
+}
+
 // old style, add 'primary' class to use it
 // TODO check if still needed
 .lpi-select.primary {
