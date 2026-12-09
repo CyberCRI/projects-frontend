@@ -2,6 +2,7 @@
 import HomeCard from '~/components/home/Connected/HomeCard.vue'
 import LpiButton from '~/components/base/button/LpiButton.vue'
 import IconImage from '~/components/base/media/IconImage.vue'
+import type { IconImageChoice } from '~/functs/IconImage'
 import ToolTip from '~/components/base/ToolTip.vue'
 import type { RouteLocationRaw } from 'vue-router'
 import Title from '~/components/base/Title.vue'
@@ -9,11 +10,12 @@ import Title from '~/components/base/Title.vue'
 withDefaults(
   defineProps<{
     seeMore?: RouteLocationRaw
+    icon?: IconImageChoice
     title: string
     help?: string
   }>(),
   {
-    mode: 'summary',
+    icon: null,
     help: null,
     showMode: true,
     seeMore: null,
@@ -32,6 +34,7 @@ defineEmits<{
   <HomeCard v-bind="attrs">
     <div class="card-content">
       <div class="card-title">
+        <IconImage v-if="icon" class="icon" :name="icon" />
         <Title :title="title" class="title" />
         <ToolTip
           v-if="help"

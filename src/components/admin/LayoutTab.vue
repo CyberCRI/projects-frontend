@@ -4,7 +4,7 @@
       {{ title }}
     </h2>
     <div class="header">
-      <div v-if="notice" class="notices" v-html="notice" />
+      <div v-if="notice" class="notice" v-html="notice" />
       <div v-if="$slots.actions" class="actions">
         <slot name="actions" />
       </div>
@@ -47,11 +47,11 @@ withDefaults(
     align-items: end;
     gap: variables.$space-2xl;
 
-    .notices:not(:only-child) {
+    .notice:not(:only-child) {
       flex-basis: 75%;
     }
 
-    .notices {
+    .notice {
       p + p {
         margin-top: variables.$space-m;
       }
@@ -78,7 +78,7 @@ withDefaults(
     height: 1.2em;
     display: inline-block;
     vertical-align: bottom;
-    fill: variables.$primary-dark;
+    fill: var(--primary-dark);
   }
 }
 
@@ -91,5 +91,14 @@ withDefaults(
   .header {
     flex-direction: column;
   }
+}
+
+.notice {
+  font-style: italic;
+  margin-bottom: 1rem;
+  padding: 1rem;
+  text-align: center;
+  background-color: var(--primary-lighter);
+  border-radius: variables.$border-radius-m;
 }
 </style>

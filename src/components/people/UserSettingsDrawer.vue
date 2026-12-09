@@ -83,6 +83,36 @@ const onSubmit = async () => {
     >
       <div class="list-container m-auto">
         <Field
+          :label="$t('home.cards.summary')"
+          :errors="errors.summary"
+          :data-field-target="formFieldTargetIds.summary"
+        >
+          <VisibilityButton v-model="form.summary" />
+        </Field>
+        <Field
+          :label="$t('home.cards.projects')"
+          :errors="errors.projects"
+          :data-field-target="formFieldTargetIds.projects"
+        >
+          <VisibilityButton v-model="form.projects" />
+        </Field>
+        <Field
+          :label="$t('home.cards.profiles')"
+          :errors="errors.profiles"
+          :data-field-target="formFieldTargetIds.profiles"
+        >
+          <VisibilityButton v-model="form.profiles" />
+        </Field>
+
+        <Field
+          :label="$t('home.cards.groups')"
+          :errors="errors.groups"
+          :data-field-target="formFieldTargetIds.groups"
+        >
+          <VisibilityButton v-model="form.groups" />
+        </Field>
+
+        <Field
           :label="$t('home.cards.events')"
           :errors="errors.events"
           :data-field-target="formFieldTargetIds.events"
@@ -110,35 +140,6 @@ const onSubmit = async () => {
           :data-field-target="formFieldTargetIds.publications"
         >
           <VisibilityButton v-model="form.publications" />
-        </Field>
-        <Field
-          :label="$t('home.cards.profiles')"
-          :errors="errors.profiles"
-          :data-field-target="formFieldTargetIds.profiles"
-        >
-          <VisibilityButton v-model="form.profiles" />
-        </Field>
-        <Field
-          :label="$t('home.cards.projects')"
-          :errors="errors.projects"
-          :data-field-target="formFieldTargetIds.projects"
-        >
-          <VisibilityButton v-model="form.projects" />
-        </Field>
-
-        <Field
-          :label="$t('home.cards.groups')"
-          :errors="errors.groups"
-          :data-field-target="formFieldTargetIds.groups"
-        >
-          <VisibilityButton v-model="form.groups" />
-        </Field>
-        <Field
-          :label="$t('home.cards.fundings')"
-          :errors="errors.fundings"
-          :data-field-target="formFieldTargetIds.fundings"
-        >
-          <VisibilityButton v-model="form.fundings" />
         </Field>
       </div>
     </FormPanel>

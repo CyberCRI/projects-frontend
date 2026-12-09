@@ -2,10 +2,10 @@
 const props = withDefaults(
   defineProps<{
     title: string
-    help?: string
+    notice?: string
   }>(),
   {
-    help: null,
+    notice: null,
   }
 )
 
@@ -16,7 +16,7 @@ useLpiHead2({
 
 <template>
   <div class="page-section-wide page-top recommendation-page">
-    <LayoutTab :title="title" :notice="help">
+    <LayoutTab :title="title" :notice="notice">
       <template #filters>
         <slot name="filters" />
       </template>
@@ -35,7 +35,6 @@ useLpiHead2({
 
 .recommendations-info {
   font-style: italic;
-  width: 75%;
   margin: auto;
 }
 </style>

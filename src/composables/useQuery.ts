@@ -28,7 +28,7 @@ const defaultOptions = (): QueryOptions => {
  * @exports
  */
 export const useQuery = <DataQuery = { [key: string]: string | number | boolean }>(
-  defaultValue: Partial<DataQuery>,
+  defaultValue?: Partial<DataQuery>,
   options: Partial<QueryOptions> = null
 ) => {
   options = {

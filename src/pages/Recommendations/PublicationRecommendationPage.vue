@@ -24,11 +24,13 @@ const {
 </script>
 
 <template>
-  <Recommendation :title="$t('home.cards.publications')" :help="$t('home.cards.publications-help')">
+  <Recommendation
+    :title="$t('home.cards.publications')"
+    :notice="$t('home.cards.publications-help')"
+  >
     <template #filters>
       <ListFilter v-model="query.search" :pagination="pagination" :auto-fusion="false" />
     </template>
-    {{ JSON.stringify(query) }}
     <FetchLoader :status="status" skeleton only-error>
       <div class="list-container">
         <ResearcherDocument

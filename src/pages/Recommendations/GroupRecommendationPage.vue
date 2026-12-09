@@ -1,24 +1,29 @@
 <script setup lang="ts">
 import { getGroupsRecommendationsForUser } from '~/api/v2/recommendations.service'
-import BaseModuleHeader from '~/components/modules/BaseModuleHeader.vue'
+import type { QueryFilterGroup } from 'shared-projects-frontend/models'
 import { factoryPagination } from '~/skeletons/base.skeletons'
 import { groupSkeleton } from '~/skeletons/group.skeletons'
 import Recommendation from '~/layouts/Recommendation.vue'
 
 const organizationCode = useOrganizationCode()
+const { query } = useQuery<QueryFilterGroup>()
 
 const {
   status,
   data: groups,
   pagination,
 } = getGroupsRecommendationsForUser(organizationCode, {
+  query,
   default: () => factoryPagination(groupSkeleton),
 })
 </script>
 
 <template>
-  <Recommendation :title="$t('home.cards.groups')" :help="$t('home.cards.groups-help')">
-    <BaseModuleHeader :editable="false" :pagination="pagination" />
+  <Recommendation :title="$t('home.cards.groups')" :notice="$t('home.cards.groups-help')">
+    <template #filters>
+      <ListFilter v-model="query.search" :pagination="pagination" :auto-fusion="false" />
+    </template>
+
     <FetchLoader :status="status" skeleton only-error>
       <div class="list-container gap-8">
         <GroupPreview

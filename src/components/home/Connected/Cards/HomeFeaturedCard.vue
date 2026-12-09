@@ -52,7 +52,7 @@ const color = computed(() => {
 </script>
 
 <template>
-  <FetchLoader :status="status">
+  <FetchLoader :status="status" ignore-error skeleton>
     <HomeCard :background-color="color" color="transparent">
       <component
         :is="oneNews ? NuxtLink : 'div'"
