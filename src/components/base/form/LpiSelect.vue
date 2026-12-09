@@ -269,6 +269,10 @@ const clickOutside = () => {
     background: variables.$white;
     border-color: var(--light-gray);
   }
+
+  .menu-dropdown {
+    padding: 5px;
+  }
 }
 
 // old style, add 'primary' class to use it
