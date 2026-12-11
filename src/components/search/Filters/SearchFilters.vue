@@ -1,13 +1,26 @@
 <script setup lang="ts">
+import {
+  ALL_LIFE_STATUSES,
+  DEFAULT_SEARCH_SORT_BY,
+  type LifeStatusChoice,
+  PROJECT_LIFE_STATUSES,
+  SEARCH_SORT_BY,
+  SEARCH_SORT_BY_LABELS,
+  type SearchSortBy,
+} from '~/composables/useSearch'
 import useContextualFilters, {
   ALL_FILTERS_MODE,
   ALL_SECTION_KEY,
 } from '~/components/search/Filters/useContextualFilters'
 import type { AllSearchSections } from '~/components/search/Filters/useSectionFilters'
+import { PROJECT_SECTION_KEY } from '~/components/search/Filters/useSectionFilters'
 import { getProjectCategory, getAllTagsById } from 'shared-projects-frontend/apis'
 import type FiltersDrawer from '~/components/search/Filters/FiltersDrawer.vue'
 import type { QueryFilterSearch } from 'shared-projects-frontend/models'
 import FilterButton from '~/components/search/Filters/FilterButton.vue'
+import LpiCheckbox from '~/components/base/form/LpiCheckbox.vue'
+import LpiSelect from '~/components/base/form/LpiSelect.vue'
+import useUsersStore from '~/stores/useUsers'
 type QUERY_FILTERS_SEARCH = 'categories' | 'languages' | 'sdgs' | 'tags' | 'skills'
 
 function defaultFilters() {
@@ -40,6 +53,46 @@ const props = withDefaults(
 const selectedSection = defineModel<AllSearchSections>('selectedSection', {
   default: ALL_SECTION_KEY,
 })
+
+// sort mode of the results (`sort_by`)
+const sortBy = defineModel<SearchSortBy>('sortBy', { default: DEFAULT_SEARCH_SORT_BY })
+// only results related to the user's groups (`in_my_groups`), logged-in users only
+const inMyGroups = defineModel<boolean>('inMyGroups', { default: false })
+
+// project life status filter (`life_status`), projects only
+const lifeStatus = defineModel<LifeStatusChoice>('lifeStatus', { default: ALL_LIFE_STATUSES })
+
+const { t } = useNuxtI18n()
+const usersStore = useUsersStore()
+
+const sortOptions = computed(() =>
+  SEARCH_SORT_BY.map((value) => ({
+    value,
+    label: t(SEARCH_SORT_BY_LABELS[value]),
+    dataTest: `search-sort-by-${value}`,
+  }))
+)
+
+const lifeStatusOptions = computed(() => [
+  {
+    value: ALL_LIFE_STATUSES,
+    label: t('search.life-status.all'),
+    dataTest: `search-life-status-${ALL_LIFE_STATUSES}`,
+  },
+  ...PROJECT_LIFE_STATUSES.map((value) => ({
+    value,
+    // same labels as the project header status
+    label: t(`status.${value}`),
+    dataTest: `search-life-status-${value}`,
+  })),
+])
+
+// only for projects: in the "all" and "projects" sections
+const showLifeStatus = computed(
+  () =>
+    [ALL_SECTION_KEY, PROJECT_SECTION_KEY].includes(selectedSection.value) &&
+    !props.filterBlackList.includes('life_status')
+)
 
 const selectedFilters = ref(defaultFilters())
 
@@ -81,6 +134,8 @@ function clearSelectedFilters(key?: QUERY_FILTERS_SEARCH | typeof ALL_FILTERS_MO
   const newValue = defaultFilters()
   if (!key || key === ALL_FILTERS_MODE) {
     selectedFilters.value = newValue
+    inMyGroups.value = false
+    lifeStatus.value = ALL_LIFE_STATUSES
   } else selectedFilters.value[key] = newValue[key]
   emit('update:selectedFilters', selectedFilters.value)
 }
@@ -146,28 +201,61 @@ watch(() => props.query, hydrateFilters)
 </script>
 
 <template>
-  <div class="add-filter">
-    <FilterButton
-      v-for="(filterButton, key) in filterButtons"
-      :key="key"
-      :label="filterButton.label"
-      :is-unused="filterButton.isUnused"
-      :is-selected="filterButton.isSelected"
-      :is-hidden="!filterButton.condition"
-      :names="filterButton.names"
-      :data-test="filterButton.dataTest"
-      @main-action="filterButton.action(key)"
-      @clear-action="filterButton.clear(key)"
-    />
-    <FiltersDrawer
-      class="filters-drawer"
-      :is-opened="!!currentDrawer"
-      :filters="contextualFilters"
-      :mode="currentDrawer"
-      :preselection="selectedFilters"
-      @close="currentDrawer = null"
-      @confirm="confirm"
-    />
+  <div class="search-filters">
+    <div class="add-filter">
+      <FilterButton
+        v-for="(filterButton, key) in filterButtons"
+        :key="key"
+        :label="filterButton.label"
+        :is-unused="filterButton.isUnused"
+        :is-selected="filterButton.isSelected"
+        :is-hidden="!filterButton.condition"
+        :names="filterButton.names"
+        :data-test="filterButton.dataTest"
+        @main-action="filterButton.action(key)"
+        @clear-action="filterButton.clear(key)"
+      />
+      <FiltersDrawer
+        class="filters-drawer"
+        :is-opened="!!currentDrawer"
+        :filters="contextualFilters"
+        :mode="currentDrawer"
+        :preselection="selectedFilters"
+        @close="currentDrawer = null"
+        @confirm="confirm"
+      />
+    </div>
+
+    <!-- life status, sort and "in my groups": own row below the filters -->
+    <div class="search-options">
+      <div v-if="showLifeStatus" class="select-filter">
+        <span>{{ $t('search.life-status.label') }}</span>
+        <LpiSelect
+          v-model="lifeStatus"
+          class="flat"
+          :options="lifeStatusOptions"
+          :placeholder="$t('search.life-status.label')"
+          data-test="search-life-status"
+        />
+      </div>
+      <div class="select-filter">
+        <span>{{ $t('search.sort.label') }}</span>
+        <LpiSelect
+          v-model="sortBy"
+          class="flat"
+          :options="sortOptions"
+          :placeholder="$t('search.sort.label')"
+          data-test="search-sort-by"
+        />
+      </div>
+      <LpiCheckbox
+        v-if="usersStore.isConnected"
+        v-model="inMyGroups"
+        class="in-my-groups"
+        :label="$t('search.in-my-groups')"
+        data-test="search-in-my-groups"
+      />
+    </div>
   </div>
 </template>
 
@@ -183,7 +271,28 @@ watch(() => props.query, hydrateFilters)
   gap: variables.$space-m;
 }
 
+.search-options {
+  margin-top: variables.$space-m;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: variables.$space-l;
+}
+
+.select-filter {
+  display: flex;
+  align-items: center;
+  gap: variables.$space-s;
+  font-size: variables.$font-size-m;
+  color: var(--primary-dark);
+}
+
 .filters-drawer {
   position: absolute; // this prevent layout shift when opening drawer
+}
+
+.in-my-groups {
+  line-height: 1.3;
 }
 </style>

@@ -2031,7 +2031,23 @@
     "disambiguate": "(disambiguation)",
     "suggestions": "Suggestions",
     "choose-skill": "Click on the chosen skill:",
-    "main-tags": "or choose from the main tags"
+    "main-tags": "or choose from the main tags",
+    "in-my-groups": "Only in my groups",
+    "sort": {
+      "label": "Sort by",
+      "relevance": "Relevance",
+      "recently-created": "Recently created",
+      "recently-updated": "Recently updated",
+      "most-viewed": "Most viewed",
+      "most-followed": "Most followed",
+      "most-popular": "Most popular",
+      "name-asc": "Name (A → Z)",
+      "name-desc": "Name (Z → A)"
+    },
+    "life-status": {
+      "label": "Project status",
+      "all": "All statuses"
+    }
   },
   "sdg": {
     "1": {
