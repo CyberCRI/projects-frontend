@@ -73,24 +73,54 @@ const LANGUAGES_INPUT = N.array(z.string()).describe(
   'Language codes to filter by (e.g. "en", "fr"): language of the projects, interface language of the people'
 )
 
+const dateInput = (description: string) =>
+  z.iso.date().optional().nullable().describe(`${description} (YYYY-MM-DD, inclusive)`)
+
+const LAST_LOGIN_NOTE = ' (for people: their last login date)'
+
+// created_at of the item / SearchObject.last_update
+const dateRangeInputs = (updatedNote = '') => ({
+  createdAfter: dateInput('Only results created on or after this date'),
+  createdBefore: dateInput('Only results created on or before this date'),
+  updatedAfter: dateInput(`Only results last updated on or after this date${updatedNote}`),
+  updatedBefore: dateInput(`Only results last updated on or before this date${updatedNote}`),
+})
+
 type SearchOptionsArgs = {
   sortBy?: string | null
   inMyGroups?: boolean | null
   lifeStatus?: string | null
   languages?: string[] | null
+  createdAfter?: string | null
+  createdBefore?: string | null
+  updatedAfter?: string | null
+  updatedBefore?: string | null
 }
 
 /**
  * Query parameters of the search options, without the unset ones.
  * The shared QueryFilterSearch model doesn't declare them (yet), hence the cast.
  */
-const searchOptionsQuery = ({ sortBy, inMyGroups, lifeStatus, languages }: SearchOptionsArgs) =>
+const searchOptionsQuery = ({
+  sortBy,
+  inMyGroups,
+  lifeStatus,
+  languages,
+  createdAfter,
+  createdBefore,
+  updatedAfter,
+  updatedBefore,
+}: SearchOptionsArgs) =>
   omitBy(
     {
       sort_by: sortBy,
       in_my_groups: inMyGroups || null,
       life_status: lifeStatus,
       languages: languages?.length ? languages : null,
+      created_after: createdAfter,
+      created_before: createdBefore,
+      last_update_after: updatedAfter,
+      last_update_before: updatedBefore,
     },
     (value) => value == null
   ) as QueryFilterSearch
@@ -124,6 +154,7 @@ export default (server: McpServer) => {
           'Only projects with this life status (people and groups are not filtered)'
         ),
         languages: LANGUAGES_INPUT,
+        ...dateRangeInputs(LAST_LOGIN_NOTE),
       }),
     },
     resultFromTool(({ queryTerms, ...options }, ctx) => {
@@ -164,6 +195,7 @@ export default (server: McpServer) => {
         inMyGroups: IN_MY_GROUPS_INPUT,
         lifeStatus: LIFE_STATUS_INPUT,
         languages: LANGUAGES_INPUT,
+        ...dateRangeInputs(),
       }),
     },
     resultFromTool(({ queryTerms, tags, sdgs, members, ...options }, ctx) => {
@@ -199,10 +231,19 @@ export default (server: McpServer) => {
         sortBy: sortByInput(SORTS_PEOPLE, 'updated_at is the last login date of the person.'),
         inMyGroups: IN_MY_GROUPS_INPUT,
         languages: LANGUAGES_INPUT,
+        ...dateRangeInputs(LAST_LOGIN_NOTE),
       }),
     },
     resultFromTool(({ queryTerms, skills, sdgs, ...args }, ctx) => {
-      const { sortBy, inMyGroups, languages } = args
+      const {
+        sortBy,
+        inMyGroups,
+        languages,
+        createdAfter,
+        createdBefore,
+        updatedAfter,
+        updatedBefore,
+      } = args
       return getAllTags(skills, ctx)
         .then((tagsId) => {
           const opts = mcpOptions(ctx)
@@ -212,7 +253,15 @@ export default (server: McpServer) => {
               limit: 12,
               skills: tagsId || [],
               sdgs: sdgs || [],
-              ...searchOptionsQuery({ sortBy, inMyGroups, languages }),
+              ...searchOptionsQuery({
+                sortBy,
+                inMyGroups,
+                languages,
+                createdAfter,
+                createdBefore,
+                updatedAfter,
+                updatedBefore,
+              }),
             },
           })
         })
@@ -233,16 +282,17 @@ export default (server: McpServer) => {
         inMyGroups: IN_MY_GROUPS_INPUT.describe(
           'Only the groups the current user is a member of. Needs a logged-in user, ignored otherwise.'
         ),
+        ...dateRangeInputs(),
       }),
     },
-    resultFromTool(({ queryTerms, sdgs, sortBy, inMyGroups }, ctx) => {
+    resultFromTool(({ queryTerms, sdgs, ...options }, ctx) => {
       const opts = mcpOptions(ctx)
       return searchGroups(orgCode, queryTerms, {
         ...opts,
         query: {
           limit: 12,
           sdgs: sdgs || [],
-          ...searchOptionsQuery({ sortBy, inMyGroups }),
+          ...searchOptionsQuery(options),
         },
       }).then((page) => page.results.map((item) => mapPeopleGroupPreview(item.people_group)))
     })
