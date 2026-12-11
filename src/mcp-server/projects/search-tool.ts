@@ -59,6 +59,12 @@ const SORT_BY_DESCRIPTION =
 const sortByInput = <T extends readonly [string, ...string[]]>(values: T, extra = '') =>
   z.enum(values).optional().nullable().describe(`${SORT_BY_DESCRIPTION} ${extra}`.trim())
 
+// optional: without terms, the results are the ones matching the filters only
+// (list endpoint, no full-text search)
+const QUERY_TERMS_INPUT = N.string().describe(
+  'The search query terms. Leave empty to get everything matching the other filters only (e.g. "projects near Paris", "groups created this year"): never use a generic word such as "project", "people" or "group" as query terms.'
+)
+
 const IN_MY_GROUPS_INPUT = N.boolean().describe(
   'Only results related to the groups the current user is a member of: those groups, their other members and their projects. Needs a logged-in user, ignored otherwise.'
 )
@@ -86,6 +92,34 @@ const dateRangeInputs = (updatedNote = '') => ({
   updatedBefore: dateInput(`Only results last updated on or before this date${updatedNote}`),
 })
 
+// geocoded locations of projects and groups (people have none)
+const geoInputs = (note = '') => ({
+  nearLatitude: z
+    .number()
+    .min(-90)
+    .max(90)
+    .optional()
+    .nullable()
+    .describe(
+      `Latitude of the center of a circle: only results with a location inside it${note}. Use with nearLongitude.`
+    ),
+  nearLongitude: z
+    .number()
+    .min(-180)
+    .max(180)
+    .optional()
+    .nullable()
+    .describe('Longitude of the center of the circle. Use with nearLatitude.'),
+  radiusKm: z
+    .number()
+    .positive()
+    .optional()
+    .nullable()
+    .describe(
+      'Radius of the circle in kilometres (default: 10). Ignored without nearLatitude/nearLongitude.'
+    ),
+})
+
 type SearchOptionsArgs = {
   sortBy?: string | null
   inMyGroups?: boolean | null
@@ -95,6 +129,9 @@ type SearchOptionsArgs = {
   createdBefore?: string | null
   updatedAfter?: string | null
   updatedBefore?: string | null
+  nearLatitude?: number | null
+  nearLongitude?: number | null
+  radiusKm?: number | null
 }
 
 /**
@@ -110,8 +147,12 @@ const searchOptionsQuery = ({
   createdBefore,
   updatedAfter,
   updatedBefore,
-}: SearchOptionsArgs) =>
-  omitBy(
+  nearLatitude,
+  nearLongitude,
+  radiusKm,
+}: SearchOptionsArgs) => {
+  const hasNear = nearLatitude != null && nearLongitude != null
+  return omitBy(
     {
       sort_by: sortBy,
       in_my_groups: inMyGroups || null,
@@ -121,9 +162,12 @@ const searchOptionsQuery = ({
       created_before: createdBefore,
       last_update_after: updatedAfter,
       last_update_before: updatedBefore,
+      near: hasNear ? `${nearLatitude},${nearLongitude}` : null,
+      radius: hasNear ? radiusKm : null,
     },
     (value) => value == null
   ) as QueryFilterSearch
+}
 
 export async function getAllTags(tagsId: number[], ctx: ServerContext): Promise<number[]> {
   const opts = mcpOptions(ctx) as Config
@@ -144,7 +188,7 @@ export default (server: McpServer) => {
       title: 'Search Tool',
       description: `Search on the platform for projects, people profile (user) and groups (of users) related to a query. Use search-projects, search-people or search-groups for type-specific filters. ${sorbobotIsEnabled ? SORBOBOT_EXTRA : ''}`,
       inputSchema: z.object({
-        queryTerms: z.string().describe('The search query terms'),
+        queryTerms: QUERY_TERMS_INPUT,
         sortBy: sortByInput(
           SORTS_PROJECTS,
           'views, follows and popularity only rank projects (and people for popularity): the other results are listed after them.'
@@ -155,11 +199,12 @@ export default (server: McpServer) => {
         ),
         languages: LANGUAGES_INPUT,
         ...dateRangeInputs(LAST_LOGIN_NOTE),
+        ...geoInputs(' (people are not filtered: they have no location)'),
       }),
     },
     resultFromTool(({ queryTerms, ...options }, ctx) => {
       const opts = mcpOptions(ctx)
-      return searchAll(orgCode, queryTerms, {
+      return searchAll(orgCode, queryTerms ?? '', {
         ...opts,
         query: {
           limit: 12,
@@ -187,7 +232,7 @@ export default (server: McpServer) => {
       title: 'Search Projects Tool',
       description: `Search on the platform only for projects related to a query. ${sorbobotIsEnabled ? SORBOBOT_EXTRA : ''}`,
       inputSchema: z.object({
-        queryTerms: z.string().describe('The search query terms'),
+        queryTerms: QUERY_TERMS_INPUT,
         tags: z.array(z.number()).optional().describe('List of tags to filter by'),
         sdgs: z.array(z.number()).optional().describe('List of SDGs id to filter by'),
         members: z.array(z.string()).optional().describe('List of members id to filter by'),
@@ -196,13 +241,14 @@ export default (server: McpServer) => {
         lifeStatus: LIFE_STATUS_INPUT,
         languages: LANGUAGES_INPUT,
         ...dateRangeInputs(),
+        ...geoInputs(),
       }),
     },
     resultFromTool(({ queryTerms, tags, sdgs, members, ...options }, ctx) => {
       return getAllTags(tags, ctx)
         .then((tagsId) => {
           const opts = mcpOptions(ctx)
-          return searchProjects(orgCode, queryTerms, {
+          return searchProjects(orgCode, queryTerms ?? '', {
             ...opts,
             query: {
               limit: 12,
@@ -224,7 +270,7 @@ export default (server: McpServer) => {
       title: 'Search People or user or members Tool',
       description: `Search on the platform only for people/users/members/owners related to a query. ${sorbobotIsEnabled ? SORBOBOT_EXTRA : ''}`,
       inputSchema: z.object({
-        queryTerms: z.string().describe('The search query terms'),
+        queryTerms: QUERY_TERMS_INPUT,
         skills: z.array(z.number()).optional().describe('List of skills to filter by'),
         sdgs: z.array(z.number()).optional().describe('List of SDGs id to filter by'),
         categories: z.array(z.string()).optional().describe('List of categories to filter by'),
@@ -247,7 +293,7 @@ export default (server: McpServer) => {
       return getAllTags(skills, ctx)
         .then((tagsId) => {
           const opts = mcpOptions(ctx)
-          return searchUser(orgCode, queryTerms, {
+          return searchUser(orgCode, queryTerms ?? '', {
             ...opts,
             query: {
               limit: 12,
@@ -276,18 +322,19 @@ export default (server: McpServer) => {
       title: 'Search Groups Tool',
       description: `Search on the platform only for groups (of people: teams, labs, communities...) related to a query. ${sorbobotIsEnabled ? SORBOBOT_EXTRA : ''}`,
       inputSchema: z.object({
-        queryTerms: z.string().describe('The search query terms'),
+        queryTerms: QUERY_TERMS_INPUT,
         sdgs: z.array(z.number()).optional().describe('List of SDGs id to filter by'),
         sortBy: sortByInput(SORTS_GROUPS),
         inMyGroups: IN_MY_GROUPS_INPUT.describe(
           'Only the groups the current user is a member of. Needs a logged-in user, ignored otherwise.'
         ),
         ...dateRangeInputs(),
+        ...geoInputs(),
       }),
     },
     resultFromTool(({ queryTerms, sdgs, ...options }, ctx) => {
       const opts = mcpOptions(ctx)
-      return searchGroups(orgCode, queryTerms, {
+      return searchGroups(orgCode, queryTerms ?? '', {
         ...opts,
         query: {
           limit: 12,
