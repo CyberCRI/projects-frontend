@@ -43,6 +43,7 @@ const { status, data: documents } = getPublicationsRecommendationsForUser(organi
           document-type="publications"
           :document="document"
           :similar="false"
+          show-similarity
           class="document"
         />
       </div>

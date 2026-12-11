@@ -446,3 +446,5 @@ export const ICON_CURRENCY: { [key in Currency]: IconImageChoice } = {
   EUR: 'Euro',
   USD: 'Dollar',
 }
+
+export const SIMILAR_MINIMAL_PERCENTAGE = 70

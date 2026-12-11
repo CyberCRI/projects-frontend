@@ -10382,9 +10382,9 @@ setprototypeof@~1.2.0:
   resolved "https://registry.yarnpkg.com/setprototypeof/-/setprototypeof-1.2.0.tgz#66c9a24a73f9fc28cbe66b09fed3d33dcaf1b424"
   integrity sha512-E5LDX7Wrp85Kil5bhZv46j8jOeboKq5JMmYM3gVGdGH8xFpPWXUMsNrlODCrkoxMEeNi/XZIwuRvY4XNwYMJpw==
 
-"shared-projects-frontend@git+https://github.com/CyberCRI/shared-projects-frontend.git#370abf4":
+"shared-projects-frontend@git+https://github.com/CyberCRI/shared-projects-frontend.git#fb516f2":
   version "0.8.2"
-  resolved "git+https://github.com/CyberCRI/shared-projects-frontend.git#370abf4c8f08899090f520b4554f1e4785b84a4d"
+  resolved "git+https://github.com/CyberCRI/shared-projects-frontend.git#fb516f2c745432c35132a6a6fe0b34873b3831c6"
   dependencies:
     ofetch "^1.5.1"
     typescript "^6.0.3"

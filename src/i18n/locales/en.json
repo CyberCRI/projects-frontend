@@ -512,6 +512,8 @@
     "delete-description": "Are you sure you want to permanently delete your comments? This action will be irreversible."
   },
   "common": {
+    "similarity-label": "{similarityPerc}% similar",
+    "similarity-info": "This content is being offered to you because it has an {similarityPerc}% similarity.",
     "ai-generated": "AI Generated",
     "see-top-n": "See top {n}",
     "error": "error",

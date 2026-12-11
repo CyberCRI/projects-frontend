@@ -55,6 +55,10 @@
       :label="`${document.modules.similars || ''} ${t(`profile.${documentType}-similars`)}`"
       @click="emit('similar', document)"
     />
+    <SimilarityInfo
+      v-if="showSimilarity && isGoodSimilarScore(document.similarity)"
+      :similarity="document.similarity"
+    />
   </article>
 </template>
 
@@ -65,6 +69,8 @@ import type {
 } from 'shared-projects-frontend/models'
 
 import IdentifierLink from '~/components/profile/modules/Documents/IdentifierLink.vue'
+import SimilarityInfo from '~/components/cards/SimilarityInfo.vue'
+import { isGoodSimilarScore } from '~/functs/similars'
 import DateTime from '~/components/base/DateTime.vue'
 import PushPinSvg from '~/assets/svg/pushpin.svg'
 import { isNil } from 'es-toolkit'
@@ -78,8 +84,9 @@ withDefaults(
     documentType: ResearcherDocumentType
     preview?: boolean
     similar?: boolean
+    showSimilarity?: boolean
   }>(),
-  { similar: true, preview: false }
+  { similar: true, preview: false, showSimilarity: false }
 )
 </script>
 

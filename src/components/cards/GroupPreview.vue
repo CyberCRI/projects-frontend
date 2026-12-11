@@ -20,6 +20,10 @@
     :extra="extra"
   >
     <template #extra>
+      <SimilarityInfo
+        v-if="showSimilarity && isGoodSimilarScore(group.similarity)"
+        :similarity="group.similarity"
+      />
       <div class="badge-list">
         <template v-for="(count, name) in group.modules">
           <BadgeItem
@@ -38,15 +42,18 @@
 <script setup lang="ts">
 import type { TranslatedPeopleGroupModel } from 'shared-projects-frontend/models'
 import { GROUP_MODULE_ICON, GROUP_MODULE_TITLE } from '~/functs/constants'
+import SimilarityInfo from '~/components/cards/SimilarityInfo.vue'
 import BadgeItem from '~/components/base/BadgeItem.vue'
 import BaseCard from '~/components/cards/BaseCard.vue'
+import { isGoodSimilarScore } from '~/functs/similars'
 
 withDefaults(
   defineProps<{
     group: TranslatedPeopleGroupModel
     extra?: boolean
+    showSimilarity?: boolean
   }>(),
-  { extra: true }
+  { extra: true, showSimilarity: true }
 )
 </script>
 

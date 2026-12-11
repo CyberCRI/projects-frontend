@@ -27,6 +27,10 @@
         @follow="emit('refresh')"
         @unfollow="emit('refresh')"
       />
+      <SimilarityInfo
+        v-if="showSimilarity && isGoodSimilarScore(project.similarity)"
+        :similarity="project.similarity"
+      />
     </template>
   </BaseCard>
 </template>
@@ -36,13 +40,16 @@ import type { TranslatedProject } from 'shared-projects-frontend/models'
 import BaseCard from '~/components/cards/BaseCard.vue'
 
 import ProjectFollowIcon from '~/components/project/ProjectFollowIcon.vue'
+import SimilarityInfo from '~/components/cards/SimilarityInfo.vue'
+import { isGoodSimilarScore } from '~/functs/similars'
 
 withDefaults(
   defineProps<{
     project: TranslatedProject
     extra?: boolean
+    showSimilarity?: boolean
   }>(),
-  { extra: true }
+  { extra: true, showSimilarity: true }
 )
 
 const emit = defineEmits(['refresh'])

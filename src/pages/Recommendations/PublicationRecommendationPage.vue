@@ -1,6 +1,10 @@
 <script setup lang="ts">
+import ResearcherDocumentSimilars from '~/components/profile/modules/Documents/ResearcherDocumentSimilars.vue'
+import type {
+  QueryFilterDocument,
+  TranslatedResearcherDocument,
+} from 'shared-projects-frontend/models'
 import { getPublicationsRecommendationsForUser } from '~/api/v2/recommendations.service'
-import type { QueryFilterDocument } from 'shared-projects-frontend/models'
 import { researchDocumentSkeleton } from '~/skeletons/crisalid.skeletons'
 import { factoryPagination } from '~/skeletons/base.skeletons'
 import ListFilter from '~/components/base/ListFilter.vue'
@@ -21,6 +25,8 @@ const {
   query,
   default: () => factoryPagination(researchDocumentSkeleton),
 })
+
+const documentSelected = ref<TranslatedResearcherDocument | null>(null)
 </script>
 
 <template>
@@ -38,14 +44,21 @@ const {
           :key="document.id"
           document-type="publications"
           :document="document"
-          :similar="false"
+          show-similarity
           class="document"
+          @similar="documentSelected = $event"
         />
       </div>
       <NothingHere v-if="documents.length === 0" class="m-auto" />
 
       <PaginationButtonsV2 :pagination="pagination" />
     </FetchLoader>
+
+    <ResearcherDocumentSimilars
+      :document="documentSelected"
+      document-type="publications"
+      @close="documentSelected = null"
+    />
   </Recommendation>
 </template>
 
