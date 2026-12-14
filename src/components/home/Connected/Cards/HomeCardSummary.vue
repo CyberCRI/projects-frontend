@@ -33,6 +33,8 @@ Text to summarize:
 
 `
 
+const DEFAULT_ENDPOINT = useRuntimeConfig().public.appChatbotBackend || '/api/chat-lg-stream'
+
 const summary = ref<string>('')
 const fetchSummary = () => {
   status.value = 'pending'
@@ -40,10 +42,7 @@ const fetchSummary = () => {
 
   const accessToken = usersStore.accessToken
 
-  $fetch('/api/chatbot/chat', {
-    query: {
-      id: 'home',
-    },
+  $fetch(DEFAULT_ENDPOINT, {
     method: 'POST',
     body: {
       messages: [{ role: 'system', text: `${PROMPT}${content}` }],
