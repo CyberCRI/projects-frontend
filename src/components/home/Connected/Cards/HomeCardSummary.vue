@@ -92,7 +92,7 @@ onClientMounted(() => delay(2000).then(fetchSummary))
 </script>
 
 <template>
-  <FetchLoader :status="status" only-error>
+  <FetchLoader :status="status">
     <HomeCardPreview
       :title="$t('home.cards.summary')"
       :help="$t('home.cards.summary-help')"
