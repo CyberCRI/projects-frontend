@@ -85,6 +85,7 @@ const fetchSummary = async () => {
         }
       }
     }
+    status.value = 'success'
   } catch (err) {
     console.error(err)
     status.value = 'error'
