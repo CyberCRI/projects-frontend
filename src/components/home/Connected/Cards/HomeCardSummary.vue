@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type HomeCardPreview from '~/components/home/Connected/HomeCardPreview.vue'
+import ContentExpandable from '~/components/base/ContentExpandable.vue'
 import FetchLoader from '~/components/base/FetchLoader.vue'
 import type { AsyncDataRequestStatus } from '#app'
 import useUsersStore from '~/stores/useUsers'
@@ -7,6 +8,7 @@ import { delay } from 'es-toolkit'
 
 const usersStore = useUsersStore()
 const status = ref<AsyncDataRequestStatus>('pending')
+
 const PROMPT = `
 You are a web content summarization assistant.
 
@@ -98,13 +100,25 @@ onClientMounted(() => delay(2000).then(fetchSummary))
       :title="$t('home.cards.summary')"
       :help="$t('home.cards.summary-help')"
       icon="SparklingFill"
-      color="transparent"
     >
       <template #content>
-        <p class="skeletons-text">
-          {{ summary }}
-        </p>
+        <div class="ia-summary">
+          <ContentExpandable class="skeletons-text" :description="summary" :height-limit="100" />
+        </div>
       </template>
     </HomeCardPreview>
   </FetchLoader>
 </template>
+
+<style lang="scss" scoped>
+.ia-summary {
+  padding: 0 1rem;
+  border-radius: 10px;
+  font-style: italic;
+
+  ul,
+  ol {
+    list-style: inside !important;
+  }
+}
+</style>
