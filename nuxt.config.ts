@@ -68,6 +68,7 @@ export default defineNuxtConfig({
     'nuxt-svgo',
     '@nuxt/eslint',
     '@nuxtjs/stylelint-module',
+    '@nuxtjs/storybook',
     shimToSorted,
   ],
   // disable caching
@@ -267,6 +268,9 @@ export default defineNuxtConfig({
     //   cookieKey: 'i18n_redirected',
     //   alwaysRedirect: true,
     // },
+  },
+  storybook: {
+    port: 6006,
   },
   stylelint: {
     // only in dev ignore error
