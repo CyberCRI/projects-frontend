@@ -34,31 +34,58 @@ Text to summarize:
 `
 
 const DEFAULT_ENDPOINT = useRuntimeConfig().public.appChatbotBackend || '/api/chat-lg-stream'
-
 const summary = ref<string>('')
-const fetchSummary = () => {
+
+const fetchSummary = async () => {
   status.value = 'pending'
   const content = document.querySelector('.home-contents').textContent
-
   const accessToken = usersStore.accessToken
 
-  $fetch(DEFAULT_ENDPOINT, {
-    method: 'POST',
-    body: {
-      messages: [{ role: 'system', text: `${PROMPT}${content}` }],
-    },
-    headers: {
-      Authorization: `Bearer ${accessToken}`,
-    },
-  })
-    .then((result) => {
-      console.log(result)
-      status.value = 'success'
+  try {
+    const response: ReadableStream = await $fetch(DEFAULT_ENDPOINT, {
+      method: 'POST',
+      body: {
+        messages: [{ role: 'system', text: `${PROMPT}${content}` }],
+      },
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+      },
+      responseType: 'stream',
     })
-    .catch((err) => {
-      console.error(err)
-      status.value = 'error'
-    })
+
+    const reader = response.getReader()
+    const decoder = new TextDecoder()
+
+    let buffer = ''
+    let textSummary = ''
+
+    while (true) {
+      const { done, value } = await reader.read()
+
+      if (done) break
+
+      buffer += decoder.decode(value, { stream: true })
+
+      const events = buffer.split('\n\n')
+      buffer = events.pop() || ''
+
+      for (const event of events) {
+        const line = event.split('\n').find((line) => line.startsWith('data: '))
+
+        if (!line) continue
+
+        const data = JSON.parse(line.slice(6))
+
+        textSummary += data.text
+      }
+    }
+
+    summary.value = textSummary
+    status.value = 'success'
+  } catch (err) {
+    console.error(err)
+    status.value = 'error'
+  }
 }
 
 onClientMounted(() => delay(2000).then(fetchSummary))
