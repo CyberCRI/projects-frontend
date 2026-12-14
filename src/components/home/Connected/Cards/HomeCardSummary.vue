@@ -55,7 +55,8 @@ const fetchSummary = () => {
       console.log(result)
       status.value = 'success'
     })
-    .catch(() => {
+    .catch((err) => {
+      console.error(err)
       status.value = 'error'
     })
 }
