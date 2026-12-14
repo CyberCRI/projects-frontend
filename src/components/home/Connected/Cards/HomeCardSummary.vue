@@ -32,7 +32,16 @@ Example output:
 </ul>
 
 Text to summarize:
+`
 
+const skeletonSummary = `
+<ul>
+  <li>[Person A] receives an award for their thesis work.</li>
+  <li>[Person B] wins a best paper award at a major conference.</li>
+  <li>[Project C] highlights key challenges in its research field.</li>
+  <li>[Author D] publishes a new book on artificial intelligence.</li>
+  <li>[Artist E] presents a robotic performance.</li>
+</ul>
 `
 
 const DEFAULT_ENDPOINT = useRuntimeConfig().public.appChatbotBackend || '/api/chat-lg-stream'
@@ -40,6 +49,7 @@ const summary = ref<string>('')
 
 const fetchSummary = async () => {
   status.value = 'pending'
+
   const content = document.querySelector('.home-contents').textContent
   const accessToken = usersStore.accessToken
 
@@ -85,6 +95,7 @@ const fetchSummary = async () => {
         }
       }
     }
+    sessionStorage.setItem('SUMMARY_HOME', summary.value)
     status.value = 'success'
   } catch (err) {
     console.error(err)
@@ -92,11 +103,21 @@ const fetchSummary = async () => {
   }
 }
 
-onClientMounted(() => delay(2000).then(fetchSummary))
+onClientMounted(() => {
+  const summarySession = sessionStorage.getItem('SUMMARY_HOME')
+
+  if (summarySession) {
+    sessionStorage.setItem('SUMMARY_HOME', summary.value)
+    status.value = 'success'
+    return summarySession
+  }
+
+  delay(2000).then(fetchSummary)
+})
 </script>
 
 <template>
-  <FetchLoader :status="status">
+  <FetchLoader :status="status" only-error>
     <HomeCardPreview
       :title="$t('home.cards.summary')"
       :help="$t('home.cards.summary-help')"
@@ -104,7 +125,11 @@ onClientMounted(() => delay(2000).then(fetchSummary))
     >
       <template #content>
         <div class="ia-summary">
-          <ContentExpandable class="skeletons-text" :description="summary" :height-limit="100" />
+          <ContentExpandable
+            class="skeletons-background"
+            :description="status === 'success' ? summary : skeletonSummary"
+            :height-limit="100"
+          />
         </div>
       </template>
     </HomeCardPreview>

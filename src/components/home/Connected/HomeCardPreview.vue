@@ -68,7 +68,7 @@ defineEmits<{
 .card-content {
   display: grid;
   grid-template-rows: auto 1fr auto;
-  gap: 1rem;
+  gap: 0.25rem;
   height: 100%;
 }
 
@@ -81,6 +81,7 @@ defineEmits<{
   .title {
     color: var(--primary);
     display: inline-block;
+    margin-bottom: 0 !important;
   }
 }
 

@@ -133,9 +133,11 @@ const useUsersStore = defineStore('users', () => {
     notificationsSettings.value = null
     // API proxy cookie
     document.cookie = 'jwt_access_token=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT;'
+    sessionStorage?.clear()
   }
 
   function logOut() {
+    sessionStorage?.clear()
     stopUserDataRefreshLoop()
     return removeApiCookie()
       .catch(console.error)
