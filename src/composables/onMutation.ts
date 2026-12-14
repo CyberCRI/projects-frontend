@@ -4,7 +4,7 @@ type Option = {
 }
 
 export const onMutation = (
-  validation: () => boolean,
+  validation: () => boolean | Promise<boolean>,
   callback: () => void,
   options: Option = { one: false, immediate: false }
 ) => {

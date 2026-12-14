@@ -73,8 +73,6 @@ const fetchSummary = async () => {
     while (true) {
       const { done, value } = await reader.read()
 
-      console.log(done)
-
       if (done) break
 
       buffer += decoder.decode(value, { stream: true })
@@ -90,6 +88,8 @@ const fetchSummary = async () => {
         const data = JSON.parse(line.slice(6))
 
         summary.value += data.text
+        sessionStorage.setItem('SUMMARY_HOME', summary.value)
+
         if (data.is_done) {
           status.value = 'success'
         }
@@ -113,7 +113,7 @@ if (import.meta.client) {
     onMutation(
       () => {
         return (
-          document.querySelectorAll('.home-contents > contents > skeletons:not(.ignore-summary)')
+          document.querySelectorAll('.home-contents > .contents.skeletons:not(.ignore-summary)')
             .length === 0
         )
       },
