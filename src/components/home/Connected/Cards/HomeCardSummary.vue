@@ -117,7 +117,7 @@ onClientMounted(() => {
 </script>
 
 <template>
-  <FetchLoader :status="status" only-error>
+  <FetchLoader :status="status" only-error skeleton>
     <HomeCardPreview
       :title="$t('home.cards.summary')"
       :help="$t('home.cards.summary-help')"
