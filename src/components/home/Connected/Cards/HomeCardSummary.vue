@@ -57,10 +57,11 @@ const fetchSummary = async () => {
     const decoder = new TextDecoder()
 
     let buffer = ''
-    let textSummary = ''
 
     while (true) {
       const { done, value } = await reader.read()
+
+      console.log(done)
 
       if (done) break
 
@@ -76,12 +77,12 @@ const fetchSummary = async () => {
 
         const data = JSON.parse(line.slice(6))
 
-        textSummary += data.text
+        summary.value += data.text
+        if (data.is_done) {
+          status.value = 'success'
+        }
       }
     }
-
-    summary.value = textSummary
-    status.value = 'success'
   } catch (err) {
     console.error(err)
     status.value = 'error'
