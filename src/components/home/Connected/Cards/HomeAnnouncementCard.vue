@@ -5,6 +5,7 @@ import { announcementSkeleton } from '~/skeletons/announcement.skeletons'
 import { getAnnouncements } from '~/api/v2/announcements.service'
 import { factoryPagination } from '~/skeletons/base.skeletons'
 import FetchLoader from '~/components/base/FetchLoader.vue'
+import { fullYearDateFormat, nowDate } from '~/functs/date'
 import { NuxtLink } from '#components'
 
 const props = withDefaults(
@@ -21,6 +22,11 @@ const organizationCode = useOrganizationCode()
 const { status, data: announcements } = getAnnouncements(organizationCode, {
   paginationConfig: {
     limit: props.limit,
+  },
+  query: {
+    organizations: [organizationCode],
+    ordering: '-updated_at',
+    from_date: fullYearDateFormat(nowDate()),
   },
   default: () => factoryPagination(announcementSkeleton, props.limit),
 })

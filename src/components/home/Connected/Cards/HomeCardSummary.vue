@@ -1,20 +1,81 @@
 <script setup lang="ts">
-import HomeCardPreview from '~/components/home/Connected/HomeCardPreview.vue'
+import type HomeCardPreview from '~/components/home/Connected/HomeCardPreview.vue'
+import FetchLoader from '~/components/base/FetchLoader.vue'
+import type { AsyncDataRequestStatus } from '#app'
+import useUsersStore from '~/stores/useUsers'
+import { delay } from 'es-toolkit'
+
+const usersStore = useUsersStore()
+const status = ref<AsyncDataRequestStatus>('pending')
+const PROMPT = `
+You are a web content summarization assistant.
+
+Based on the text provided, write a short summary of the content in 3 to 5 items maximum.
+Each item should be short, clear, and summarize one important news item or fact.
+Keep the tone simple and factual.
+
+Format requirements:
+- Use HTML only.
+- Return a bullet list using <ul><li>...</li></ul>.
+- One sentence per item.
+- No introduction, no conclusion, no text outside HTML.
+
+Example output:
+<ul>
+  <li>[Person A] receives an award for their thesis work.</li>
+  <li>[Person B] wins a best paper award at a major conference.</li>
+  <li>[Project C] highlights key challenges in its research field.</li>
+  <li>[Author D] publishes a new book on artificial intelligence.</li>
+  <li>[Artist E] presents a robotic performance.</li>
+</ul>
+
+Text to summarize:
+
+`
+
+const summary = ref<string>('')
+const fetchSummary = () => {
+  status.value = 'pending'
+  const content = document.querySelector('.home-contents').textContent
+
+  const accessToken = usersStore.accessToken
+
+  $fetch('/api/chatbot/chat', {
+    query: {
+      id: 'home',
+    },
+    body: {
+      messages: [{ role: 'system', text: `${PROMPT}${content}` }],
+    },
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+    },
+  })
+    .then((result) => {
+      console.log(result)
+      status.value = 'success'
+    })
+    .catch(() => {
+      status.value = 'error'
+    })
+}
+
+onClientMounted(() => delay(2000).then(fetchSummary))
 </script>
 
 <template>
-  <HomeCardPreview
-    :title="$t('home.cards.summary')"
-    :help="$t('home.cards.summary-help')"
-    icon="SparklingFill"
-    color="transparent"
-  >
-    <template #content>
-      Adipisicing commodo sit laborum anim tempor nulla. Cupidatat exercitation ut reprehenderit
-      cupidatat consequat occaecat Lorem eu non nisi enim voluptate. Quis labore aliquip proident
-      adipisicing minim proident ex mollit do occaecat culpa. Irure labore nostrud anim eiusmod
-      eiusmod consectetur labore. Amet ut fugiat labore incididunt officia qui qui eu exercitation
-      ea excepteur.
-    </template>
-  </HomeCardPreview>
+  <FetchLoader :status="status" only-error>
+    <HomeCardPreview
+      :title="$t('home.cards.summary')"
+      :help="$t('home.cards.summary-help')"
+      icon="SparklingFill"
+      color="transparent"
+    >
+      <template #content>
+        <p class="skeletons-text">
+          {{ summary }}
+        </p>
+      </template>
+    </HomeCardPreview>
+  </FetchLoader>
 </template>

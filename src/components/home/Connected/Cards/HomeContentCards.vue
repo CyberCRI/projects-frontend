@@ -12,16 +12,19 @@ import useUsersStore from '~/stores/useUsers'
 import { omit } from 'es-toolkit'
 
 const userStore = useUsersStore()
+const chatBotStore = useChatBot()
 
 const empty = computed(
   () => Object.values(omit(userStore.settings, ['id'])).filter((v) => v).length === 0
 )
 
-// const isResearcher = computed(() => userStore.user?.researcher)
+const summaryEnabled = computed(() => {
+  return chatBotStore.chatBotEnabled && userStore.settings.summary
+})
 </script>
 
 <template>
-  <HomeCardSummary v-if="userStore.settings.summary || true" />
+  <HomeCardSummary v-if="summaryEnabled" />
 
   <div class="home-contents">
     <HomeUsersCard v-if="userStore.settings.profiles" :limit="10" />

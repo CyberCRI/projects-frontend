@@ -2,6 +2,7 @@
 import { defaultProfileSettings, useProfileSettingsForm } from '~/form/profile'
 import VisibilityButton from '~/components/base/form/VisibilityButton.vue'
 import type { UserSettingsForm } from 'shared-projects-frontend/models'
+import useOrganizationsStore from '~/stores/useOrganizations'
 import { patchUser } from 'shared-projects-frontend/apis'
 import Field from '~/components/base/form/Field.vue'
 import useUsersStore from '~/stores/useUsers'
@@ -23,6 +24,7 @@ const emit = defineEmits<{
 const { t } = useNuxtI18n()
 
 const userStore = useUsersStore()
+const organizationStore = useOrganizationsStore()
 const organizationCode = useOrganizationCode()
 
 const defaultLocalForm = (): UserSettingsForm => {
@@ -83,6 +85,7 @@ const onSubmit = async () => {
     >
       <div class="list-container m-auto">
         <Field
+          v-if="organizationStore.current.enable_ia"
           :label="$t('home.cards.summary')"
           :errors="errors.summary"
           :data-field-target="formFieldTargetIds.summary"
