@@ -2,9 +2,9 @@
 import type HomeCardPreview from '~/components/home/Connected/HomeCardPreview.vue'
 import ContentExpandable from '~/components/base/ContentExpandable.vue'
 import FetchLoader from '~/components/base/FetchLoader.vue'
+import { onMutation } from '~/composables/onMutation'
 import type { AsyncDataRequestStatus } from '#app'
 import useUsersStore from '~/stores/useUsers'
-import { delay } from 'es-toolkit'
 
 const usersStore = useUsersStore()
 const status = ref<AsyncDataRequestStatus>('pending')
@@ -103,17 +103,18 @@ const fetchSummary = async () => {
   }
 }
 
-onClientMounted(() => {
+if (import.meta.client) {
   const summarySession = sessionStorage.getItem('SUMMARY_HOME')
 
   if (summarySession) {
     sessionStorage.setItem('SUMMARY_HOME', summary.value)
     status.value = 'success'
-    return summarySession
+  } else {
+    onMutation(() => {
+      return document.querySelectorAll('.home-contents > contents > skeletons').length === 0
+    }, fetchSummary)
   }
-
-  delay(2000).then(fetchSummary)
-})
+}
 </script>
 
 <template>
