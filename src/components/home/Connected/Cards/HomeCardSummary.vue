@@ -44,6 +44,7 @@ const fetchSummary = () => {
     query: {
       id: 'home',
     },
+    method: 'POST',
     body: {
       messages: [{ role: 'system', text: `${PROMPT}${content}` }],
     },
