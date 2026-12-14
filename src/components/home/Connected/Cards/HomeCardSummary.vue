@@ -110,15 +110,25 @@ if (import.meta.client) {
     sessionStorage.setItem('SUMMARY_HOME', summary.value)
     status.value = 'success'
   } else {
-    onMutation(() => {
-      return document.querySelectorAll('.home-contents > contents > skeletons').length === 0
-    }, fetchSummary)
+    onMutation(
+      () => {
+        return (
+          document.querySelectorAll('.home-contents > contents > skeletons:not(.ignore-summary)')
+            .length === 0
+        )
+      },
+      fetchSummary,
+      {
+        one: true,
+        immediate: true,
+      }
+    )
   }
 }
 </script>
 
 <template>
-  <FetchLoader :status="status" only-error skeleton>
+  <FetchLoader :status="status" only-error skeleton class="ignore-summary">
     <HomeCardPreview
       :title="$t('home.cards.summary')"
       :help="$t('home.cards.summary-help')"
