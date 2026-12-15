@@ -75,7 +75,8 @@ the globals that app modules read at import time, currently `$fetch`.
 ├── utils.ts          # story helpers: emitsArgs, vModelRender, iconArgType, ICON_NAMES
 └── mocks/
     ├── fixtures.ts   # deterministic sample data (images, user, errors, options, dates, text…)
-    ├── stores.ts     # Pinia decorators: withConnectedUser, withAnonymousUser, withOrganization, withStores
+    ├── stores.ts     # Pinia decorators: withConnectedUser, withAnonymousUser, withOrganization, withProjectCategories, withStores
+    ├── search.ts     # tags, classifications, categories, projects, users, search results + shared API defaults
     ├── pagination.ts # storyPagination(): a real usePagination instance
     ├── tiptap.ts     # useStoryEditor(): a real (non collaborative) TipTap editor
     └── api.ts        # default behaviour of mocked API / auth modules
@@ -166,6 +167,7 @@ Each story gets a **fresh Nuxt app and a fresh Pinia**, so what you set up for o
 | Logged-in user (`usersStore.isConnected`)          | `decorators: [withConnectedUser()]`, or `withConnectedUser({ given_name: 'Grace' })` to override fields                |
 | Anonymous visitor                                  | `decorators: [withAnonymousUser()]` (this is also the default)                                                         |
 | Current organization                               | Applied globally (`code: 'STORYBOOK'`, languages `en`/`fr`). Override with `withOrganization({ … })`                   |
+| Project categories store (`useProjectCategories`)  | `decorators: [withProjectCategories()]` (fixtures of `mocks/search.ts`), or `withProjectCategories([...])`             |
 | Any other store state                              | `decorators: [withStores(({ users, organizations, globals, toaster }) => { … })]`                                      |
 | A `Pagination` object                              | `storyPagination({ total: 10, current: 3 })` inside `render().setup()`                                                 |
 | A TipTap `editor` prop                             | `useStoryEditor('<p>Hello</p>')` inside `render().setup()`, then `v-if="editor"` in the template                       |
@@ -179,11 +181,12 @@ Modules with network or navigation side effects are registered in `.storybook/pr
 (the real implementation runs unless overridden) or **automocked** (every export is an empty `fn()`).
 Their default behaviour for every story is set in `.storybook/mocks/api.ts`:
 
-| Module                                                               | Default in Storybook                                                                         |
-| -------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| `src/api/utils.ts` → `getFileFromURL`                                | resolves a `File` built from the URL (or from a placeholder image)                           |
-| `src/api/auth/auth.service.ts` → `goToKeycloakLoginPage`, `redirect` | do nothing (never leave Storybook)                                                           |
-| `src/api/auth/cookie.service.ts` → `removeApiCookie` (automocked)    | resolves without calling the API. The users store calls it on creation (`checkExpiredToken`) |
+| Module                                                                                               | Default in Storybook                                                                                                                                                  |
+| ---------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/api/utils.ts` → `getFileFromURL`                                                                | resolves a `File` built from the URL (or from a placeholder image)                                                                                                    |
+| `src/api/auth/auth.service.ts` → `goToKeycloakLoginPage`, `redirect`                                 | do nothing (never leave Storybook)                                                                                                                                    |
+| `src/api/auth/cookie.service.ts` → `removeApiCookie` (automocked)                                    | resolves without calling the API. The users store calls it on creation (`checkExpiredToken`)                                                                          |
+| `shared-projects-frontend/apis` → tags, classifications, categories, recommendations, search, follow | resolve fixtures of `.storybook/mocks/search.ts` (`installSearchApiMockDefaults`). Every other export of the package is still real: mock it before a story reaches it |
 
 Override them in a single story:
 
@@ -330,6 +333,17 @@ from `@storybook/vue3-vite` in a plain Vitest test. In Storybook itself, check t
 
 The module isn't mocked. Register it with `sb.mock` in `.storybook/preview.ts` (see [Mocked modules](#mocked-modules)),
 or guard the plugin responsible with `import.meta.env.STORYBOOK`.
+
+**`mocked(...).mockImplementation is not a function`**
+
+The module passed to `mocked()` isn't actually mocked in the page: Storybook mocked a different file than the one the app loads.
+
+- **A file of `shared-projects-frontend`.** `sb.mock` resolves package paths through `node_modules`, ignoring Vite aliases such as `IMPORT_SHARED_PACKAGE_OVERRIDE`.
+  To fix it, add the import path (e.g. `shared-projects-frontend/apis`) to `MOCKED_SHARED_MODULES` in `.storybook/main.ts`.
+  It is then always loaded from `node_modules` in Storybook, and pre-bundled, because in `yarn storybook` a package is only mocked when Vite pre-bundles it.
+- **Any other npm package.** Add it to `optimizeDeps.include` in `.storybook/main.ts` for the same reason.
+
+Restart `yarn storybook` afterwards.
 
 **A popup / menu is cut off**
 

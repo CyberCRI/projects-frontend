@@ -9,12 +9,18 @@
  *   decorators: [withStores(({ globals }) => (globals.hasUnsavedEdit = true))]
  */
 import type { Decorator } from '@storybook-vue/nuxt'
-import type { OrganizationOutput, UserModel } from 'shared-projects-frontend/models'
+import type {
+  OrganizationOutput,
+  ProjectCategoryModel,
+  UserModel,
+} from 'shared-projects-frontend/models'
 import useUsersStore from '~/stores/useUsers'
 import useOrganizationsStore from '~/stores/useOrganizations'
 import useGlobals from '~/stores/useGlobals'
 import useToasterStore from '~/stores/useToaster'
+import useProjectCategories from '~/stores/useProjectCategories'
 import { userFixture } from './fixtures'
+import { allCategoriesFixture } from './search'
 
 type Stores = {
   users: ReturnType<typeof useUsersStore>
@@ -73,11 +79,30 @@ export const DEFAULT_ORGANIZATION = {
   enabled_projects_tag_classifications: [],
   enabled_skills_tag_classifications: [],
   terms_and_conditions: null,
+  // spread by useTagSearch (tags / skills filter editors)
+  default_projects_tags: [],
+  default_skills_tags: [],
 } as unknown as OrganizationOutput
 
 /** Set the current organization (merged over DEFAULT_ORGANIZATION). */
 export function withOrganization(overrides: Partial<OrganizationOutput> = {}): Decorator {
   return withStores(({ organizations }) => {
     organizations._current = { ...DEFAULT_ORGANIZATION, ...overrides }
+  })
+}
+
+/**
+ * Seed the project categories store (CategoriesFilterEditor, SearchFilters...).
+ * Defaults to the categories of mocks/search.ts (3 roots, 2 children of "Environment").
+ */
+export function withProjectCategories(
+  categories: ProjectCategoryModel[] = allCategoriesFixture
+): Decorator {
+  return (story) => ({
+    components: { story },
+    setup() {
+      useProjectCategories()._all = categories as never
+    },
+    template: '<story />',
   })
 }

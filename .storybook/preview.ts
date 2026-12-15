@@ -12,6 +12,9 @@ sb.mock(import('../src/api/auth/auth.service.ts'), { spy: true })
 // automocked (no real implementation at all): the users store calls it as soon as it's created
 // (checkExpiredToken → removeApiCookie), which would hit `user/remove-authentication-cookie`
 sb.mock(import('../src/api/auth/cookie.service.ts'))
+// spied: search / filter / recommendation components call these directly or through
+// src/api/v2/*.service.ts and the stores (defaults in mocks/search.ts)
+sb.mock(import('shared-projects-frontend/apis'), { spy: true })
 
 // Runtime config: @storybook-vue/nuxt@10 bakes `nuxt.options.runtimeConfig`
 // (the defaults from nuxt.config.ts, i.e. empty strings) into the preview and

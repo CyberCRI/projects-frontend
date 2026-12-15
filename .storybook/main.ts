@@ -1,3 +1,4 @@
+import { createRequire } from 'node:module'
 import { fileURLToPath } from 'node:url'
 import type { StorybookConfig } from '@storybook-vue/nuxt'
 
@@ -30,6 +31,21 @@ const CJS_DEPS = [
  */
 const SHARED_PACKAGE_DEPS = ['lowlight', 'highlight.js']
 
+/**
+ * Modules of shared-projects-frontend mocked with `sb.mock` in preview.ts.
+ *
+ * Storybook resolves `sb.mock` paths with Node (node_modules), ignoring Vite
+ * aliases, and only mocks the file at that exact path. With
+ * IMPORT_SHARED_PACKAGE_OVERRIDE the app would load the sibling checkout's
+ * copy instead, which is never mocked (→ `mocked(fn).mockImplementation is
+ * not a function`). These modules are therefore always loaded from
+ * node_modules in Storybook; the rest of the package still follows the override.
+ * They are also pre-bundled (see `optimizeDeps` below): in dev, Storybook only
+ * mocks a package when it is served from Vite's `deps/` folder.
+ */
+const MOCKED_SHARED_MODULES = ['shared-projects-frontend/apis']
+const requireFromRoot = createRequire(fileURLToPath(new URL('../package.json', import.meta.url)))
+
 const config: StorybookConfig = {
   stories: ['../src/components/**/*.mdx', '../src/components/**/*.stories.@(js|ts)'],
   addons: ['@storybook/addon-docs', '@storybook/addon-a11y'],
@@ -54,10 +70,23 @@ const config: StorybookConfig = {
     }
     viteConfig.optimizeDeps = {
       ...viteConfig.optimizeDeps,
-      include: [...(viteConfig.optimizeDeps?.include ?? []), ...CJS_DEPS],
+      // mocked packages must be pre-bundled: in dev, Storybook only mocks a package served from `deps/`
+      include: [...(viteConfig.optimizeDeps?.include ?? []), ...CJS_DEPS, ...MOCKED_SHARED_MODULES],
     }
+    // first match wins: these entries must come before the `shared-projects-frontend` override
+    const alias = viteConfig.resolve?.alias ?? {}
+    const mockedSharedAliases = MOCKED_SHARED_MODULES.map((id) => ({
+      find: new RegExp(`^${id.replace(/[/.-]/g, '\\$&')}$`),
+      replacement: requireFromRoot.resolve(id),
+    }))
     viteConfig.resolve = {
       ...viteConfig.resolve,
+      alias: [
+        ...mockedSharedAliases,
+        ...(Array.isArray(alias)
+          ? alias
+          : Object.entries(alias).map(([find, replacement]) => ({ find, replacement }))),
+      ],
       dedupe: [...(viteConfig.resolve?.dedupe ?? []), ...SHARED_PACKAGE_DEPS],
     }
     return viteConfig

@@ -12,6 +12,7 @@ import { getFileFromURL } from '~/api/utils'
 import { goToKeycloakLoginPage, redirect } from '~/api/auth/auth.service'
 import { removeApiCookie } from '~/api/auth/cookie.service'
 import { placeholderImage } from './fixtures'
+import { installSearchApiMockDefaults } from './search'
 
 export function installApiMockDefaults() {
   // ImageEditor fetches its default picture as a File
@@ -26,4 +27,6 @@ export function installApiMockDefaults() {
   mocked(redirect).mockImplementation(() => undefined)
   // no API call when the users store checks/clears tokens or logs out
   mocked(removeApiCookie).mockResolvedValue(undefined)
+  // tags, classifications, categories, recommendations, search (shared-projects-frontend/apis)
+  installSearchApiMockDefaults()
 }
