@@ -39,6 +39,9 @@ We use the Nuxt integration (`@nuxtjs/storybook` + the `@storybook-vue/nuxt` fra
 For every story, Storybook boots a real Nuxt app. Because of that, these work exactly as in the application:
 
 - auto-imports (`ref`, `computed`, `useNuxtI18n`, `useModal`, `usePublicURL`…) and auto-registered components
+  inside `.vue` files. **Not** in a story's `render` template: that template is compiled at runtime, so every
+  component it uses (`LpiButton`, `IconImage`…) must be imported and listed in `components: { … }`. Otherwise
+  it silently renders as an unknown `<lpibutton>` tag.
 - i18n (`$t`), Pinia stores, the `v-click-outside` / `v-disable-focus` directives
 - global SCSS (`reset.scss`, `main.scss`, CSS variables)
 - `NuxtLink` and `to` props

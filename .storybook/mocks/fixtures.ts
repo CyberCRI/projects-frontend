@@ -148,7 +148,7 @@ export const richHtmlFixture = `
 <p>This is a <strong>bold</strong> statement, an <em>emphasis</em> and a <a href="https://example.org">link</a>.</p>
 <ul><li>First item</li><li>Second item</li></ul>
 <blockquote><p>A quote worth remembering.</p></blockquote>
-<pre><code class="language-js">const answer = 42</code></pre>
+<pre class="lpi-code-block theme-dark tab-2 language-javascript"><code class="language-javascript">const answer = 42</code></pre>
 `.trim()
 
 /** Options for LpiDropDown / LpiDropDownElement(Button): `{ id, label, value, children? }`. */

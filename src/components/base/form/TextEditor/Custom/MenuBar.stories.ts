@@ -19,7 +19,7 @@ type StoryArgs = {
 }
 
 const meta: Meta<StoryArgs> = {
-  title: 'Base/Form/TextEditor/MenuBar',
+  title: 'Base/Form/TextEditor/Custom/MenuBar',
   component: MenuBar,
   args: {
     mode: 'simple',
