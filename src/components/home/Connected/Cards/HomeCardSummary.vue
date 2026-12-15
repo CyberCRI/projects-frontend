@@ -5,6 +5,7 @@ import FetchLoader from '~/components/base/FetchLoader.vue'
 import { onMutation } from '~/composables/onMutation'
 import type { AsyncDataRequestStatus } from '#app'
 import useUsersStore from '~/stores/useUsers'
+import { delay } from 'es-toolkit'
 
 const usersStore = useUsersStore()
 const status = ref<AsyncDataRequestStatus>('pending')
@@ -107,17 +108,18 @@ if (import.meta.client) {
   const summarySession = sessionStorage.getItem('SUMMARY_HOME')
 
   if (summarySession) {
-    sessionStorage.setItem('SUMMARY_HOME', summary.value)
+    summary.value = summarySession
     status.value = 'success'
   } else {
     onMutation(
       () => {
-        return (
-          document.querySelectorAll('.home-contents > .contents.skeletons:not(.ignore-summary)')
-            .length === 0
-        )
+        const homeContent = document.querySelector('.home-contents')
+        if (!homeContent || homeContent.childElementCount === 0) {
+          return false
+        }
+        return homeContent.querySelectorAll('.contents.skeletons:not(.ignore-summary)').length === 0
       },
-      fetchSummary,
+      () => delay(200).then(fetchSummary),
       {
         one: true,
         immediate: true,
