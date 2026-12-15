@@ -1,4 +1,4 @@
-ARG NODE_VERSION=22.23.4
+ARG NODE_VERSION=26.15.0
 
 FROM node:${NODE_VERSION}-alpine AS base
 
@@ -6,6 +6,7 @@ ARG PORT=3000
 
 WORKDIR /app
 RUN apk add --no-cache bash git ca-certificates
+RUN npm install --global yarn@1
 
 FROM base AS builder
 

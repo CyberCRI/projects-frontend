@@ -63,6 +63,9 @@ export default defineVitestConfig({
     ],
   },
   test: {
+    // Node >= 25 defines its own globalThis.localStorage (undefined without --localstorage-file),
+    // which shadows happy-dom's one → `localStorage.getItem` crashes. Disable it in test workers.
+    execArgv: ['--no-experimental-webstorage'],
     testTimeout: 10000,
     onConsoleLog: (msg) => {
       // ignore some logs (i18n/suspense)

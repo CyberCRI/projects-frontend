@@ -1,7 +1,6 @@
 dist
 docs
 deployment
-.storybook
 .husky
 .github
 public
