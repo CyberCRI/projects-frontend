@@ -10,6 +10,7 @@
 import { mocked } from 'storybook/test'
 import { getFileFromURL } from '~/api/utils'
 import { goToKeycloakLoginPage, redirect } from '~/api/auth/auth.service'
+import { removeApiCookie } from '~/api/auth/cookie.service'
 import { placeholderImage } from './fixtures'
 
 export function installApiMockDefaults() {
@@ -23,4 +24,6 @@ export function installApiMockDefaults() {
   // never leave Storybook for Keycloak
   mocked(goToKeycloakLoginPage).mockResolvedValue(undefined)
   mocked(redirect).mockImplementation(() => undefined)
+  // no API call when the users store checks/clears tokens or logs out
+  mocked(removeApiCookie).mockResolvedValue(undefined)
 }

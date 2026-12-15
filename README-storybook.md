@@ -58,11 +58,16 @@ If you add a plugin with network or auth side effects, add the same guard:
 if (String(import.meta.env.STORYBOOK) === 'true') return
 ```
 
+Unlike in Nuxt, the app plugins (and everything they import) are evaluated **before** `@storybook-vue/nuxt` sets up
+some globals. `.storybook/globals.ts` is loaded before anything else (`previewAnnotations` in `main.ts`) and defines
+the globals that app modules read at import time, currently `$fetch`.
+
 ## Project layout
 
 ```
 .storybook/
-├── main.ts           # stories glob, addons, framework, STORYBOOK define
+├── main.ts           # stories glob, addons, framework, STORYBOOK define, CommonJS deps to pre-bundle
+├── globals.ts        # globals needed before any app module is imported ($fetch)
 ├── preview.ts        # global decorators, locale toolbar, module mocks (sb.mock), autodocs
 ├── utils.ts          # story helpers: emitsArgs, vModelRender, iconArgType, ICON_NAMES
 └── mocks/
@@ -167,13 +172,15 @@ Each story gets a **fresh Nuxt app and a fresh Pinia**, so what you set up for o
 ### Mocked modules
 
 Modules with network or navigation side effects are registered in `.storybook/preview.ts` with
-[`sb.mock`](https://storybook.js.org/docs/writing-stories/mocking-data-and-modules/mocking-modules) as **spies**.
+[`sb.mock`](https://storybook.js.org/docs/writing-stories/mocking-data-and-modules/mocking-modules), as **spies**
+(the real implementation runs unless overridden) or **automocked** (every export is an empty `fn()`).
 Their default behaviour for every story is set in `.storybook/mocks/api.ts`:
 
-| Module                                                               | Default in Storybook                                               |
-| -------------------------------------------------------------------- | ------------------------------------------------------------------ |
-| `src/api/utils.ts` → `getFileFromURL`                                | resolves a `File` built from the URL (or from a placeholder image) |
-| `src/api/auth/auth.service.ts` → `goToKeycloakLoginPage`, `redirect` | do nothing (never leave Storybook)                                 |
+| Module                                                               | Default in Storybook                                                                         |
+| -------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| `src/api/utils.ts` → `getFileFromURL`                                | resolves a `File` built from the URL (or from a placeholder image)                           |
+| `src/api/auth/auth.service.ts` → `goToKeycloakLoginPage`, `redirect` | do nothing (never leave Storybook)                                                           |
+| `src/api/auth/cookie.service.ts` → `removeApiCookie` (automocked)    | resolves without calling the API. The users store calls it on creation (`checkExpiredToken`) |
 
 Override them in a single story:
 
@@ -208,6 +215,10 @@ yarn check-types        # stories are type-checked
 yarn lint:js            # eslint on src/ (stories included)
 yarn format             # prettier
 ```
+
+`yarn build-storybook` passing is **not** enough: the static build bundles with Rollup, which converts CommonJS
+dependencies by itself, while the dev server doesn't (see [Troubleshooting](#troubleshooting)).
+Always open your stories with `yarn storybook` too.
 
 Also check in the browser:
 
@@ -274,6 +285,23 @@ The packages are pinned to matching versions:
 - **Teleports**: modals teleport to `<body>`. Use `layout: 'fullscreen'` so they display properly.
 
 ## Troubleshooting
+
+**`The requested module '…' doesn't provide an export named: '…'` / `require is not defined` in `yarn storybook`**
+
+A CommonJS dependency is served to the browser without being converted to ESM.
+`@storybook-vue/nuxt` disables Vite's dependency discovery (`optimizeDeps.noDiscovery: true`), so the dev server only
+pre-bundles the packages listed explicitly. The static build (`yarn build-storybook`) isn't affected.
+
+Fix: add the package (the import path from the error, e.g. `highlight.js/lib/core`) to `CJS_DEPS` in `.storybook/main.ts`.
+If the path in the error points inside **`shared-projects-frontend`'s own `node_modules`** (you use `IMPORT_SHARED_PACKAGE_OVERRIDE`),
+also add the package name to `SHARED_PACKAGE_DEPS`: it makes the shared package use this project's copy, which the dev server can pre-bundle.
+Restart `yarn storybook` afterwards. If it still fails, delete the cache in `node_modules/.cache/storybook`.
+
+**`ReferenceError: X is not defined` when a story loads (e.g. `$fetch is not defined`)**
+
+An app module reads a global at **import** time (top-level code), and that global isn't defined yet in Storybook.
+Define it in `.storybook/globals.ts`, which runs before any app module.
+If the global only exists in the real app because of a Nuxt plugin, prefer guarding that code with the `STORYBOOK` check instead.
 
 **`Could not load ../shared-projects-frontend/dist/...` when starting or building**
 

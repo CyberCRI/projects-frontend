@@ -9,6 +9,9 @@ import { withOrganization } from './mocks/stores'
 // stories can override them with `mocked(fn).mockXxx(...)`.
 sb.mock(import('../src/api/utils.ts'), { spy: true })
 sb.mock(import('../src/api/auth/auth.service.ts'), { spy: true })
+// automocked (no real implementation at all): the users store calls it as soon as it's created
+// (checkExpiredToken → removeApiCookie), which would hit `user/remove-authentication-cookie`
+sb.mock(import('../src/api/auth/cookie.service.ts'))
 
 // Runtime config: @storybook-vue/nuxt@10 bakes `nuxt.options.runtimeConfig`
 // (the defaults from nuxt.config.ts, i.e. empty strings) into the preview and
