@@ -6,6 +6,7 @@ ARG PORT=3000
 
 WORKDIR /app
 RUN apk add --no-cache bash git ca-certificates
+RUN npm install --global yarn@1
 
 FROM base AS builder
 
