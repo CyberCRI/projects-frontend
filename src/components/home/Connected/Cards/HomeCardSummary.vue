@@ -51,7 +51,9 @@ const summary = ref<string>('')
 const fetchSummary = async () => {
   status.value = 'pending'
 
-  const content = document.querySelector('.home-contents').textContent
+  const content = document.querySelector(
+    '.home-contents > .contents.skeletons:not(.ignore-summary)'
+  ).textContent
   const accessToken = usersStore.accessToken
 
   try {

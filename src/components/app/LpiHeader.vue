@@ -4,7 +4,7 @@
       <div :class="{ 'header__arrows--nav-open': isNavOpen }" class="header__directory">
         <NuxtLink to="/" data-test="lpi-logo" :title="$t('home.home')">
           <img
-            v-if="organisation?.logo_image?.variations?.medium && false"
+            v-if="organisation?.logo_image?.variations?.medium"
             :src="organisation?.logo_image?.variations?.medium || ''"
             alt=""
             class="header__logo"
