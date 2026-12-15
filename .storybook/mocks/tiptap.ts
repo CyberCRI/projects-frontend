@@ -17,9 +17,9 @@
  *                <TipTapEditorContent :editor="editor" /></div>`,
  *   })
  */
-import { Editor, type EditorOptions } from '@tiptap/vue-3'
 import { onBeforeUnmount, onMounted, shallowRef, type ShallowRef } from 'vue'
 import { getExtensions } from '~/composables/tiptap/extensions/all'
+import { Editor, type EditorOptions } from '@tiptap/vue-3'
 import { richHtmlFixture } from './fixtures'
 
 export function useStoryEditor(

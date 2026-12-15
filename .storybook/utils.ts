@@ -2,10 +2,10 @@
  * Small helpers that implement the story conventions
  * (see src/components/base/WritingStories.mdx).
  */
-import { computed, type Component } from 'vue'
-import { useArgs } from 'storybook/preview-api'
-import { fn } from 'storybook/test'
 import { ICONS, type IconImageChoice } from '~/functs/IconImage'
+import { useArgs } from 'storybook/preview-api'
+import { computed, type Component } from 'vue'
+import { fn } from 'storybook/test'
 
 /** Every icon name available to IconImage, sorted. */
 export const ICON_NAMES = Object.keys(ICONS).sort() as IconImageChoice[]

@@ -1,8 +1,8 @@
-import type { Preview } from '@storybook-vue/nuxt'
-import { sb } from 'storybook/test'
-import { useNuxtApp } from '#imports'
 import { installApiMockDefaults } from './mocks/api'
+import type { Preview } from '@storybook-vue/nuxt'
 import { withOrganization } from './mocks/stores'
+import { useNuxtApp } from '#imports'
+import { sb } from 'storybook/test'
 
 // Modules with network / navigation side effects. Spies keep the original
 // exports; safe defaults are installed in `beforeEach` (see mocks/api.ts) and

@@ -7,12 +7,12 @@
  *   import { getFileFromURL } from '~/api/utils'
  *   beforeEach: () => { mocked(getFileFromURL).mockRejectedValue(new Error('404')) }
  */
-import { mocked } from 'storybook/test'
-import { getFileFromURL } from '~/api/utils'
 import { goToKeycloakLoginPage, redirect } from '~/api/auth/auth.service'
 import { removeApiCookie } from '~/api/auth/cookie.service'
-import { placeholderImage } from './fixtures'
 import { installSearchApiMockDefaults } from './search'
+import { placeholderImage } from './fixtures'
+import { getFileFromURL } from '~/api/utils'
+import { mocked } from 'storybook/test'
 
 export function installApiMockDefaults() {
   // ImageEditor fetches its default picture as a File

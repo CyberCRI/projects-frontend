@@ -8,19 +8,19 @@
  *   decorators: [withConnectedUser()]
  *   decorators: [withStores(({ globals }) => (globals.hasUnsavedEdit = true))]
  */
-import type { Decorator } from '@storybook-vue/nuxt'
 import type {
   OrganizationOutput,
   ProjectCategoryModel,
   UserModel,
 } from 'shared-projects-frontend/models'
-import useUsersStore from '~/stores/useUsers'
-import useOrganizationsStore from '~/stores/useOrganizations'
-import useGlobals from '~/stores/useGlobals'
-import useToasterStore from '~/stores/useToaster'
 import useProjectCategories from '~/stores/useProjectCategories'
-import { userFixture } from './fixtures'
+import useOrganizationsStore from '~/stores/useOrganizations'
+import type { Decorator } from '@storybook-vue/nuxt'
+import useToasterStore from '~/stores/useToaster'
 import { allCategoriesFixture } from './search'
+import useUsersStore from '~/stores/useUsers'
+import useGlobals from '~/stores/useGlobals'
+import { userFixture } from './fixtures'
 
 type Stores = {
   users: ReturnType<typeof useUsersStore>

@@ -5,9 +5,9 @@
  * stories render identically every time and can be compared visually.
  * Images are inline SVG data URIs: no network access needed.
  */
-import type { ErrorObject } from '@vuelidate/core'
 import type { ImageModel, UserModel } from 'shared-projects-frontend/models'
 import type { GroupOption } from '~/components/base/button/GroupButton.vue'
+import type { ErrorObject } from '@vuelidate/core'
 import type { LpiDate } from '~/interfaces/utils'
 
 // ---------------------------------------------------------------------------

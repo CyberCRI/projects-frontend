@@ -12,7 +12,6 @@
  *
  * Every value is deterministic (no faker, no random).
  */
-import { mocked } from 'storybook/test'
 import {
   clientAPI,
   deleteFollow,
@@ -43,10 +42,11 @@ import type {
   UserModel,
 } from 'shared-projects-frontend/models'
 import { translateProject, translateUser } from 'shared-projects-frontend/translate'
+import { categorySkeleton } from '~/skeletons/category.skeletons'
 import { projectSkeleton } from '~/skeletons/project.skeletons'
 import { groupSkeleton } from '~/skeletons/group.skeletons'
-import { categorySkeleton } from '~/skeletons/category.skeletons'
 import { imageFixture, userFixture } from './fixtures'
+import { mocked } from 'storybook/test'
 
 // ---------------------------------------------------------------------------
 // pagination
@@ -131,7 +131,9 @@ const SKILL_TAG_TITLES = [
 ]
 
 /** 8 tags of the "Organization tags" classification (≤ 20: shown as suggestions). */
-export const projectTagsFixture: TagModel[] = PROJECT_TAG_TITLES.map((t, i) => tagFixture(101 + i, t))
+export const projectTagsFixture: TagModel[] = PROJECT_TAG_TITLES.map((t, i) =>
+  tagFixture(101 + i, t)
+)
 
 /** 24 tags of the "Skills" classification (> 20: the editors show a search input instead). */
 export const skillTagsFixture: TagModel[] = SKILL_TAG_TITLES.map((t, i) =>
@@ -309,7 +311,12 @@ export function groupFixture(id = 1, overrides: Partial<PeopleGroupModel> = {}):
 
 /** Mixed results of the global search (`searchAll`). */
 export function searchResultsFixture(): SearchResultAll[] {
-  const base = { last_update: '2026-03-21T17:00:00Z', people_group: null, project: null, user: null }
+  const base = {
+    last_update: '2026-03-21T17:00:00Z',
+    people_group: null,
+    project: null,
+    user: null,
+  }
   return [
     { ...base, id: 1, type: 'project', project: projectFixture(1) },
     { ...base, id: 2, type: 'user', user: searchUserFixture(0) },
@@ -340,7 +347,13 @@ export function installSearchApiMockDefaults() {
       ) as never
   )
   mocked(getAllTagsById).mockImplementation(
-    async (ids) => paginated(allTagsFixture.filter((t) => ids.includes(t.id)), 1, 'tags', 100) as never
+    async (ids) =>
+      paginated(
+        allTagsFixture.filter((t) => ids.includes(t.id)),
+        1,
+        'tags',
+        100
+      ) as never
   )
   // follows the fake `next`/`previous` URLs produced by `paginated()`; refuses anything else
   mocked(clientAPI).mockImplementation(async (url: string) => {
@@ -351,7 +364,8 @@ export function installSearchApiMockDefaults() {
   })
 
   mocked(getProjectCategory).mockImplementation(
-    async (_org, id) => (allCategoriesFixture.find((c) => c.id === id) ?? categoriesFixture[0]) as never
+    async (_org, id) =>
+      (allCategoriesFixture.find((c) => c.id === id) ?? categoriesFixture[0]) as never
   )
   mocked(getAllProjectCategories).mockImplementation(
     async () => paginated(allCategoriesFixture, 1, 'categories', 100) as never

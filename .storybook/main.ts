@@ -1,6 +1,6 @@
+import type { StorybookConfig } from '@storybook-vue/nuxt'
 import { createRequire } from 'node:module'
 import { fileURLToPath } from 'node:url'
-import type { StorybookConfig } from '@storybook-vue/nuxt'
 
 /**
  * CommonJS dependencies that must be pre-bundled to ESM for the dev server.
