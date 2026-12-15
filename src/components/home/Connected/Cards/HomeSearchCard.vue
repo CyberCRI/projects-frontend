@@ -59,6 +59,7 @@ const searchPlaceholder = computed(() => {
         input-type="textarea"
         :placeholder="searchPlaceholder"
         class="textarea"
+        @enter="submit"
       />
       <div class="search-buttons">
         <LpiSelect
