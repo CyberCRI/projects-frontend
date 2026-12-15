@@ -39,6 +39,13 @@ const submit = () => {
   }
 }
 
+const onEnter = () => {
+  // submit only when search is set
+  if (search.value) {
+    submit()
+  }
+}
+
 const searchPlaceholder = computed(() => {
   switch (searchMode.value) {
     case 'chat':
@@ -59,7 +66,7 @@ const searchPlaceholder = computed(() => {
         input-type="textarea"
         :placeholder="searchPlaceholder"
         class="textarea"
-        @enter="submit"
+        @enter="onEnter"
       />
       <div class="search-buttons">
         <LpiSelect
