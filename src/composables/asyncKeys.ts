@@ -1,3 +1,5 @@
+import type { RefOrRaw } from '~/interfaces/utils'
+
 export const asyncKeyEqual = (userKey: string, nuxtKey: string): boolean => {
   return userKey === nuxtKey
 }
@@ -36,4 +38,30 @@ export const findedAsyncKeys = (
   })
 
   return [...findedKeys]
+}
+
+export const useNuxtDataKeys = <Result = { [key: string]: any }>(
+  keys: RefOrRaw<{ [key in keyof Result]: string }>
+) => {
+  return computed(() => {
+    const results = Object.fromEntries(
+      Object.keys(unref(keys)).map((k) => [k, undefined])
+    ) as Result
+
+    Object.entries(unref(keys)).forEach(([output, key]: [string, string]) => {
+      const keys = findedAsyncKeys([unref(key)])
+      if (keys.length) {
+        const { data } = useNuxtData(keys.at(-1))
+        results[output] = unref(data)
+      }
+    })
+
+    return results
+  })
+}
+
+export const useNuxtDataKey = <DataT = any>(key: RefOrRaw<string>) => {
+  return computed(() => {
+    return useNuxtDataKeys<{ base: DataT }>({ base: unref(key) }).value.base
+  })
 }

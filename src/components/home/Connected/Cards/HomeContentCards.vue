@@ -19,6 +19,7 @@ const empty = computed(
 )
 
 const summaryEnabled = computed(() => {
+  return true
   return chatBotStore.chatBotEnabled && userStore.settings.summary
 })
 </script>

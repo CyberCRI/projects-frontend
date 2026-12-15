@@ -23,6 +23,10 @@ export const factoryPagination = <T>(
 
   return {
     count: results.length,
+    first: 'skeleton',
+    last: 'skeleton',
+    next: 'skeleton',
+    previous: 'skeleton',
     results,
   }
 }

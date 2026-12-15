@@ -24,7 +24,7 @@ export const getAllEvents = (
   config: ConfigPagination = {}
 ) => {
   const { translateEvents } = useAutoTranslate()
-  const key = computed(() => `${unref(organizationCode)}::event::all`)
+  const key = computed(() => `${unref(organizationCode)}::events::all`)
 
   return useAsyncPaginationAPI(
     key,
@@ -47,7 +47,7 @@ export const getEvent = (
   config: Config = {}
 ) => {
   const { translateEvent } = useAutoTranslate()
-  const key = computed(() => `${unref(organizationCode)}::event::${unref(eventId)}`)
+  const key = computed(() => `${unref(organizationCode)}::events::${unref(eventId)}`)
 
   return useAsyncAPI(
     key,

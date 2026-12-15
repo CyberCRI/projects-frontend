@@ -1,11 +1,19 @@
 <script setup lang="ts">
+import type {
+  TranslatedAnnouncement,
+  TranslatedEventModel,
+  TranslatedNews,
+  TranslatedPeopleGroupModel,
+  TranslatedProject,
+  TranslatedResearcherDocument,
+  TranslatedUserModel,
+} from 'shared-projects-frontend/models'
 import type HomeCardPreview from '~/components/home/Connected/HomeCardPreview.vue'
 import ContentExpandable from '~/components/base/ContentExpandable.vue'
 import FetchLoader from '~/components/base/FetchLoader.vue'
-import { onMutation } from '~/composables/onMutation'
+import { useNuxtDataKeys } from '~/composables/asyncKeys'
 import type { AsyncDataRequestStatus } from '#app'
 import useUsersStore from '~/stores/useUsers'
-import { delay } from 'es-toolkit'
 
 const usersStore = useUsersStore()
 const status = ref<AsyncDataRequestStatus>('pending')
@@ -47,23 +55,52 @@ const skeletonSummary = `
 
 const DEFAULT_ENDPOINT = useRuntimeConfig().public.appChatbotBackend || '/api/chat-lg-stream'
 const summary = ref<string>('')
+const organizationCode = useOrganizationCode()
+
+const keys = computed(() => {
+  return {
+    projects: `${unref(organizationCode)}::recommendations::projects`,
+    users: `${unref(organizationCode)}::recommendations::users`,
+    groups: `${unref(organizationCode)}::recommendations::groups`,
+    publications: `${unref(organizationCode)}::recommendations::publications`,
+    events: `${unref(organizationCode)}::events::all`,
+    news: `${unref(organizationCode)}::news::all`,
+    announcements: `${unref(organizationCode)}::announcements::all`,
+  }
+})
+
+const datas = useNuxtDataKeys<{
+  projects: PaginationResult<TranslatedProject[]>
+  users: PaginationResult<TranslatedUserModel[]>
+  groups: PaginationResult<TranslatedPeopleGroupModel[]>
+  publications: PaginationResult<TranslatedResearcherDocument[]>
+  events: PaginationResult<TranslatedEventModel[]>
+  news: PaginationResult<TranslatedNews[]>
+  announcements: PaginationResult<TranslatedAnnouncement[]>
+}>(keys)
 
 const fetchSummary = async () => {
   status.value = 'pending'
 
-  const content = Array.from(
-    document.querySelectorAll('.home-contents > .contents:not(.ignore-summary)')
-  )
-    .map((el: HTMLElement) => el.innerText.trim())
-    .filter((v) => !!v)
-    .join('\n-----\n')
+  let userPrompts = ''
+
+  Object.entries(datas.value).forEach(([key, value]) => {
+    if (!value || value.results.length === 0) {
+      return
+    }
+    userPrompts += `\n----------\n${key}:\n`
+    userPrompts += value.results.map((val) => JSON.stringify(val)).join('\n')
+  })
+
+  userPrompts = userPrompts.trim()
+
   const accessToken = usersStore.accessToken
 
   try {
     const response: ReadableStream = await $fetch(DEFAULT_ENDPOINT, {
       method: 'POST',
       body: {
-        messages: [{ role: 'system', text: `${PROMPT}${content}` }],
+        messages: [{ role: 'system', text: `${PROMPT}${userPrompts}` }],
       },
       headers: {
         Authorization: `Bearer ${accessToken}`,
@@ -109,29 +146,33 @@ const fetchSummary = async () => {
   }
 }
 
-if (import.meta.client) {
-  const summarySession = sessionStorage.getItem('SUMMARY_HOME')
-
-  if (summarySession) {
-    summary.value = summarySession
-    status.value = 'success'
-  } else {
-    onMutation(
-      () => {
-        const homeContent = document.querySelector('.home-contents')
-        if (!homeContent || homeContent.childElementCount === 0) {
-          return false
-        }
-        return homeContent.querySelectorAll('.contents.skeletons:not(.ignore-summary)').length === 0
-      },
-      () => delay(200).then(fetchSummary),
-      {
-        one: true,
-        immediate: true,
-      }
-    )
-  }
+const checkData = () => {
+  return (
+    Object.values(datas.value).filter((result) => {
+      return result === undefined || result.first === 'skeleton'
+    }).length === 0
+  )
 }
+
+let interval = null
+
+onClientMounted(() => {
+  const summaryStorage = sessionStorage.getItem('SUMMARY_HOME')
+  if (summaryStorage) {
+    summary.value = summaryStorage
+    status.value = 'success'
+    return
+  }
+
+  interval = setInterval(() => {
+    if (checkData()) {
+      fetchSummary()
+      clearInterval(interval)
+    }
+  }, 100)
+})
+
+onClientUnmounted(() => clearInterval(interval))
 </script>
 
 <template>

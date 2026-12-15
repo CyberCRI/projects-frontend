@@ -1,5 +1,5 @@
 import type { TranslatedPeopleGroupModel } from 'shared-projects-frontend/models'
-import { findedAsyncKeys } from '~/composables/refreshNuxtDataKeys'
+import { findedAsyncKeys } from '~/composables/asyncKeys'
 
 export const refreshGroupData = <T extends TranslatedPeopleGroupModel | TranslatedPeopleGroupModel>(
   group: T
