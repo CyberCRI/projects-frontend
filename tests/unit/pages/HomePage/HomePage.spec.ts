@@ -6,7 +6,9 @@ import { flushPromises } from '@vue/test-utils'
 import { ProjectCategoryOutputFactory } from '~~/tests/factories/project-category.factory'
 
 import type { OrganizationOutput } from 'shared-projects-frontend/models'
+import HomePageConnected from '~/pages/HomePage/HomePageConnected.vue'
 import useProjectCategoriesStore from '~/stores/useProjectCategories'
+import HomePageAnnymous from '~/pages/HomePage/HomePageAnnymous.vue'
 import { UserFactory } from '~~/tests/factories/user.factory'
 import useOrganizationsStore from '~/stores/useOrganizations'
 import { registerEndpoint } from '@nuxt/test-utils/runtime'
@@ -43,19 +45,8 @@ describe('NewHomePage', () => {
       router,
     })
     // org header should be visible
-    expect(wrapper.find('home-header-anonymous-stub').exists()).toBe(true)
-    // user header should NOT be visible
-    expect(wrapper.find('home-header-connected-stub').exists()).toBe(false)
-    // categories dropdown visible
-    expect(wrapper.find('project-categories-dropdown-stub').exists()).toBe(true)
-    // search visible
-    expect(wrapper.find('home-search-options-stub').exists()).toBe(true)
-    // newsfeed visible
-    expect(wrapper.find('home-newsfeed-stub').exists()).toBe(true)
-    // recommendation block visible
-    expect(wrapper.find('recommendation-block-stub').exists()).toBe(true)
-    // home buttons NOT visible
-    expect(wrapper.find('home-buttons-stub').exists()).toBe(false)
+    expect(wrapper.findComponent(HomePageAnnymous).exists()).toBe(true)
+    expect(wrapper.findComponent(HomePageConnected).exists()).toBe(false)
   })
 
   it('should contain user header as a connected user', async () => {
@@ -66,16 +57,6 @@ describe('NewHomePage', () => {
     // org header should not be visible
     expect(wrapper.find('home-header-anonymous-stub').exists()).toBe(false)
     // user header should be visible
-    expect(wrapper.find('home-header-connected-stub').exists()).toBe(true)
-    // search visible
-    expect(wrapper.find('home-search-options-stub').exists()).toBe(true)
-    // categories dropdown visible
-    expect(wrapper.find('project-categories-dropdown-stub').exists()).toBe(true)
-    // newsfeed visible
-    expect(wrapper.find('home-newsfeed-stub').exists()).toBe(true)
-    // recommendation block visible
-    expect(wrapper.find('recommendation-block-stub').exists()).toBe(true)
-    // home buttons visible
-    expect(wrapper.find('home-buttons-stub').exists()).toBe(true)
+    expect(wrapper.findComponent(HomePageConnected).exists()).toBe(true)
   })
 })
