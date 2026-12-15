@@ -80,7 +80,7 @@ const color = computed(() => {
             <ContentCropped is="h3" class="skeletons-text text-ellipsis">
               {{ title }}
             </ContentCropped>
-            <ContentCropped>
+            <ContentCropped class="skeletons-text">
               {{ content }}
             </ContentCropped>
           </div>

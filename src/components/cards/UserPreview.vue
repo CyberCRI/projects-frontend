@@ -40,7 +40,7 @@ const props = withDefaults(
     extra?: boolean
     showSimilarity?: boolean
   }>(),
-  { extra: false, showSimilarity: true }
+  { extra: true, showSimilarity: true }
 )
 
 const fullName = useUserFullName(computed(() => props.user))
