@@ -120,6 +120,196 @@ const geoInputs = (note = '') => ({
     ),
 })
 
+// ---- research filters (CRISalid researchers and structures) ----
+// keep in sync with ResearcherRelatedFilter / StructureRelatedFilter
+// (projects-backend services/crisalid/filters.py)
+
+// prettier-ignore
+const POSITION_CODES = [
+  'PR', 'DIR', 'Phys', 'Astro', 'PUPH', 'PR_AutMin', 'ATER', 'MCF', 'Phys_adj', 'Astro_adj',
+  'MCUPH', 'MC_AutMin', 'PREM', 'MCFEM', 'CCA', 'AHU', 'PHU', 'ECC', 'PAST', 'Autre_EC', 'ChPJ',
+  'DR', 'CR', 'CBIB', 'CPAT', 'DREM', 'CJC', 'C_contractuel', 'Post-doc', 'Invité', 'Docteur',
+  'Autre_Ch', 'PRAG', 'PCAP', 'IR', 'IE', 'AI', 'TECH', 'AJT', 'BIB', 'BIBAS', 'ASBIB', 'MABIB',
+  'PH', 'AJH', 'ASPM', 'SEC', 'TEC', 'INF', 'SF', 'ARC', 'CS', 'Igh', 'CP', 'PATP', 'CDD',
+  'CDDA', 'CDDB', 'CDDC', 'Autre_AP', 'Stag',
+] as const
+
+// the most frequent positions, the others are listed by the position-codes tool
+const COMMON_POSITION_CODES = [
+  'PR = professor',
+  'MCF = associate professor',
+  'DR = research director',
+  'CR = research scientist',
+  'PREM = professor emeritus',
+  'ATER = temporary teaching and research assistant',
+  'ECC = contract lecturer-researcher',
+  'CJC = young researcher contract',
+  'ChPJ = junior professor chair',
+  'Post-doc = postdoctoral researcher',
+  'C_contractuel = contract researcher',
+  'IR = research engineer',
+  'IE = study engineer',
+  'AI = assistant engineer',
+  'TECH = research technician',
+  'Stag = intern',
+].join(', ')
+
+const DOCUMENT_TYPES = [
+  'Document',
+  'ScholarlyPublication',
+  'Article',
+  'JournalArticle',
+  'ConferenceArticle',
+  'ConferenceAbstract',
+  'Preface',
+  'Comment',
+  'BookChapter',
+  'Book',
+  'Monograph',
+  'Proceedings',
+  'BookOfChapters',
+  'Presentation',
+  'UNKNOWN',
+] as const
+
+const STRUCTURE_GENERIC_TYPES = [
+  'institution',
+  'institution_subdivision',
+  'doctoral_school',
+  'unit',
+  'unit_subdivision',
+  'team',
+] as const
+
+const STRUCTURE_MISSIONS = [
+  'research',
+  'scientific_services',
+  'administrative_services',
+  'teaching',
+] as const
+
+const STRUCTURE_IDS_NOTE =
+  'structure ids, NOT group ids: the "structure.id" of a people group payload or the "id" of a structure-list result'
+
+const researcherInputs = {
+  isResearcher: N.boolean().describe(
+    'true: only people with a researcher profile (publications, affiliations...), false: only the others'
+  ),
+  researchStructures: N.array(z.number()).describe(
+    `Only researchers currently affiliated with one of these structures (${STRUCTURE_IDS_NOTE})`
+  ),
+  includeSubStructures: N.boolean().describe(
+    'With researchStructures: also include the researchers of their sub-structures (teams of a lab...)'
+  ),
+  positionCodes: N.array(z.enum(POSITION_CODES)).describe(
+    `Only researchers with one of these current positions (HCERES codes). Common codes: ${COMMON_POSITION_CODES}. For the meaning of the other codes, call the position-codes tool.`
+  ),
+  relationTypes: N.array(z.enum(['membership', 'employment'])).describe(
+    'Only researchers with this kind of current affiliation. Applies to the same affiliation as researchStructures and positionCodes.'
+  ),
+  researchDomains: N.array(z.number()).describe('Research domain tag ids of the researchers'),
+  minDomainLevel: z
+    .number()
+    .min(0)
+    .max(100)
+    .optional()
+    .nullable()
+    .describe(
+      'Minimum level (0-100) of the research domains (with researchDomains, or any domain)'
+    ),
+  hIndexMin: N.number().describe('Minimum h-index'),
+  hIndexMax: N.number().describe('Maximum h-index'),
+  i10IndexMin: N.number().describe('Minimum i10-index'),
+  i10IndexMax: N.number().describe('Maximum i10-index'),
+  hasPublications: N.boolean().describe(
+    'Only researchers with (true) or without (false) publications'
+  ),
+  documentTypes: N.array(z.enum(DOCUMENT_TYPES)).describe(
+    'Only researchers who published documents of these types'
+  ),
+  publishedAfter: dateInput('Only researchers with a document published on or after this date'),
+  publishedBefore: dateInput('Only researchers with a document published on or before this date'),
+  hasPatents: N.boolean().describe('Only researchers with (true) or without (false) patents'),
+  hasAwards: N.boolean().describe('Only researchers with (true) or without (false) awards'),
+  hasFundings: N.boolean().describe('Only researchers with (true) or without (false) fundings'),
+  hasTeachings: N.boolean().describe('Only researchers with (true) or without (false) teachings'),
+}
+
+const structureInputs = {
+  isStructure: N.boolean().describe(
+    'true: only groups that are research structures (labs, teams, institutions...), false: only regular groups'
+  ),
+  structureTypes: N.array(z.enum(STRUCTURE_GENERIC_TYPES)).describe(
+    'Only research structures of these types'
+  ),
+  structureMissions: N.array(z.enum(STRUCTURE_MISSIONS)).describe(
+    'Only research structures with these main missions'
+  ),
+  structureNationalTypes: N.array(z.string()).describe(
+    'Only research structures with these national types (e.g. "UMR", "FAC", "ED")'
+  ),
+  structureExternal: N.boolean().describe(
+    'true: only structures external to the organization, false: only internal ones'
+  ),
+  structureDomains: N.array(z.number()).describe('Research domain tag ids of the structures'),
+  structureParent: N.array(z.number()).describe(
+    `Only the structures below these ones, at any depth (${STRUCTURE_IDS_NOTE})`
+  ),
+  structureSupervisedBy: N.array(z.number()).describe(
+    `Only the structures currently supervised by these ones (${STRUCTURE_IDS_NOTE})`
+  ),
+}
+
+type ResearcherArgs = {
+  [K in keyof typeof researcherInputs]?: z.infer<(typeof researcherInputs)[K]>
+}
+type StructureArgs = {
+  [K in keyof typeof structureInputs]?: z.infer<(typeof structureInputs)[K]>
+}
+
+// lists are comma separated in the backend filters
+const csv = (values?: readonly (string | number)[] | null) =>
+  values?.length ? values.join(',') : null
+
+const withoutEmpty = (query: Record<string, unknown>) =>
+  omitBy(query, (value) => value == null) as QueryFilterSearch
+
+const researcherQuery = (args: ResearcherArgs) =>
+  withoutEmpty({
+    is_researcher: args.isResearcher,
+    [args.includeSubStructures ? 'research_structures_tree' : 'research_structures']: csv(
+      args.researchStructures
+    ),
+    position_code: csv(args.positionCodes),
+    relation_type: csv(args.relationTypes),
+    research_domains: csv(args.researchDomains),
+    min_domain_level: args.minDomainLevel,
+    h_index_min: args.hIndexMin,
+    h_index_max: args.hIndexMax,
+    i10_index_min: args.i10IndexMin,
+    i10_index_max: args.i10IndexMax,
+    has_publications: args.hasPublications,
+    document_types: csv(args.documentTypes),
+    published_after: args.publishedAfter,
+    published_before: args.publishedBefore,
+    has_patents: args.hasPatents,
+    has_awards: args.hasAwards,
+    has_fundings: args.hasFundings,
+    has_teachings: args.hasTeachings,
+  })
+
+const structureQuery = (args: StructureArgs) =>
+  withoutEmpty({
+    is_structure: args.isStructure,
+    structure_generic_type: csv(args.structureTypes),
+    structure_main_mission: csv(args.structureMissions),
+    structure_national_type: csv(args.structureNationalTypes),
+    structure_external: args.structureExternal,
+    structure_domains: csv(args.structureDomains),
+    structure_parent: csv(args.structureParent),
+    structure_supervised_by: csv(args.structureSupervisedBy),
+  })
+
 type SearchOptionsArgs = {
   sortBy?: string | null
   inMyGroups?: boolean | null
@@ -278,6 +468,7 @@ export default (server: McpServer) => {
         inMyGroups: IN_MY_GROUPS_INPUT,
         languages: LANGUAGES_INPUT,
         ...dateRangeInputs(LAST_LOGIN_NOTE),
+        ...researcherInputs,
       }),
     },
     resultFromTool(({ queryTerms, skills, sdgs, ...args }, ctx) => {
@@ -289,6 +480,7 @@ export default (server: McpServer) => {
         createdBefore,
         updatedAfter,
         updatedBefore,
+        ...researcherArgs
       } = args
       return getAllTags(skills, ctx)
         .then((tagsId) => {
@@ -308,6 +500,7 @@ export default (server: McpServer) => {
                 updatedAfter,
                 updatedBefore,
               }),
+              ...researcherQuery(researcherArgs),
             },
           })
         })
@@ -330,9 +523,21 @@ export default (server: McpServer) => {
         ),
         ...dateRangeInputs(),
         ...geoInputs(),
+        ...structureInputs,
       }),
     },
-    resultFromTool(({ queryTerms, sdgs, ...options }, ctx) => {
+    resultFromTool(({ queryTerms, sdgs, ...args }, ctx) => {
+      const {
+        isStructure,
+        structureTypes,
+        structureMissions,
+        structureNationalTypes,
+        structureExternal,
+        structureDomains,
+        structureParent,
+        structureSupervisedBy,
+        ...options
+      } = args
       const opts = mcpOptions(ctx)
       return searchGroups(orgCode, queryTerms ?? '', {
         ...opts,
@@ -340,6 +545,16 @@ export default (server: McpServer) => {
           limit: 12,
           sdgs: sdgs || [],
           ...searchOptionsQuery(options),
+          ...structureQuery({
+            isStructure,
+            structureTypes,
+            structureMissions,
+            structureNationalTypes,
+            structureExternal,
+            structureDomains,
+            structureParent,
+            structureSupervisedBy,
+          }),
         },
       }).then((page) => page.results.map((item) => mapPeopleGroupPreview(item.people_group)))
     })
