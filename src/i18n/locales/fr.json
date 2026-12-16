@@ -2054,7 +2054,23 @@
     "choose-skill": "Cliquez sur la compétence de votre choix :",
     "label": "Recherche",
     "empty": "Aucun résultat n'est disponible",
-    "results": "Résultats de la recherche"
+    "results": "Résultats de la recherche",
+    "in-my-groups": "Uniquement dans mes groupes",
+    "sort": {
+      "label": "Trier par",
+      "relevance": "Pertinence",
+      "recently-created": "Créés récemment",
+      "recently-updated": "Mis à jour récemment",
+      "most-viewed": "Les plus vus",
+      "most-followed": "Les plus suivis",
+      "most-popular": "Les plus populaires",
+      "name-asc": "Nom (A → Z)",
+      "name-desc": "Nom (Z → A)"
+    },
+    "life-status": {
+      "label": "Statut du projet",
+      "all": "Tous les statuts"
+    }
   },
   "sdg": {
     "1": {

@@ -1967,7 +1967,23 @@
     "main-tags": "of kies uit de hoofdtags",
     "label": "Zoeken",
     "empty": "Er zijn geen resultaten beschikbaar",
-    "results": "Zoekresultaten"
+    "results": "Zoekresultaten",
+    "in-my-groups": "Alleen in mijn groepen",
+    "sort": {
+      "label": "Sorteren op",
+      "relevance": "Relevantie",
+      "recently-created": "Recent aangemaakt",
+      "recently-updated": "Recent bijgewerkt",
+      "most-viewed": "Meest bekeken",
+      "most-followed": "Meest gevolgd",
+      "most-popular": "Populairst",
+      "name-asc": "Naam (A → Z)",
+      "name-desc": "Naam (Z → A)"
+    },
+    "life-status": {
+      "label": "Projectstatus",
+      "all": "Alle statussen"
+    }
   },
   "sdg": {
     "1": {

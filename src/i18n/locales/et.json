@@ -1967,7 +1967,23 @@
     "main-tags": "või valida peasiltide hulgast",
     "label": "Otsi",
     "empty": "Tulemused puuduvad",
-    "results": "Otsingutulemused"
+    "results": "Otsingutulemused",
+    "in-my-groups": "Ainult minu gruppides",
+    "sort": {
+      "label": "Sorteeri",
+      "relevance": "Asjakohasus",
+      "recently-created": "Hiljuti loodud",
+      "recently-updated": "Hiljuti uuendatud",
+      "most-viewed": "Enim vaadatud",
+      "most-followed": "Enim jälgitud",
+      "most-popular": "Populaarseimad",
+      "name-asc": "Nimi (A → Z)",
+      "name-desc": "Nimi (Z → A)"
+    },
+    "life-status": {
+      "label": "Projekti olek",
+      "all": "Kõik olekud"
+    }
   },
   "sdg": {
     "1": {
