@@ -49,6 +49,7 @@ import type {
 
 import { deleteNews } from 'shared-projects-frontend/apis'
 import { getGroupNews } from '~/api/v2/group.service'
+import analytics from '~/analytics'
 
 import EditNewsDrawer from '~/components/news/EditNewsDrawer/EditNewsDrawer.vue'
 import FetchLoader from '~/components/base/FetchLoader.vue'
@@ -131,6 +132,7 @@ const onConfirmDeleteNews = () => {
   asyncing.value = true
   deleteNews(organizationCode, selectedNews.value.id)
     .then(() => {
+      analytics.news.delete(selectedNews.value, props.group)
       toaster.pushSuccess(t('news.delete.success'))
       onAfterEdit()
     })

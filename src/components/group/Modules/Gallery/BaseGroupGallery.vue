@@ -65,6 +65,7 @@ import BaseModuleHeader from '~/components/modules/BaseModuleHeader.vue'
 import { refreshGroupData } from '~/composables/groups/refreshGroup'
 import { imageGallerySkeleton } from '~/skeletons/gallery.skeletons'
 import type { AsyncDataRequestStatus } from 'nuxt/app'
+import analytics from '~/analytics'
 
 const props = withDefaults(
   defineProps<{
@@ -114,6 +115,7 @@ const deleteImage = () => {
   loading.value = true
   deleteGroupGallery(organizationCode, groupId.value, selected.value.id)
     .then(() => {
+      analytics.group.removeGalleryImage(props.group, selected.value.id)
       toaster.pushSuccess(t('gallery.success-delete'))
       afterRequest()
     })
@@ -140,7 +142,8 @@ const createImage = async (form: ImageGalleryForm) => {
     body.append('file', element.file)
 
     await postGroupGallery(organizationCode, groupId.value, body)
-      .then(() => {
+      .then((image) => {
+        analytics.group.addGalleryImage(props.group, image?.id)
         imagesStatusUploading.value.set(element.url, 'success')
       })
       .catch(() => {

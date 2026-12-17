@@ -27,6 +27,7 @@ import InstructionForm from '~/components/instruction/InstructionForm/Instructio
 import BaseDrawer from '~/components/base/BaseDrawer.vue'
 
 import useToasterStore from '~/stores/useToaster'
+import analytics from '~/analytics'
 
 withDefaults(
   defineProps<{
@@ -55,9 +56,15 @@ const cancel = () => emit('close')
 const createOrUpdate = () => {
   if (form.value.id) {
     // put but no patch ??
-    return putInstruction(organizationCode, form.value.id, form.value)
+    return putInstruction(organizationCode, form.value.id, form.value).then((instruction) => {
+      analytics.instruction.update(instruction)
+      return instruction
+    })
   } else {
-    return createInstruction(organizationCode, form.value)
+    return createInstruction(organizationCode, form.value).then((instruction) => {
+      analytics.instruction.create(instruction)
+      return instruction
+    })
   }
 }
 

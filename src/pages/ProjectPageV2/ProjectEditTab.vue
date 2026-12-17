@@ -19,6 +19,7 @@ import { refreshProjectData } from '~/composables/project/refreshProject'
 import BaseModuleTab from '~/components/modules/BaseModuleTab.vue'
 import ProjectForm from '~/components/project/ProjectForm.vue'
 import { imageSizesFormData } from '~/functs/imageSizesUtils'
+import analytics from '~/analytics'
 import { omit } from 'es-toolkit'
 
 const props = withDefaults(
@@ -78,6 +79,7 @@ const onSubmit = (form: ProjectFormType) => {
       }
     })
     .then(() => {
+      analytics.project.updateGeneral({ id: props.project.id, title: props.project.title })
       toaster.pushSuccess(t('toasts.project-edit.success'))
       refreshProjectData(props.project)
     })

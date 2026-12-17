@@ -34,3 +34,13 @@ export const titleRef = (object?: WithTitle | null) => ({
   id: object?.id ?? null,
   title: object?.title ?? null,
 })
+
+/**
+ * Group reference: id and name (groups have a name, not a title)
+ */
+export const groupRef = (group?: { id?: string | number | null; name?: string | null } | null) => ({
+  id: group?.id ?? null,
+  name: group?.name ?? null,
+})
+
+export type GroupRefInput = { id?: string | number | null; name?: string | null }

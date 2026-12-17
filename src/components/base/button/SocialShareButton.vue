@@ -16,21 +16,35 @@
   </ToolTip>
 </template>
 <script setup lang="ts">
+import type { ProjectAnalytic } from '~/analytics/project.analytic'
+import analytics from '~/analytics'
+
 const props = withDefaults(
   defineProps<{
     sharedUrl?: string | URL
+    // shared project (for analytics only)
+    project?: ProjectAnalytic | null
   }>(),
   {
     sharedUrl: '',
+    project: null,
   }
 )
 
 const url = computed(() => props.sharedUrl.toString() || window?.location?.origin)
 
-const facebookShare = () =>
+const trackShare = (network: string) => {
+  if (props.project) analytics.project.share(props.project, network)
+}
+
+const facebookShare = () => {
+  trackShare('facebook')
   window?.open(`https://www.facebook.com/sharer/sharer.php?u=${url.value}`)
-const linkedinShare = () =>
+}
+const linkedinShare = () => {
+  trackShare('linkedin')
   window?.open(`https://www.linkedin.com/shareArticle?mini=true&url=${url.value}`)
+}
 </script>
 <style lang="scss" scoped>
 @use '~/design/scss/variables';

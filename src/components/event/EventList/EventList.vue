@@ -46,6 +46,7 @@
 import type { TranslatedEventModel } from 'shared-projects-frontend/models'
 
 import { deleteEvent } from 'shared-projects-frontend/apis'
+import analytics from '~/analytics'
 
 import EditEventDrawer from '~/components/event/EditEventDrawer/EditEventDrawer.vue'
 import ConfirmModal from '~/components/base/modal/ConfirmModal.vue'
@@ -97,6 +98,7 @@ const onDeleteEvent = async () => {
   isDeletingEvent.value = true
   try {
     await deleteEvent(organizationCode, selectedEvent.value.id)
+    analytics.event.delete(selectedEvent.value)
     toaster.pushSuccess(t('event.delete.success'))
 
     emit('reload')

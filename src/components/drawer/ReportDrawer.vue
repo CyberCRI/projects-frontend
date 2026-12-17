@@ -78,6 +78,7 @@ const submit = async () => {
   if (props.type === 'abuse') {
     reportAbuse(organizationCode, body)
       .then(() => {
+        analytics.footer.reportAbuse()
         toaster.pushSuccess(t('toasts.abuse-report.success'))
         close()
       })

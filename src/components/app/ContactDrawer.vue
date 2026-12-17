@@ -68,6 +68,7 @@ import Recaptcha from '~/components/base/form/Recaptcha.vue'
 import BaseDrawer from '~/components/base/BaseDrawer.vue'
 import useUsersStore from '~/stores/useUsers'
 import { formEqual } from '~/form/base'
+import analytics from '~/analytics'
 
 const props = defineProps<{ isOpened: boolean }>()
 const emit = defineEmits<{ close: [] }>()
@@ -123,6 +124,7 @@ const submit = () => {
   asyncing.value = true
   return contactUs(organizationCode, cleanedData.value)
     .then(() => {
+      analytics.footer.contactUs()
       toaster.pushSuccess(t('toasts.contact.success'))
       close()
     })

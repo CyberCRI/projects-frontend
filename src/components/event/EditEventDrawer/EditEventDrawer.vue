@@ -30,6 +30,7 @@ import BaseDrawer from '~/components/base/BaseDrawer.vue'
 import useToasterStore from '~/stores/useToaster'
 
 import { defaultEventForm } from '~/form/event'
+import analytics from '~/analytics'
 
 const props = withDefaults(
   defineProps<{
@@ -96,8 +97,10 @@ const saveEvent = async () => {
     let savedEvent: EventModel
     if (props.event?.id) {
       savedEvent = await putEvent(organizationCode, props.event.id, formData)
+      analytics.event.update(savedEvent)
     } else {
       savedEvent = await createEvent(organizationCode, formData)
+      analytics.event.create(savedEvent)
     }
     toaster.pushSuccess(t('event.save.success'))
 

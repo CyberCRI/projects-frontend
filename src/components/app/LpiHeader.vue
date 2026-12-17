@@ -187,6 +187,7 @@
 <script lang="ts">
 import { goToKeycloakLoginPage } from '~/api/auth/auth.service'
 import { patchUser } from 'shared-projects-frontend/apis'
+import analytics from '~/analytics'
 
 import type { MenuItem } from '~/components/base/navigation/HeaderDropDown.vue'
 import HeaderDropDown from '~/components/base/navigation/HeaderDropDown.vue'
@@ -604,6 +605,7 @@ export default {
         patchUser(this.organizationCode, this.usersStore.id, body)
       }
 
+      if (lang !== this.locale) analytics.app.changeLanguage(lang, this.locale)
       this.setLocale(lang)
     },
   },

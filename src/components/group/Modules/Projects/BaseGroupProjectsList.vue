@@ -11,6 +11,7 @@ import { factoryPagination, maxSkeleton } from '~/skeletons/base.skeletons'
 import BaseModuleHeader from '~/components/modules/BaseModuleHeader.vue'
 import { refreshGroupData } from '~/composables/groups/refreshGroup'
 import { projectSkeleton } from '~/skeletons/project.skeletons'
+import analytics from '~/analytics'
 
 const props = withDefaults(
   defineProps<{
@@ -61,6 +62,7 @@ const onSubmit = (projects: TranslatedProject[]) => {
   }
   postGroupProjects(organizationCode, props.group.id, body)
     .then(() => {
+      analytics.group.addProjects(props.group, body.featured_projects)
       toaster.pushSuccess(t('toasts.group-project-create.success'))
       fullRefresh()
     })
@@ -80,6 +82,7 @@ const onDeleteConfirm = () => {
   }
   removeGroupProject(organizationCode, props.group.id, body)
     .then(() => {
+      analytics.group.removeProject(props.group, body.featured_projects[0])
       toaster.pushSuccess(t('toasts.group-project-remove.success'))
       fullRefresh()
     })

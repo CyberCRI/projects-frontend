@@ -136,6 +136,7 @@ const useUsersStore = defineStore('users', () => {
   }
 
   function logOut() {
+    analytics.auth.logout()
     stopUserDataRefreshLoop()
     return removeApiCookie()
       .catch(console.error)
@@ -180,6 +181,7 @@ const useUsersStore = defineStore('users', () => {
       id_token: id_token,
     })
     analytics.identifyUser(keycloakID)
+    analytics.auth.login()
 
     return access_token
   }

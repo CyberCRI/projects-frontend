@@ -61,6 +61,7 @@ import { getAllNews } from '@/api/v2/news.service'
 import useToasterStore from '@/stores/useToaster'
 import { defaultNewsForm } from '@/form/news'
 import { nowDate } from '@/functs/date'
+import analytics from '~/analytics'
 
 const toaster = useToasterStore()
 const organizationCode = useOrganizationCode()
@@ -117,6 +118,7 @@ const onDeleteNews = async () => {
   isDeletingNews.value = true
   try {
     await deleteNews(organizationCode, selectedNews.value.id)
+    analytics.news.delete(selectedNews.value)
     toaster.pushSuccess(t('news.delete.success'))
 
     refresh()

@@ -7,6 +7,7 @@ import FormPanel from '~/components/base/FormPanel.vue'
 import { getFirstTextNotEmpty } from '~/functs/tiptap'
 import useToasterStore from '~/stores/useToaster'
 import { formEqual } from '~/form/base'
+import analytics from '~/analytics'
 
 const props = withDefaults(
   defineProps<{
@@ -66,6 +67,7 @@ const onConfirm = async () => {
   asyncing.value = true
   patchUser(organizationCode, props.user.id, form.value)
     .then((newUser) => {
+      analytics.profile.update('bio')
       toaster.pushSuccess(t('profile.edit.bio.save-success'))
       return refreshUserData(props.user).then(() => {
         clear()

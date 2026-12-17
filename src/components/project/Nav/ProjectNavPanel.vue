@@ -53,7 +53,10 @@
           params: { slugOrId: project.slug || project.id },
         }"
       />
-      <SocialShareButton :shared-url="sharedUrl" />
+      <SocialShareButton
+        :shared-url="sharedUrl"
+        :project="{ id: project.id, title: project.title }"
+      />
     </div>
 
     <div v-if="actionMenu.length" class="side-actions skeletons-background">

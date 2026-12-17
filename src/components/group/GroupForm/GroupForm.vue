@@ -222,6 +222,7 @@ import TagSelectDrawer from '~/components/drawer/Tag/TagSelectDrawer.vue'
 import { GROUP_LOCATIONS_TYPES } from '~/functs/constants'
 import Field from '~/components/base/form/Field.vue'
 import { useRuntimeConfig } from '#imports'
+import analytics from '~/analytics'
 
 export default {
   name: 'GroupForm',
@@ -357,6 +358,9 @@ export default {
   },
 
   methods: {
+    analyticsGroupRef() {
+      return { id: this.$route.params.groupIdOrSlug?.toString(), name: this.form.name }
+    },
     onSubmitTags(tags) {
       this.form.tags = tags
       this.openTags = false
@@ -378,6 +382,7 @@ export default {
       this.loading = true
       const organization = this.organizationsStore.current.code
       await deleteGroup(organization, this.$route.params.groupIdOrSlug.toString())
+      analytics.group.delete(this.analyticsGroupRef())
       this.loading = false
       this.$router.push({
         name: 'Groups',
@@ -391,6 +396,7 @@ export default {
           this.$route.params.groupIdOrSlug.toString(),
           location.id
         )
+        analytics.group.updateLocation(this.analyticsGroupRef(), 'remove')
         this.form.locations = this.form.locations.filter((el) => el.id !== location.id)
       } else {
         this.form.locations = this.form.locations.filter((el) => el !== location)
@@ -410,12 +416,14 @@ export default {
             location.id,
             location
           )
+          analytics.group.updateLocation(this.analyticsGroupRef(), 'update')
         } else {
           locationElement = await postGroupLocation(
             this.organizationsStore.current.code,
             this.$route.params.groupIdOrSlug.toString(),
             location
           )
+          analytics.group.updateLocation(this.analyticsGroupRef(), 'add')
         }
       }
       this.form.locations = [...this.form.locations, locationElement]

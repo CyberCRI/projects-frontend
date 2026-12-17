@@ -118,6 +118,10 @@ const saveReview = (body: ReviewForm) => {
 const updateReview = (body: ReviewForm) => {
   return patchReview(props.project.id, props.review.id, body)
     .then((review) => {
+      analytics.project.updateReview(
+        { id: props.project.id, title: props.project.title },
+        review.id
+      )
       toaster.pushSuccess(t('toasts.review-update.success'))
       onSuccess(body, review)
     })

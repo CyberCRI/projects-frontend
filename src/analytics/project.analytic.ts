@@ -94,6 +94,57 @@ export default {
     })
   },
   /**
+   * "Update project general info" analytic event (title, purpose, categories, tags, header...)
+   * @param project
+   */
+  updateGeneral(project: ProjectAnalytic): void {
+    analytics.track('update_project_general', {
+      project: projectRef(project),
+    })
+  },
+  /**
+   * "Update review" analytic event
+   * @param project
+   * @param reviewId
+   */
+  updateReview(project: ProjectAnalytic, reviewId: string | number): void {
+    analytics.track('update_review_project', {
+      project: projectRef(project),
+      review_id: reviewId,
+    })
+  },
+  /**
+   * "Delete review" analytic event
+   * @param project
+   * @param reviewId
+   */
+  deleteReview(project: ProjectAnalytic, reviewId: string | number): void {
+    analytics.track('delete_review_project', {
+      project: projectRef(project),
+      review_id: reviewId,
+    })
+  },
+  /**
+   * "Share project" analytic event
+   * @param project
+   * @param network share target (e.g. 'linkedin', 'copy_link')
+   */
+  share(project: ProjectAnalytic, network: string): void {
+    analytics.track('share_project', {
+      project: projectRef(project),
+      network,
+    })
+  },
+  /**
+   * "Export project PDF" analytic event
+   * @param project
+   */
+  exportPdf(project: ProjectAnalytic): void {
+    analytics.track('export_project_pdf', {
+      project: projectRef(project),
+    })
+  },
+  /**
    * "Search project" analytic event (debounced by the caller)
    * @param filters search text and query filters
    */

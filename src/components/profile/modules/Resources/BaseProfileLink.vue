@@ -16,6 +16,7 @@ import SectionHeader from '~/components/base/SectionHeader.vue'
 import NothingHere from '~/components/base/NothingHere.vue'
 import FetchLoader from '@/components/base/FetchLoader.vue'
 import { getMimeFromType } from '~/functs/imageSizesUtils'
+import analytics from '~/analytics'
 
 const props = withDefaults(
   defineProps<{
@@ -82,8 +83,10 @@ const onDelete = (item) => {
 
 const onDeleteConfirm = () => {
   asyncing.value = true
-  deleteUserAttachmentLink(props.profile.id, selectedLink.value.id)
+  const attachment = selectedLink.value
+  deleteUserAttachmentLink(props.profile.id, attachment.id)
     .then(() => {
+      analytics.profile.resource('link', 'remove', attachment)
       toaster.pushSuccess(t('toasts.link-delete.success'))
       fullRefresh()
     })
@@ -97,7 +100,8 @@ const onSubmit = (form: AttachmentForm) => {
 
   if (form.id) {
     patchUserAttachmentLink(props.profile.id, selectedLink.value.id, form)
-      .then(() => {
+      .then((attachment) => {
+        analytics.profile.resource('link', 'update', attachment)
         toaster.pushSuccess(t('toasts.link-update.success'))
         fullRefresh()
       })
@@ -105,7 +109,8 @@ const onSubmit = (form: AttachmentForm) => {
       .finally(() => (asyncing.value = false))
   } else {
     postUserAttachmentLink(props.profile.id, form)
-      .then(() => {
+      .then((attachment) => {
+        analytics.profile.resource('link', 'add', attachment)
         toaster.pushSuccess(t('toasts.link-create.success'))
         fullRefresh()
       })

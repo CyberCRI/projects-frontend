@@ -46,6 +46,7 @@ import { getAllInstructions } from '@/api/v2/instruction.service'
 import { factoryPagination } from '~/skeletons/base.skeletons'
 import { defaultInstructionForm } from '@/form/instruction'
 import useToasterStore from '@/stores/useToaster'
+import analytics from '~/analytics'
 
 const toaster = useToasterStore()
 const editedInstruction = ref(null)
@@ -92,6 +93,7 @@ const localDeleteInstruction = async () => {
   isDeletingInstruction.value = true
   try {
     await deleteInstruction(organizationCode, instructionToDelete.value.id)
+    analytics.instruction.delete(instructionToDelete.value)
     toaster.pushSuccess(t('instructions.delete.success'))
   } catch (err) {
     toaster.pushError(`${t('instructions.delete.error')} (${err})`)

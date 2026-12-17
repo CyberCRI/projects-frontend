@@ -74,6 +74,7 @@ import LpiButton from '@/components/base/button/LpiButton.vue'
 import IconImage from '@/components/base/media/IconImage.vue'
 import { patchUser } from 'shared-projects-frontend/apis'
 import useUsersStore from '@/stores/useUsers'
+import analytics from '~/analytics'
 
 export default {
   name: 'OnboardingTodoBlock',
@@ -149,6 +150,7 @@ export default {
       const payload = { onboarding_status: { ...this.status, [key]: val } }
       try {
         await patchUser(this.organizationCode, this.user.id, payload)
+        if (key === 'complete_profile' && val === false) analytics.auth.onboardingStep(key)
         await this.usersStore.refreshUser()
       } catch (err) {
         console.error(err)
