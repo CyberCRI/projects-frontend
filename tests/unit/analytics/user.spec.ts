@@ -75,7 +75,7 @@ describe('analytics user profile', () => {
     expect(Mixpanel.people.set_once).toHaveBeenCalledTimes(1)
   })
 
-  it('resetUser resets Mixpanel and allows sending the profile again', () => {
+  it('resetUser keeps the Mixpanel identity and allows sending the profile again', () => {
     usersStore.setUser({
       refreshToken: 'r',
       accessToken: 'a',
@@ -87,7 +87,8 @@ describe('analytics user profile', () => {
     setUserProperties()
 
     resetUser()
-    expect(Mixpanel.reset).toHaveBeenCalledTimes(1)
+    // logout keeps the same distinct_id / device id
+    expect(Mixpanel.reset).not.toHaveBeenCalled()
 
     setUserProperties()
     expect(Mixpanel.people.set).toHaveBeenCalledTimes(2)

@@ -106,16 +106,12 @@ export const setUserProperties = () => {
 }
 
 /**
- * Forget the identified user (on logout), so the next visitor gets a new anonymous identity
+ * On logout: clear the cached profile so the next login sends it again.
+ * The Mixpanel identity (distinct_id, $device_id) is kept on purpose, so the device keeps being tracked
+ * as the same one; a later login by another user switches identity through identifyUser().
  */
 export const resetUser = () => {
-  try {
-    lastUserProperties = null
-    Mixpanel.reset()
-  } catch (err) {
-    // Don't catch error if analytics return an error so it doesn't impact the App
-    console.error('Analytics error resetUser', err)
-  }
+  lastUserProperties = null
 }
 
 /**

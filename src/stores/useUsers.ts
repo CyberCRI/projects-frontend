@@ -116,7 +116,7 @@ const useUsersStore = defineStore('users', () => {
   }
 
   function resetUser() {
-    // a logged-in user is leaving: forget them in analytics (anonymous visitors keep their id)
+    // a logged-in user is leaving: clear the cached analytics profile (the Mixpanel identity is kept)
     if (keycloak_id.value) analytics.resetUser()
     localStorage?.removeItem('REFRESH_TOKEN')
     localStorage?.removeItem('REFRESH_TOKEN_EXP')

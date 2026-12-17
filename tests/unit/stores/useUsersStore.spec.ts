@@ -537,7 +537,7 @@ describe('Store module | users | mutations', () => {
     }
   })
 
-  it('resetUser resets analytics only when a user was logged in', () => {
+  it('resetUser clears the analytics profile cache only when a user was logged in', () => {
     const resetUserMock = analytics.resetUser as Mock
     resetUserMock.mockClear()
 
