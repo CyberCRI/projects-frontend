@@ -13,6 +13,7 @@ import {
   getResearcherFundings,
   getResearcherTeachings,
   getResearcherStructures,
+  getPositionCodes,
 } from 'shared-projects-frontend/apis'
 import type {
   Researcher,
@@ -320,6 +321,17 @@ export default (server: McpServer) => {
         mapResultsWithHint(response, mapResearcherStructure, EMPTY_RESEARCHER_HINT)
       )
     )
+  )
+
+  server.registerTool(
+    'position-codes',
+    {
+      title: 'Researcher position codes',
+      description:
+        'List all the HCERES position codes of researchers in structures (e.g. PR, MCF, DR, CR, ATER, CJC...) with their meaning, in the user language. Use it to understand a "position_code" or to pick the positionCodes filter of the search-people tool.',
+      inputSchema: z.object({}),
+    },
+    resultFromTool((_args, ctx) => getPositionCodes(orgCode, mcpOptions(ctx)))
   )
 
   // ---- awards, patents, fundings, teachings ----

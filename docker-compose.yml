@@ -11,7 +11,9 @@ services:
       - ./nuxt.config.ts:/app/nuxt.config.ts
       - ./node_modules:/app/node_modules
     environment:
-      - NUXT_PUBLIC_APP_API_URL:${NUXT_PUBLIC_APP_API_URL}
-      - NUXT_PUBLIC_APP_KEYCLOAK_URL:${NUXT_PUBLIC_APP_KEYCLOAK_URL}
+      - HOST=0.0.0.0
+      - NUXT_PUBLIC_APP_API_URL=${NUXT_PUBLIC_APP_API_URL}
+      - NUXT_PUBLIC_APP_KEYCLOAK_URL=${NUXT_PUBLIC_APP_KEYCLOAK_URL}
+      - NUXT_PUBLIC_APP_WSS_HOST=${NUXT_PUBLIC_APP_WSS_HOST}
     ports:
-      - 8080:8080
+      - ${NUXT_PORT:-8080}:${NUXT_PORT:-8080}

@@ -1967,7 +1967,23 @@
     "main-tags": "o escolliu des de les etiquetes principals",
     "label": "Cerca",
     "empty": "No hi ha resultats disponibles",
-    "results": "Resultats de la cerca"
+    "results": "Resultats de la cerca",
+    "in-my-groups": "Només als meus grups",
+    "sort": {
+      "label": "Ordena per",
+      "relevance": "Rellevància",
+      "recently-created": "Creats recentment",
+      "recently-updated": "Actualitzats recentment",
+      "most-viewed": "Més vistos",
+      "most-followed": "Més seguits",
+      "most-popular": "Més populars",
+      "name-asc": "Nom (A → Z)",
+      "name-desc": "Nom (Z → A)"
+    },
+    "life-status": {
+      "label": "Estat del projecte",
+      "all": "Tots els estats"
+    }
   },
   "sdg": {
     "1": {
