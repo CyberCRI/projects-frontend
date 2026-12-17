@@ -38,12 +38,24 @@ export const html2html = onClient((html: string | null): string => {
  * @returns {string}
  * @exports
  */
-export const html2Text = (text: string): string => {
+export const html2Text = (text: string, newline: boolean = false): string => {
   if (!import.meta.client) {
     return ''
   }
   const span = document.createElement('span')
   span.innerHTML = text || ''
+
+  // replace newline/br
+  if (newline) {
+    span.querySelectorAll('br').forEach((el) => {
+      el.replaceWith('\n')
+    })
+
+    span.querySelectorAll('p, div, li').forEach((el) => {
+      el.append('\n')
+    })
+  }
+
   return span.innerText
 }
 

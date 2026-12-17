@@ -1,5 +1,5 @@
 import type { UserModel, TranslatedUserModel } from 'shared-projects-frontend/models'
-import { findedAsyncKeys } from '~/composables/refreshNuxtDataKeys'
+import { findedAsyncKeys } from '~/composables/asyncKeys'
 
 export const refreshUserData = <T extends UserModel | TranslatedUserModel>(user: T) => {
   const route = useRoute()

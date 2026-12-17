@@ -1,4 +1,5 @@
-import ProjectRecommendationPage from '~/pages/ProjectRecommendationPage/ProjectRecommendationPage.vue'
+import ProjectRecommendationPage from '~/pages/Recommendations/ProjectRecommendationPage.vue'
+
 import { lpiMountSuspended } from '~~/tests/helpers/LpiMount'
 
 import { PaginationsFactory } from '~~/tests/factories/paginations.factory'

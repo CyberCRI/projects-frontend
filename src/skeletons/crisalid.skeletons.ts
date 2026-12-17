@@ -49,8 +49,10 @@ export const identifierSkeleton = (def?: Identifier): Omit<Identifier, 'id'> => 
 export const researchDocumentSkeleton = (
   def?: Partial<ResearcherDocument>
 ): Omit<ResearcherDocument, 'id'> => ({
-  title: 'Ipsum nostrud officia dolor esse exercitation mollit.',
-  description: 'Ipsum nostrud officia dolor esse exercitation mollit.',
+  title:
+    'Sint incididunt elit in do cillum sint cupidatat do nostrud ut amet quis anim. Magna deserunt qui nulla incididunt amet tempor dolore. Laboris sint pariatur aute magna tempor .',
+  description:
+    'Esse labore id nisi est enim nisi. Voluptate reprehenderit eiusmod sint incididunt nisi tempor laborum proident consectetur. Anim occaecat magna consectetur ut aliqua reprehenderit ut commodo exercitation pariatur laboris. Eiusmod velit voluptate enim occaecat exercitation. Dolor non veniam enim qui exercitation cillum mollit fugiat consequat. Laboris duis ad qui sunt cillum deserunt.',
   document_type: 'Book',
   contributors: [],
   // @ts-expect-error ignore not id

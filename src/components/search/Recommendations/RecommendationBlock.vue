@@ -22,8 +22,8 @@
 
 <script setup lang="ts">
 import {
-  getRandomProjectsRecommendationsForUser,
-  getRandomUsersRecommendationsForUser,
+  getProjectsRecommendationsForUser,
+  getUsersRecommendationsForUser,
 } from '@/api/v2/recommendations.service'
 import ProjectRecommendationList from '@/components/search/Recommendations/ProjectRecommendationList.vue'
 import UserRecommendationList from '@/components/search/Recommendations/UserRecommendationList.vue'
@@ -49,10 +49,12 @@ const { status: statusFeaturedProjects, data: featuredProjects } = getFeaturedPr
 )
 
 const { status: statusRecomendationsProjects, data: recomendedProject } =
-  getRandomProjectsRecommendationsForUser(organizationCode, {
+  getProjectsRecommendationsForUser(organizationCode, {
+    paginationConfig: {
+      limit: LIMIT_PROJECT,
+    },
     query: {
-      count: LIMIT_PROJECT,
-      pool: 25,
+      ordering: '?',
     },
     default: () => factoriesSkeleton(projectSkeleton, LIMIT_PROJECT),
   })
@@ -76,10 +78,12 @@ const {
   status: statusRecomendationsUsers,
   data: recomendedUsers,
   refresh: refreshRecomendedUsers,
-} = getRandomUsersRecommendationsForUser(organizationCode, {
+} = getUsersRecommendationsForUser(organizationCode, {
+  paginationConfig: {
+    limit: LIMIT_USER,
+  },
   query: {
-    count: LIMIT_USER,
-    pool: 25,
+    ordering: '?',
   },
   default: () => factoriesSkeleton(userSkeleton, LIMIT_USER),
   // only fetch recomended users when is logged

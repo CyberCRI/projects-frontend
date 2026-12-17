@@ -22,9 +22,9 @@
       @confirm="globalsStore.confirmDiscardPendingEditsPromise(true)"
     />
 
-    <ClientOnly v-if="hasChatBot">
-      <ChatBotDrawer :is-opened="isChatBotOpen" @close="isChatBotOpen = false" />
-      <button class="floating-chat-icon" @click="isChatBotOpen = true">
+    <ClientOnly v-if="chatBotStore.chatBotEnabled">
+      <ChatBotDrawer :is-opened="chatBotStore.isOpened" @close="chatBotStore.closeChat()" />
+      <button class="floating-chat-icon" @click="chatBotStore.openChat()">
         <span class="chatbot-label">{{ $t('chatbot.drawer-button-label') }}</span>
         <IconImage class="chatbot-icon" name="SparklingFill" />
       </button>
@@ -44,6 +44,7 @@ import useGlobalsStore from '~/stores/useGlobals'
 import useUsersStore from '~/stores/useUsers'
 
 import { fixTiptapTableHeight } from '~/composables/tiptap/editorUtils'
+import { useChatBot } from '~/stores/useChatBot'
 
 useRuntimeHook('app:error', (error: null) => {
   console.error('app:error', error)
@@ -66,21 +67,15 @@ const currentRouteName = computed(() => {
   return route.name
 })
 
-const isChatBotOpen = ref(false)
-
-const hasChatBot = computed(() => {
-  const route = useRoute()
-  const isAgentPage = route.name === 'AgentPage'
-  return !!useRuntimeConfig().public.appChatbotEnabled && usersStore.isConnected && !isAgentPage
-})
+const chatBotStore = useChatBot()
 
 watch(
-  () => hasChatBot.value,
+  () => chatBotStore.chatBotEnabled,
   (neo, old) => {
     // fix bug whereby if we go on a chat page with the chat drawer opened
     // the drawer closes itself but suddenly reopen when we leave the page
     if (!neo && neo != old) {
-      isChatBotOpen.value = false
+      chatBotStore.closeChat()
     }
   }
 )
