@@ -162,7 +162,7 @@
     "pinia": "3.0.4",
     "qrcode": "1.5.4",
     "sass-migrator": "^2.6.1",
-    "shared-projects-frontend": "git+https://github.com/CyberCRI/shared-projects-frontend.git#af4f15d",
+    "shared-projects-frontend": "git+https://github.com/CyberCRI/shared-projects-frontend.git#c9c35ce",
     "sortablejs-vue3": "1.3.0",
     "turndown": "^7.2.4",
     "typescript": "6.0.3",

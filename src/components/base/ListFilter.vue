@@ -5,10 +5,13 @@ const props = withDefaults(
   defineProps<{
     pagination?: Pagination
     autoFusion?: boolean
+    showSearch?: boolean
   }>(),
   {
     pagination: null,
     autoFusion: true,
+    showSearch: true,
+    query: null,
   }
 )
 
@@ -36,7 +39,7 @@ const onSearch = () => {
 
 <template>
   <div class="controls-wrapper">
-    <div class="search-input-container">
+    <div v-if="showSearch" class="search-input-container">
       <SearchInput
         v-model="search"
         :full="true"
@@ -49,11 +52,13 @@ const onSearch = () => {
       <LpiButton :label="$t('browse.page-title')" :secondary="false" @click="onSearch" />
     </div>
 
-    <div v-if="pagination" class="num-results-label">
-      <label>{{ $t('browse.result-per-page') }}</label>
+    <slot />
+
+    <div v-if="pagination" class="num-results-label" :title="$t('pagination.visibility-per-page')">
       <LpiSelect
+        v-if="pagination && pagination.count.value > 10"
         :model-value="pagination.limit.value"
-        class="small"
+        class="small pagination-select"
         :options="LIMIT_OPTIONS"
         @update:model-value="(l) => pagination.setLimit(l)"
       />
@@ -65,17 +70,11 @@ const onSearch = () => {
 @use '~/design/scss/variables';
 
 .controls-wrapper {
-  display: flex;
-  justify-content: space-between;
+  display: grid;
   align-items: center;
-  gap: 2rem;
+  grid-template-columns: 1fr auto auto;
+  gap: 1rem;
   margin: 1rem 0;
-
-  @media screen and (max-width: variables.$max-tablet) {
-    flex-direction: column;
-    gap: 1rem;
-    align-items: stretch;
-  }
 }
 
 .search-input-container {
@@ -83,10 +82,49 @@ const onSearch = () => {
   align-items: center;
   flex-basis: 40rem;
   gap: variables.$space-l;
+  max-width: 600px;
 
   @media screen and (max-width: variables.$max-tablet) {
     flex-basis: 100%;
     flex-grow: 1;
+  }
+}
+
+.pagination-select {
+  border: none;
+  border-radius: 20px;
+  background-color: var(--primary-dark);
+
+  :deep() {
+    .options-wrapper {
+      left: 0;
+      right: 0;
+    }
+
+    svg {
+      fill: var(--white);
+    }
+
+    .selected-label {
+      margin-right: 1.5rem;
+      width: auto !important;
+      color: var(--white);
+    }
+
+    .option-list {
+      border: none;
+      background-color: var(--primary-dark);
+      padding: 0.1rem !important;
+
+      .menu-dropdown {
+        // padding: 0 !important;
+        color: var(--white);
+
+        &:hover {
+          background-color: var(--primary-darker);
+        }
+      }
+    }
   }
 }
 </style>

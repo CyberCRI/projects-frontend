@@ -36,7 +36,6 @@ const { form, errors, validate, jumpToFirstError, formFieldTargetIds } = useProf
   default: defaultLocalForm(),
 })
 const asyncing = ref(false)
-const chatBotStore = useChatBot()
 
 const isEqual = useBlockNavigation(() => formEqual(form.value, defaultLocalForm()))
 const toaster = useToaster()
@@ -83,14 +82,15 @@ const onSubmit = async () => {
       @confirm="onSubmit"
     >
       <div class="list-container m-auto">
-        <Field
+        <!-- waiting to enable agents -->
+        <!-- <Field
           v-if="chatBotStore.chatBotEnabled"
           :label="$t('home.cards.summary')"
           :errors="errors.summary"
           :data-field-target="formFieldTargetIds.summary"
         >
           <VisibilityButton v-model="form.summary" />
-        </Field>
+        </Field> -->
         <Field
           :label="$t('home.cards.projects')"
           :errors="errors.projects"

@@ -2,7 +2,6 @@
 import HomePublicationsCard from '~/components/home/Connected/Cards/HomePublicationsCard.vue'
 import HomeAnnouncementCard from '~/components/home/Connected/Cards/HomeAnnouncementCard.vue'
 import HomeProjectsCard from '~/components/home/Connected/Cards/HomeProjectsCard.vue'
-import HomeCardSummary from '~/components/home/Connected/Cards/HomeCardSummary.vue'
 import HomeGroupsCard from '~/components/home/Connected/Cards/HomeGroupsCard.vue'
 import HomeEventsCard from '~/components/home/Connected/Cards/HomeEventsCard.vue'
 import HomeUsersCard from '~/components/home/Connected/Cards/HomeUsersCard.vue'
@@ -12,21 +11,12 @@ import useUsersStore from '~/stores/useUsers'
 import { omit } from 'es-toolkit'
 
 const userStore = useUsersStore()
-const chatBotStore = useChatBot()
-
 const empty = computed(
   () => Object.values(omit(userStore.settings, ['id'])).filter((v) => v).length === 0
 )
-
-const summaryEnabled = computed(() => {
-  return true
-  return chatBotStore.chatBotEnabled && userStore.settings.summary
-})
 </script>
 
 <template>
-  <HomeCardSummary v-if="summaryEnabled" />
-
   <div class="home-contents">
     <HomeUsersCard v-if="userStore.settings.profiles" :limit="10" />
     <HomeProjectsCard v-if="userStore.settings.projects" :limit="10" />
