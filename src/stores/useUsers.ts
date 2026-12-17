@@ -116,6 +116,8 @@ const useUsersStore = defineStore('users', () => {
   }
 
   function resetUser() {
+    // a logged-in user is leaving: forget them in analytics (anonymous visitors keep their id)
+    if (keycloak_id.value) analytics.resetUser()
     localStorage?.removeItem('REFRESH_TOKEN')
     localStorage?.removeItem('REFRESH_TOKEN_EXP')
     localStorage?.removeItem('ACCESS_TOKEN')
@@ -224,6 +226,8 @@ const useUsersStore = defineStore('users', () => {
 
   const forceSetUser = (user: UserModel | TranslatedUserModel) => {
     userFromApi.value = user
+    // send (or update) the analytics profile now that the API user is known
+    analytics.setUserProperties()
     startUserDataRefreshLoop()
   }
 

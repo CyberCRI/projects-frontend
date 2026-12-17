@@ -537,6 +537,33 @@ describe('Store module | users | mutations', () => {
     }
   })
 
+  it('resetUser resets analytics only when a user was logged in', () => {
+    const resetUserMock = analytics.resetUser as Mock
+    resetUserMock.mockClear()
+
+    usersStore.resetUser()
+    expect(resetUserMock).not.toHaveBeenCalled()
+
+    usersStore.setUser({
+      refreshToken: 'r',
+      accessToken: 'a',
+      keycloak_id: 'some-keycloak-id',
+      id_token: 'i',
+      userFromToken: { email: 'foo@bar.com' },
+    })
+    usersStore.resetUser()
+    expect(resetUserMock).toHaveBeenCalledTimes(1)
+  })
+
+  it('forceSetUser sends the analytics user properties', () => {
+    const setUserPropertiesMock = analytics.setUserProperties as Mock
+    setUserPropertiesMock.mockClear()
+
+    usersStore.forceSetUser({ id: 1, given_name: 'foo', family_name: 'bar' })
+    expect(setUserPropertiesMock).toHaveBeenCalledTimes(1)
+    usersStore.stopUserDataRefreshLoop()
+  })
+
   it('setUser', () => {
     const payload = {
       refreshToken: 'randomRefreshToken',
