@@ -1,12 +1,13 @@
 import type { AnnouncementModel } from 'shared-projects-frontend/models'
-import type { ProjectAnalytic } from '~/analytics/project.analytic'
 import type { ProjectRefAnalytic } from '~/analytics/payload'
 import { projectRef, titleRef } from '~/analytics/payload'
 import analytics from '~/analytics'
 
+type AnnouncementRef = Pick<AnnouncementModel, 'id'> & { title?: string | null }
+
 export interface Announcement {
   project: ProjectRefAnalytic
-  announcement: AnnouncementModel
+  announcement: AnnouncementRef
 }
 
 // No description: announcement id and title, and parent project
@@ -38,45 +39,17 @@ export default {
     analytics.track('remove_announcement', toPayload(announcement))
   },
   /**
-   * "view announcement" analytic event
-   * @param project
-   */
-  viewAnnouncement(project: ProjectAnalytic): void {
-    analytics.track('view_announcement', {
-      project: {
-        id: project.id,
-        name: project.title,
-      },
-    })
-  },
-  /**
    * "Announcement apply form opened" analytic event
-   * @param project
+   * @param announcement
    */
-  applyFormAnnouncement(project: ProjectAnalytic) {
-    analytics.track('apply_form_announcement', {
-      project: {
-        id: project.id,
-        name: project.title,
-      },
-    })
+  applyFormAnnouncement(announcement: Announcement): void {
+    analytics.track('apply_form_announcement', toPayload(announcement))
   },
   /**
-   * "Apply announcement project" analytic event
-   * @param project
+   * "Apply announcement project" analytic event (application sent)
+   * @param announcement
    */
-  applyAnnouncementProject(project: ProjectAnalytic): void {
-    analytics.track('apply_announcement_project', {
-      project: {
-        id: project.id,
-        name: project.title,
-      },
-    })
-  },
-  showMoreAnnouncement() {
-    analytics.track('show_more_announcement', {})
-  },
-  showLessAnnouncement() {
-    analytics.track('show_less_announcement', {})
+  applyAnnouncementProject(announcement: Announcement): void {
+    analytics.track('apply_announcement_project', toPayload(announcement))
   },
 }

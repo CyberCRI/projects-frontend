@@ -220,9 +220,9 @@ const updateComment = async () => {
   } else {
     return patchComment(props.project.id, props.originalComment.id, form.value)
       .then((message) => {
-        analytics.projectMessage.updateProjectMessage({
+        analytics.comment.updateComment({
           project: { id: props.project.id, title: props.project.title },
-          projectMessage: message,
+          comment: message,
         })
         toaster.pushSuccess(t('toasts.comment-update.success'))
         emit('comment-edited', message)

@@ -14,6 +14,7 @@ import { deleteAnnouncement } from 'shared-projects-frontend/apis'
 import NothingHere from '~/components/base/NothingHere.vue'
 import FetchLoader from '@/components/base/FetchLoader.vue'
 import { NuxtLink } from '#components'
+import analytics from '~/analytics'
 
 const props = withDefaults(
   defineProps<{
@@ -71,6 +72,10 @@ const onDelete = (announcement) => {
 
 const onApply = (announcement) => {
   selectedAnnouncement.value = announcement
+  analytics.announcement.applyFormAnnouncement({
+    project: { id: props.project.id, title: props.project.title },
+    announcement,
+  })
   openModals('apply')
 }
 
@@ -84,8 +89,13 @@ const refreshData = () => refreshProjectData(props.project).then(() => refresh()
 
 const onDeleteConfirm = () => {
   asyncing.value = true
-  deleteAnnouncement(props.project.id, selectedAnnouncement.value.id)
+  const announcement = selectedAnnouncement.value
+  deleteAnnouncement(props.project.id, announcement.id)
     .then(() => {
+      analytics.announcement.removeAnnouncement({
+        project: { id: props.project.id, title: props.project.title },
+        announcement,
+      })
       toaster.pushSuccess($t('toasts.announcement-delete.success'))
       refreshData()
     })

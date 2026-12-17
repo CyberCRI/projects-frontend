@@ -104,4 +104,41 @@ describe('analytics payloads', () => {
     analytics.chatbot.error(new Error('boom'))
     expect(lastTrack()[1]).toEqual({ error: 'boom' })
   })
+
+  it('project events: project ref and small enums', () => {
+    analytics.project.duplicate(project, { id: 'p2', title: 'Copy' })
+    expect(lastTrack()).toEqual([
+      'duplicate_project',
+      { project, newProject: { id: 'p2', title: 'Copy' } },
+      undefined,
+      undefined,
+    ])
+    analytics.project.updateStatus(project, 'completed')
+    expect(lastTrack()[1]).toEqual({ project, life_status: 'completed' })
+    analytics.project.updateVisibility(project, 'public')
+    expect(lastTrack()[1]).toEqual({ project, publication_status: 'public' })
+    analytics.project.review(project, 12)
+    expect(lastTrack()[1]).toEqual({ project, review_id: 12 })
+    analytics.project.addMember({ project, members: { members: ['u1'] } as any })
+    expect(lastTrack()[1]).toEqual({ project, members: { members: ['u1'] } })
+    analytics.project.updateSort('recent')
+    expect(lastTrack()).toEqual([
+      'update_sort_project',
+      { sort_by: 'recent' },
+      undefined,
+      undefined,
+    ])
+  })
+
+  it('goal SDGs and announcement application', () => {
+    analytics.goal.updateSDG(project, [3, 7])
+    expect(lastTrack()).toEqual(['update_SDG', { project, sdgs: [3, 7] }, undefined, undefined])
+    analytics.announcement.applyAnnouncementProject({
+      project,
+      announcement: { id: 2, title: 'Recruiting', description: 'secret' } as any,
+    })
+    const [event, payload] = lastTrack()
+    expect(event).toBe('apply_announcement_project')
+    expect(payload).toEqual({ project, announcement: { id: 2, title: 'Recruiting' } })
+  })
 })

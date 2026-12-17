@@ -43,6 +43,8 @@ import type { AllSearchSections } from '~/components/search/Filters/useSectionFi
 import SearchFilters from '~/components/search/Filters/SearchFilters.vue'
 import type { QueryFilterSearch } from 'shared-projects-frontend/models'
 import SearchInput from '~/components/base/form/SearchInput.vue'
+import { debounce } from 'es-toolkit'
+import analytics from '~/analytics'
 
 const props = withDefaults(
   defineProps<{
@@ -141,6 +143,17 @@ const setSections = (section: AllSearchSections) => {
 
 watch(query, () => emit('onQuery', query.value), { deep: true, immediate: true })
 watch(search, () => emit('onSearch', search.value), { deep: true, immediate: true })
+
+// analytics: one event once the search settles (not on every keystroke/filter click),
+// and none for the initial page state
+const trackSearch = debounce(() => {
+  analytics.project.search({ search: search.value || null, ...(query.value || {}) })
+}, 1500)
+watch([search, query], trackSearch, { deep: true })
+watch(sortBy, (value, oldValue) => {
+  if (value !== oldValue) analytics.project.updateSort(value)
+})
+onBeforeUnmount(() => trackSearch.flush())
 </script>
 
 <style lang="scss" scoped>

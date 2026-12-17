@@ -1,12 +1,10 @@
-import type { BlogEntryModel } from 'shared-projects-frontend/models'
-
-import type { ProjectRefAnalytic } from '~/analytics/payload'
+import type { ProjectRefAnalytic, TitledRefInput } from '~/analytics/payload'
 import { projectRef, titleRef } from '~/analytics/payload'
 import analytics from '~/analytics'
 
 export interface BlogAnalytic {
   project: ProjectRefAnalytic
-  blogEntry: BlogEntryModel
+  blogEntry: TitledRefInput
 }
 // No content: blog entry id and title, and parent project
 const toPayload = ({ project, blogEntry }: BlogAnalytic) => ({

@@ -9,6 +9,7 @@ import { deleteBlogEntry } from 'shared-projects-frontend/apis'
 import { getBlogEntries } from '@/api/v2/blogentries.service'
 import NothingHere from '~/components/base/NothingHere.vue'
 import FetchLoader from '@/components/base/FetchLoader.vue'
+import analytics from '~/analytics'
 
 const props = withDefaults(
   defineProps<{
@@ -71,8 +72,13 @@ const refreshData = () => refreshProjectData(props.project).then(() => refresh()
 
 const onDeleteConfirm = () => {
   asyncing.value = true
-  deleteBlogEntry(props.project.id, selectedBlogEntry.value.id)
+  const blogEntry = selectedBlogEntry.value
+  deleteBlogEntry(props.project.id, blogEntry.id)
     .then(() => {
+      analytics.blog.removeBlog({
+        project: { id: props.project.id, title: props.project.title },
+        blogEntry,
+      })
       toaster.pushSuccess($t('toasts.blog-delete.success'))
       refreshData()
     })

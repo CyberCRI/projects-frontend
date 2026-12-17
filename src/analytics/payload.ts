@@ -9,6 +9,9 @@ export interface ProjectRefAnalytic {
 type WithId = { id?: string | number | null }
 type WithTitle = WithId & { title?: string | null }
 
+/** Any object with an id and a title (API model, translated model, form...) */
+export type TitledRefInput = WithTitle
+
 /**
  * Project reference: id and title (if known)
  */

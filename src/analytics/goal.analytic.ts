@@ -1,12 +1,10 @@
-import type { GoalModel } from 'shared-projects-frontend/models'
-
-import type { ProjectRefAnalytic } from '~/analytics/payload'
+import type { ProjectRefAnalytic, TitledRefInput } from '~/analytics/payload'
 import { projectRef, titleRef } from '~/analytics/payload'
 import analytics from '~/analytics'
 
 export interface GoalAnalytic {
   project: ProjectRefAnalytic
-  goal: GoalModel
+  goal: TitledRefInput
 }
 
 // No description: goal id and title, and parent project
@@ -42,14 +40,12 @@ export default {
 
   /**
    * "Update SDGs" analytic event
-   * @param project_id
-   * @param sdgs
+   * @param project
+   * @param sdgs selected SDG numbers
    */
-  updateSDG(project_id: string, sdgs: { id: number; title: string }[]): void {
+  updateSDG(project: ProjectRefAnalytic, sdgs: number[]): void {
     analytics.track('update_SDG', {
-      project: {
-        id: project_id,
-      },
+      project: projectRef(project),
       sdgs,
     })
   },

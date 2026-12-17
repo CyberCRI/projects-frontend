@@ -78,6 +78,7 @@ import FetchLoader from '@/components/base/FetchLoader.vue'
 import { goalSkeletons } from '@/skeletons/goals.skeletons'
 import SdgsDrawer from '~/components/sdgs/SdgsDrawer.vue'
 import { getProjectGoals } from '~/api/v2/goals.service'
+import analytics from '~/analytics'
 
 const props = withDefaults(
   defineProps<{
@@ -151,8 +152,13 @@ const fullRefresh = () => refreshProjectData(props.project).then(() => refresh()
 
 const onDeleteConfirm = () => {
   asyncing.value = true
-  deleteProjectGoal(props.project.id, selectedGoal.value.id)
+  const goal = selectedGoal.value
+  deleteProjectGoal(props.project.id, goal.id)
     .then(() => {
+      analytics.goal.removeGoalProject({
+        project: { id: props.project.id, title: props.project.title },
+        goal,
+      })
       toaster.pushSuccess(t('toasts.goal.success'))
       fullRefresh()
     })
@@ -169,6 +175,7 @@ const onUpdateSdgs = (sdgs: number[]) => {
     { query: { modules: 'none' } }
   )
     .then(() => {
+      analytics.goal.updateSDG({ id: props.project.id, title: props.project.title }, sdgs)
       toaster.pushSuccess(t('toasts.sdgs-update.success'))
       fullRefresh()
     })

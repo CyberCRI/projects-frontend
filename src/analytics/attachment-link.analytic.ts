@@ -1,12 +1,10 @@
-import type { AttachmentLinkModel } from 'shared-projects-frontend/models'
-
-import type { ProjectRefAnalytic } from '~/analytics/payload'
+import type { ProjectRefAnalytic, TitledRefInput } from '~/analytics/payload'
 import { projectRef, titleRef } from '~/analytics/payload'
 import analytics from '~/analytics'
 
 export interface AttachmentAnalytic {
   project: ProjectRefAnalytic
-  attachment: AttachmentLinkModel
+  attachment: TitledRefInput
 }
 
 // No description or URL: attachment id and title, and parent project

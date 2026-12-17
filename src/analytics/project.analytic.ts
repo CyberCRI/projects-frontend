@@ -3,8 +3,8 @@ import type {
   ProjectMembersDeleteInput,
   ProjectSlugOrId,
 } from 'shared-projects-frontend/models'
-import type { SearchParams } from 'shared-projects-frontend/apis'
 
+import { projectRef } from '~/analytics/payload'
 import analytics from '~/analytics'
 
 export interface ProjectAnalytic {
@@ -15,7 +15,9 @@ export interface ProjectAnalytic {
 export interface MemberAnalytic {
   project: {
     id: ProjectSlugOrId
+    title?: string
   }
+  // user ids / group ids by role: no other personal data
   members: ProjectMembersAddInput | ProjectMembersDeleteInput
 }
 
@@ -26,10 +28,7 @@ export default {
    */
   create(project: ProjectAnalytic): void {
     analytics.track('create_project', {
-      project: {
-        id: project.id,
-        title: project.title,
-      },
+      project: projectRef(project),
     })
   },
   /**
@@ -38,24 +37,18 @@ export default {
    */
   delete(project: ProjectAnalytic): void {
     analytics.track('delete_project', {
-      project: {
-        id: project.id,
-      },
+      project: projectRef(project),
     })
   },
   /**
    * "duplicate project" analytic event
-   * @param project_id
-   * @param new_project_id
+   * @param project source project
+   * @param newProject the copy
    */
-  duplicate(project_id: string, new_project_id: string): void {
+  duplicate(project: ProjectAnalytic, newProject: ProjectAnalytic): void {
     analytics.track('duplicate_project', {
-      project: {
-        id: project_id,
-      },
-      newProject: {
-        id: new_project_id,
-      },
+      project: projectRef(project),
+      newProject: projectRef(newProject),
     })
   },
   /**
@@ -64,31 +57,29 @@ export default {
    */
   updateDescription(project: ProjectAnalytic): void {
     analytics.track('update_project_description', {
-      project: {
-        id: project.id,
-      },
+      project: projectRef(project),
     })
   },
   /**
    * "Update life_status" analytic event
    * @param project
+   * @param lifeStatus new life status
    */
-  updateStatus(project: ProjectAnalytic): void {
+  updateStatus(project: ProjectAnalytic, lifeStatus: string): void {
     analytics.track('update_project_status', {
-      project: {
-        id: project.id,
-      },
+      project: projectRef(project),
+      life_status: lifeStatus,
     })
   },
   /**
    * "Update visibility" analytic event
    * @param project
+   * @param publicationStatus new publication status
    */
-  updateVisibility(project: ProjectAnalytic): void {
+  updateVisibility(project: ProjectAnalytic, publicationStatus: string): void {
     analytics.track('update_project_visibility', {
-      project: {
-        id: project.id,
-      },
+      project: projectRef(project),
+      publication_status: publicationStatus,
     })
   },
   /**
@@ -96,27 +87,25 @@ export default {
    * @param project
    * @param reviewId
    */
-  review(project: ProjectAnalytic, reviewId: string): void {
+  review(project: ProjectAnalytic, reviewId: string | number): void {
     analytics.track('review_project', {
-      project: {
-        shortid: project.id,
-      },
+      project: projectRef(project),
       review_id: reviewId,
     })
   },
   /**
-   * "Search project" analytic event
-   * @param filters
+   * "Search project" analytic event (debounced by the caller)
+   * @param filters search text and query filters
    */
-  search(filters: SearchParams): void {
+  search(filters: Record<string, unknown>): void {
     analytics.track('search_project', { filters })
   },
   /**
    * "Update project sort" analytic event
-   * @param filter
+   * @param sortBy new sort mode
    */
-  updateSort(filter: string): void {
-    analytics.track('update_sort_project', { filter })
+  updateSort(sortBy: string): void {
+    analytics.track('update_sort_project', { sort_by: sortBy })
   },
 
   /**
@@ -124,13 +113,19 @@ export default {
    * @param member
    */
   addMember(member: MemberAnalytic): void {
-    analytics.track('add_team_member_project', member)
+    analytics.track('add_team_member_project', {
+      project: projectRef(member.project),
+      members: member.members,
+    })
   },
   /**
    * "Remove team member" analytic event
    * @param member
    */
   removeTeamMember(member: MemberAnalytic): void {
-    analytics.track('remove_team_member_project', member)
+    analytics.track('remove_team_member_project', {
+      project: projectRef(member.project),
+      members: member.members,
+    })
   },
 }
