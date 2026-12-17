@@ -21,6 +21,11 @@ describe('analytics area events', () => {
     expect(last()).toEqual(['login', {}])
     analytics.auth.logout()
     expect(last()).toEqual(['logout', {}])
+    // sent right away with sendBeacon: the page redirects to Keycloak just after
+    expect((Mixpanel.track as any).mock.lastCall[2]).toEqual({
+      transport: 'sendBeacon',
+      send_immediately: true,
+    })
     analytics.auth.signup()
     expect(last()).toEqual(['signup', { method: 'invitation' }])
     analytics.auth.accessRequest()

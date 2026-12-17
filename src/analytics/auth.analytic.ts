@@ -8,7 +8,9 @@ export default {
   },
   /** "Logout" analytic event (sent before the analytics identity is reset) */
   logout(): void {
-    analytics.track('logout', {})
+    // The page redirects to Keycloak right after: bypass the batch queue (flushed every 5 s) and use
+    // sendBeacon so the request survives the navigation.
+    analytics.track('logout', {}, { transport: 'sendBeacon', send_immediately: true })
   },
   /** "Sign up" analytic event (account created from an invitation link) */
   signup(): void {
