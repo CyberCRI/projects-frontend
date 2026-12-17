@@ -1,6 +1,7 @@
 import * as oauth from '@panva/oauth4webapi'
 
 import useKeycloak from '~/api/auth/keycloak'
+import analytics from '~/analytics'
 
 import useOrganizationsStore from '~/stores/useOrganizations'
 import useProjectsStore from '~/stores/useProjects'
@@ -31,6 +32,8 @@ const DASHBOARD_URL = import.meta.client
  */
 
 export const redirect = (url: string) => {
+  // internal redirect (Keycloak login / logout): not a user leaving the platform
+  analytics.app.ignoreNextLeave()
   window.location.href = url
 }
 

@@ -106,4 +106,24 @@ describe('analytics area events', () => {
     analytics.app.changeLanguage('fr', 'en')
     expect(last()).toEqual(['change_language', { locale: 'fr', previous: 'en' }])
   })
+
+  it('leave_platform is sent right away with sendBeacon, except after an internal redirect', () => {
+    analytics.app.leavePlatform({ page: 'Home', timeOnPage: 12_400, sessionDuration: 61_600 })
+    expect(last()).toEqual([
+      'leave_platform',
+      { page: 'Home', time_on_page_s: 12, session_duration_s: 62 },
+    ])
+    expect((Mixpanel.track as any).mock.lastCall[2]).toEqual({
+      transport: 'sendBeacon',
+      send_immediately: true,
+    })
+
+    vi.clearAllMocks()
+    analytics.app.ignoreNextLeave()
+    analytics.app.leavePlatform({ page: 'Home', timeOnPage: 1000, sessionDuration: 1000 })
+    expect(Mixpanel.track).not.toHaveBeenCalled()
+    // only the next one is ignored
+    analytics.app.leavePlatform({ page: 'Home', timeOnPage: 1000, sessionDuration: 1000 })
+    expect(Mixpanel.track).toHaveBeenCalledTimes(1)
+  })
 })
