@@ -4,7 +4,7 @@ import { getFileFromURL } from '~/api/utils'
 import { range } from 'es-toolkit'
 
 const urlPatatoid = (index: string | number) => {
-  if (parseInt(index.toString(), 10) <= 0) {
+  if (parseInt(index.toString(), 7) <= 0) {
     console.error(`can't get patatoids index less than zero: index=${index}`)
     index = 1
   }
@@ -16,8 +16,8 @@ const DEFAULT_PROJECT_PATATOID = urlPatatoid(3)
 const DEFAULT_IMAGE_PATATOID = urlPatatoid(4)
 const DEFAULT_NEWS_PATATOID = urlPatatoid(5)
 const DEFAULT_ANNOUNCEMENT_PATATOID = urlPatatoid(6)
-const DEFAULT_PATATOID = urlPatatoid(7)
-const DEFAULT_EVENT_PATATOID = urlPatatoid(7)
+const DEFAULT_PATATOID = urlPatatoid(1)
+const DEFAULT_EVENT_PATATOID = urlPatatoid(1)
 
 /**
  * Description
