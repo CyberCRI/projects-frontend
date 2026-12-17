@@ -1,13 +1,19 @@
 import type { GoalModel } from 'shared-projects-frontend/models'
 
+import type { ProjectRefAnalytic } from '~/analytics/payload'
+import { projectRef, titleRef } from '~/analytics/payload'
 import analytics from '~/analytics'
 
 export interface GoalAnalytic {
-  project: {
-    id: string
-  }
+  project: ProjectRefAnalytic
   goal: GoalModel
 }
+
+// No description: goal id and title, and parent project
+const toPayload = ({ project, goal }: GoalAnalytic) => ({
+  project: projectRef(project),
+  goal: titleRef(goal),
+})
 
 export default {
   /**
@@ -15,7 +21,7 @@ export default {
    * @param goal
    */
   addGoalProject(goal: GoalAnalytic): void {
-    analytics.track('add_goal', goal)
+    analytics.track('add_goal', toPayload(goal))
   },
 
   /**
@@ -23,7 +29,7 @@ export default {
    * @param goal
    */
   updateGoalProject(goal: GoalAnalytic): void {
-    analytics.track('update_goal', goal)
+    analytics.track('update_goal', toPayload(goal))
   },
 
   /**
@@ -31,7 +37,7 @@ export default {
    * @param goal
    */
   removeGoalProject(goal: GoalAnalytic): void {
-    analytics.track('remove_goal', goal)
+    analytics.track('remove_goal', toPayload(goal))
   },
 
   /**

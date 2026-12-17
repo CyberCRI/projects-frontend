@@ -1,13 +1,19 @@
 import type { AnnouncementModel } from 'shared-projects-frontend/models'
 import type { ProjectAnalytic } from '~/analytics/project.analytic'
+import type { ProjectRefAnalytic } from '~/analytics/payload'
+import { projectRef, titleRef } from '~/analytics/payload'
 import analytics from '~/analytics'
 
 export interface Announcement {
-  project: {
-    id: string
-  }
+  project: ProjectRefAnalytic
   announcement: AnnouncementModel
 }
+
+// No description: announcement id and title, and parent project
+const toPayload = ({ project, announcement }: Announcement) => ({
+  project: projectRef(project),
+  announcement: titleRef(announcement),
+})
 
 export default {
   /**
@@ -15,21 +21,21 @@ export default {
    * @param announcement
    */
   addAnnouncement(announcement: Announcement): void {
-    analytics.track('add_announcement', announcement)
+    analytics.track('add_announcement', toPayload(announcement))
   },
   /**
    * "Update announcement" analytic event
    * @param announcement
    */
   updateAnnouncement(announcement: Announcement): void {
-    analytics.track('update_announcement', announcement)
+    analytics.track('update_announcement', toPayload(announcement))
   },
   /**
    * "Remove announcement" analytic event
    * @param announcement
    */
   removeAnnouncement(announcement: Announcement): void {
-    analytics.track('remove_announcement', announcement)
+    analytics.track('remove_announcement', toPayload(announcement))
   },
   /**
    * "view announcement" analytic event

@@ -31,12 +31,14 @@ export default defineEventHandler(async (event) => {
     throw createError({ statusCode: 413, statusMessage: 'Payload Too Large' })
   }
 
-  let body: Buffer | undefined
+  let body: Uint8Array<ArrayBuffer> | undefined
   if (event.method === 'POST') {
-    body = await readRawBody(event, false)
-    if (body && body.length > MIXPANEL_MAX_BODY_BYTES) {
+    const raw = await readRawBody(event, false)
+    if (raw && raw.length > MIXPANEL_MAX_BODY_BYTES) {
       throw createError({ statusCode: 413, statusMessage: 'Payload Too Large' })
     }
+    // copy into a plain Uint8Array: Buffer isn't accepted as fetch BodyInit by the types
+    body = raw ? new Uint8Array(raw) : undefined
   }
 
   const headers = mixpanelProxyHeaders(

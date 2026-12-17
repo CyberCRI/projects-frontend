@@ -127,6 +127,7 @@ const patchBlog = (body: BlogEntryForm) => {
       analytics.blog.updateBlog({
         project: {
           id: props.project.id,
+          title: props.project.title,
         },
         blogEntry: result,
       })
@@ -144,6 +145,7 @@ const postBlog = (body: BlogEntryForm) => {
       analytics.blog.addBlog({
         project: {
           id: props.project.id,
+          title: props.project.title,
         },
         blogEntry: result,
       })

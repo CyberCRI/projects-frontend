@@ -171,7 +171,7 @@ const createComment = () => {
     return postProjectMessage(props.project.id, form.value)
       .then((message) => {
         analytics.projectMessage.projectMessage({
-          project: { id: props.project.id },
+          project: { id: props.project.id, title: props.project.title },
           projectMessage: message,
         })
         toaster.pushSuccess(t('toasts.project-message-create.success'))
@@ -187,7 +187,7 @@ const createComment = () => {
     return postComment(props.project.id, form.value)
       .then((comment) => {
         analytics.comment.comment({
-          project: { id: props.project.id },
+          project: { id: props.project.id, title: props.project.title },
           comment,
         })
         toaster.pushSuccess(t('toasts.comment-create.success'))
@@ -209,7 +209,7 @@ const updateComment = async () => {
     return patchProjectMessage(props.project.id, props.originalComment.id, form.value)
       .then((message) => {
         analytics.projectMessage.updateProjectMessage({
-          project: { id: props.project.id },
+          project: { id: props.project.id, title: props.project.title },
           projectMessage: message,
         })
         toaster.pushSuccess(t('toasts.project-message-update.success'))
@@ -221,7 +221,7 @@ const updateComment = async () => {
     return patchComment(props.project.id, props.originalComment.id, form.value)
       .then((message) => {
         analytics.projectMessage.updateProjectMessage({
-          project: { id: props.project.id },
+          project: { id: props.project.id, title: props.project.title },
           projectMessage: message,
         })
         toaster.pushSuccess(t('toasts.comment-update.success'))

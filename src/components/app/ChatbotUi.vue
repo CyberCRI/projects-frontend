@@ -134,7 +134,10 @@ const requestInterceptor = (requestDetails) => {
   addToConversation(...requestMessage)
   requestDetails.body.messages = allMessages
   requestDetails.body.conversationId = conversationId.value
-  analytics.chatbot.send(requestDetails.body)
+  analytics.chatbot.send({
+    conversationId: conversationId.value,
+    length: requestMessage[0]?.text?.length ?? 0,
+  })
   return requestDetails
 }
 
@@ -246,7 +249,10 @@ const responseInterceptor = (response) => {
       role: 'assistant',
       text,
     })
-    analytics.chatbot.receive({ ...response, text })
+    analytics.chatbot.receive({
+      conversationId: response.conversationId,
+      length: text?.length ?? 0,
+    })
     // reset accumulator
     responseMessageAcc = ''
   }

@@ -48,6 +48,7 @@ const onCreate = async (form) => {
     analytics.location.addLocationMapPoint({
       project: {
         id: props.project.id,
+        title: props.project.title,
       },
       location: form,
     })
@@ -72,6 +73,7 @@ const onEdit = async (form) => {
       analytics.location.updateLocationMapPoint({
         project: {
           id: props.project.id,
+          title: props.project.title,
         },
         location: form,
       })
@@ -97,6 +99,7 @@ const onDelete = async (form) => {
       analytics.location.deleteLocationMapPoint({
         project: {
           id: props.project.id,
+          title: props.project.title,
         },
         location: form,
       })

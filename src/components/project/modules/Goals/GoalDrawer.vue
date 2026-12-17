@@ -134,6 +134,7 @@ const submit = async () => {
         analytics.goal.updateGoalProject({
           project: {
             id: props.project.id,
+            title: props.project.title,
           },
           goal,
         })
@@ -155,6 +156,7 @@ const submit = async () => {
         analytics.goal.addGoalProject({
           project: {
             id: props.project.id,
+            title: props.project.title,
           },
           goal,
         })
