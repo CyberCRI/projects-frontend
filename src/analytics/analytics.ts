@@ -20,8 +20,9 @@ export const init = () => {
   }
   // Init Mixpanel
   Mixpanel.init(runtimeConfig.public.appMixpanelProjectToken, {
-    // Force route data to EU servers: https://developer.mixpanel.com/docs/javascript#eu-data-residency
-    api_host: runtimeConfig.public.appMixpanelApiUrl,
+    // Always send to the same-origin proxy (src/server/routes/_e), so ad blockers don't drop events.
+    // The proxy forwards to NUXT_PUBLIC_APP_MIXPANEL_API_URL.
+    api_host: typeof window !== 'undefined' ? `${window.location.origin}/_e` : '',
     // debug: process.env.NODE_ENV === 'development',
   })
   // Useful for testing in dev
