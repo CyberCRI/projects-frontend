@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { applyAnnouncement } from 'shared-projects-frontend/apis'
+import analytics from '~/analytics'
 
 import TipTapEditor from '~/components/base/form/TextEditor/TipTapEditor.vue'
 import TextInput from '~/components/base/form/TextInput.vue'
@@ -99,6 +100,10 @@ const onApplyAnnouncement = () => {
 
   return applyAnnouncement(props.project.id, props.announcement.id, body)
     .then(() => {
+      analytics.announcement.applyAnnouncementProject({
+        project: { id: props.project.id, title: props.project.title },
+        announcement: props.announcement,
+      })
       toaster.pushSuccess(t('project.apply-succes'))
       close()
     })

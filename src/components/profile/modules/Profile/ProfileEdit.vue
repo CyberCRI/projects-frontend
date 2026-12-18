@@ -15,6 +15,7 @@ import { formEqual } from '~/form/base'
 import { usePatatoids } from '~/composables/usePatatoids'
 
 import { checkProfilePicture } from '~/functs/users'
+import analytics from '~/analytics'
 
 const props = defineProps<{
   user: TranslatedUserModel
@@ -94,6 +95,7 @@ const onConfirm = async () => {
   }
   return patchUser(organizationCode, props.user.id, form.value)
     .then(async (newUser) => {
+      analytics.profile.update('general')
       await checkProfilePicture(
         organizationCode,
         props.user.id,

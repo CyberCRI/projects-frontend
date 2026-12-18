@@ -6,6 +6,7 @@ import useToasterStore from '~/stores/useToaster'
 
 import { imageSizesFormData } from '~/functs/imageSizesUtils'
 import { defaultNewsForm } from '~/form/news'
+import analytics from '~/analytics'
 
 const toaster = useToasterStore()
 const organizationsStore = useOrganizationsStore()
@@ -40,6 +41,7 @@ const saveNews = async () => {
     }
     // @ts-expect-error payload is not well formated for news
     const savedNews = await createNews(organizationsStore.current?.code, payload)
+    analytics.news.create(savedNews)
 
     if (form.value.header_image instanceof File) {
       const formData = new FormData()

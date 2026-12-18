@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { reportAbuse, reportBug } from 'shared-projects-frontend/apis'
+import analytics from '~/analytics'
 
 import TextInput from '~/components/base/form/TextInput.vue'
 import BaseDrawer from '~/components/base/BaseDrawer.vue'
@@ -77,6 +78,7 @@ const submit = async () => {
   if (props.type === 'abuse') {
     reportAbuse(organizationCode, body)
       .then(() => {
+        analytics.footer.reportAbuse()
         toaster.pushSuccess(t('toasts.abuse-report.success'))
         close()
       })
@@ -85,6 +87,7 @@ const submit = async () => {
   } else if (props.type === 'bug') {
     reportBug(organizationCode, body)
       .then(() => {
+        analytics.footer.sendBugReport()
         toaster.pushSuccess(t('toasts.bug-report.success'))
         close()
       })

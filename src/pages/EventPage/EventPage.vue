@@ -36,6 +36,7 @@
 <script setup lang="ts">
 import { deleteEvent } from 'shared-projects-frontend/apis'
 import { getEvent } from '~/api/v2/event.service'
+import analytics from '~/analytics'
 
 import BreadCrumbs from '~/components/base/navigation/BreadCrumbs.vue'
 
@@ -93,6 +94,7 @@ const onDeleteEvent = async () => {
   isDeletingEvent.value = true
   try {
     await deleteEvent(organizationCode, selectedEvent.value.id)
+    analytics.event.delete(selectedEvent.value)
     toaster.pushSuccess(t('event.delete.success'))
 
     router.push({ name: 'CalendarPage' })

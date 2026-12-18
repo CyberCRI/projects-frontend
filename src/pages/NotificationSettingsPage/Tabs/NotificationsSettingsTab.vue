@@ -34,6 +34,7 @@ import {
 } from '~/form/notifications'
 import { patchUserNotificationSettings } from 'shared-projects-frontend/apis'
 import useUsersStore from '~/stores/useUsers'
+import analytics from '~/analytics'
 
 const usersStore = useUsersStore()
 const toaster = useToaster()
@@ -55,7 +56,10 @@ const updateNotifications = throttle(() => {
   return (
     patchUserNotificationSettings(organizationCode, userId.value, form.value)
       // update new form with updated settings
-      .then((updatedSettings) => reset(updatedSettings))
+      .then((updatedSettings) => {
+        analytics.profile.update('notifications')
+        reset(updatedSettings)
+      })
       .catch(() => toaster.pushError(t('notifications.error')))
   )
 }, 500)

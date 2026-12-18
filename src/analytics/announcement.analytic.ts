@@ -1,13 +1,20 @@
 import type { AnnouncementModel } from 'shared-projects-frontend/models'
-import type { ProjectAnalytic } from '~/analytics/project.analytic'
+import type { ProjectRefAnalytic } from '~/analytics/payload'
+import { projectRef, titleRef } from '~/analytics/payload'
 import analytics from '~/analytics'
 
+type AnnouncementRef = Pick<AnnouncementModel, 'id'> & { title?: string | null }
+
 export interface Announcement {
-  project: {
-    id: string
-  }
-  announcement: AnnouncementModel
+  project: ProjectRefAnalytic
+  announcement: AnnouncementRef
 }
+
+// No description: announcement id and title, and parent project
+const toPayload = ({ project, announcement }: Announcement) => ({
+  project: projectRef(project),
+  announcement: titleRef(announcement),
+})
 
 export default {
   /**
@@ -15,62 +22,34 @@ export default {
    * @param announcement
    */
   addAnnouncement(announcement: Announcement): void {
-    analytics.track('add_announcement', announcement)
+    analytics.track('add_announcement', toPayload(announcement))
   },
   /**
    * "Update announcement" analytic event
    * @param announcement
    */
   updateAnnouncement(announcement: Announcement): void {
-    analytics.track('update_announcement', announcement)
+    analytics.track('update_announcement', toPayload(announcement))
   },
   /**
    * "Remove announcement" analytic event
    * @param announcement
    */
   removeAnnouncement(announcement: Announcement): void {
-    analytics.track('remove_announcement', announcement)
-  },
-  /**
-   * "view announcement" analytic event
-   * @param project
-   */
-  viewAnnouncement(project: ProjectAnalytic): void {
-    analytics.track('view_announcement', {
-      project: {
-        id: project.id,
-        name: project.title,
-      },
-    })
+    analytics.track('remove_announcement', toPayload(announcement))
   },
   /**
    * "Announcement apply form opened" analytic event
-   * @param project
+   * @param announcement
    */
-  applyFormAnnouncement(project: ProjectAnalytic) {
-    analytics.track('apply_form_announcement', {
-      project: {
-        id: project.id,
-        name: project.title,
-      },
-    })
+  applyFormAnnouncement(announcement: Announcement): void {
+    analytics.track('apply_form_announcement', toPayload(announcement))
   },
   /**
-   * "Apply announcement project" analytic event
-   * @param project
+   * "Apply announcement project" analytic event (application sent)
+   * @param announcement
    */
-  applyAnnouncementProject(project: ProjectAnalytic): void {
-    analytics.track('apply_announcement_project', {
-      project: {
-        id: project.id,
-        name: project.title,
-      },
-    })
-  },
-  showMoreAnnouncement() {
-    analytics.track('show_more_announcement', {})
-  },
-  showLessAnnouncement() {
-    analytics.track('show_less_announcement', {})
+  applyAnnouncementProject(announcement: Announcement): void {
+    analytics.track('apply_announcement_project', toPayload(announcement))
   },
 }

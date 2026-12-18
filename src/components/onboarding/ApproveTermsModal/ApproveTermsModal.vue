@@ -4,6 +4,7 @@ import { patchUser } from 'shared-projects-frontend/apis'
 import useOrganizations from '~/stores/useOrganizations'
 import useToasterStore from '~/stores/useToaster'
 import useUsersStore from '~/stores/useUsers'
+import analytics from '~/analytics'
 
 const organizationsStore = useOrganizations()
 const organizationCode = useOrganizationCode()
@@ -77,6 +78,7 @@ const onTermApproved = async () => {
   }
   try {
     await patchUser(organizationCode, user.id, payload)
+    analytics.auth.termsAccepted(organizationsStore.termsVersion)
     await usersStore.refreshUser()
     if (window?.lpiSharedWorker) {
       window?.lpiSharedWorker.port.postMessage({

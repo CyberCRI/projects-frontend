@@ -23,6 +23,7 @@ import RolesDrawer from '~/components/drawer/Role/RolesDrawer.vue'
 import { memberSkeleton } from '~/skeletons/group.skeletons'
 import NothingHere from '~/components/base/NothingHere.vue'
 import { GROUP_MEMBERS_ROLES } from '~/functs/constants'
+import analytics from '~/analytics'
 
 const props = withDefaults(
   defineProps<{
@@ -114,6 +115,9 @@ const onAddMembers = (memberRoles: { [key: TranslatedGroupMember['id']]: GroupMe
 
   postGroupMembers(organizationCode, props.group.id, body)
     .then(() => {
+      Object.entries(body).forEach(([role, userIds]) => {
+        if (userIds?.length) analytics.group.addMembers(props.group, userIds, role)
+      })
       toaster.pushSuccess(t('toasts.team-member-create.success'))
       fullRefresh()
     })
@@ -129,6 +133,7 @@ const onDeleteConfirm = () => {
   }
   removeGroupMember(organizationCode, props.group.id, body)
     .then(() => {
+      analytics.group.removeMember(props.group, body.users[0])
       toaster.pushSuccess(t('toasts.group-project-remove.success'))
       fullRefresh()
     })

@@ -5,6 +5,7 @@ import { projectTabSkeleton } from '~/skeletons/project-tabs.skeletons'
 import { getAllProjectTab } from '~/api/v2/project-tabs.service'
 import { factoryPagination } from '~/skeletons/base.skeletons'
 import { sanitizeTabs } from '~/functs/tabs'
+import analytics from '~/analytics'
 
 const props = defineProps<{
   project: TranslatedProject
@@ -48,6 +49,7 @@ const onGeneratePDF = () => {
   asyncing.value = true
 
   useProjectToPdf(props.project, form.value)
+    .then(() => analytics.project.exportPdf({ id: props.project.id, title: props.project.title }))
     .catch((err) => {
       console.error(`Error generation pdf for project='${props.project.id}'`, err)
       toaster.pushError(t('toasts.pdf.error'))

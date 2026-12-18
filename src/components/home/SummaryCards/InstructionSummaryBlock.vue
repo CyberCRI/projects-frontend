@@ -42,6 +42,7 @@
 
 <script setup lang="ts">
 import { deleteInstruction } from 'shared-projects-frontend/apis'
+import analytics from '~/analytics'
 
 import EditInstructionDrawer from '~/components/instruction/EditInstructionDrawer/EditInstructionDrawer.vue'
 import BaseListSummaryBlock from '~/components/home/SummaryCards/BaseListSummaryBlock.vue'
@@ -82,6 +83,7 @@ const onDeleteInstruction = async () => {
   isDeletingInstruction.value = true
   try {
     await deleteInstruction(organizationCode, instructionToDelete.value.id)
+    analytics.instruction.delete(instructionToDelete.value)
     toaster.pushSuccess(t('instructions.delete.success'))
 
     emit('reload-instructions')

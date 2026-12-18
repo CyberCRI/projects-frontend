@@ -11,6 +11,7 @@ import FormPanel from '~/components/base/FormPanel.vue'
 import { getFirstTextNotEmpty } from '~/functs/tiptap'
 import { getTemplateType } from '~/functs/tabs'
 import { formEqual } from '~/form/base'
+import analytics from '~/analytics'
 import { pick } from 'es-toolkit'
 
 const props = withDefaults(
@@ -107,7 +108,7 @@ const onSubmit = () => {
 
   patchProject(props.project.id, body, { query: { modules: 'none' } })
     .then(() => {
-      // TODO notify + analytics
+      analytics.project.updateDescription({ id: props.project.id, title: props.project.title })
       toaster.pushSuccess(t('toasts.description-update.success'))
       refreshProjectData(props.project).then(() => {
         redirect()

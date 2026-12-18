@@ -34,6 +34,7 @@ import { createEvent } from 'shared-projects-frontend/apis'
 import useToasterStore from '~/stores/useToaster'
 
 import { defaultEventForm } from '~/form/event'
+import analytics from '~/analytics'
 
 const toaster = useToasterStore()
 const organizationCode = useOrganizationCode()
@@ -67,7 +68,8 @@ const saveEvent = async () => {
         .filter(([, value]) => value)
         .map(([id]) => id),
     }
-    await createEvent(organizationCode, formData)
+    const savedEvent = await createEvent(organizationCode, formData)
+    analytics.event.create(savedEvent)
     toaster.pushSuccess(t('event.save.success'))
   } catch (err) {
     toaster.pushError(`${t('event.save.error')} (${err})`)

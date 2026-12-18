@@ -59,6 +59,7 @@ import type {
 
 import { deleteEvent } from 'shared-projects-frontend/apis'
 import { getGroupEvent } from '~/api/v2/group.service'
+import analytics from '~/analytics'
 
 import EditEventDrawer from '~/components/event/EditEventDrawer/EditEventDrawer.vue'
 import EventItem from '~/components/event/EventList/EventItem.vue'
@@ -153,6 +154,7 @@ const onConfirmDeleteEvent = () => {
   asyncing.value = true
   deleteEvent(organizationCode, selectedEvent.value.id)
     .then(() => {
+      analytics.event.delete(selectedEvent.value, props.group)
       toaster.pushSuccess(t('event.delete.success'))
       onAfterEdit()
     })

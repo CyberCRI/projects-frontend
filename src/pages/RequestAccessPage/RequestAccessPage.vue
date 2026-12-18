@@ -5,6 +5,7 @@ import { goToKeycloakLoginPage } from '@/api/auth/auth.service'
 import useOrganizationsStore from '@/stores/useOrganizations'
 import useToasterStore from '@/stores/useToaster'
 import useValidate from '@vuelidate/core'
+import analytics from '~/analytics'
 // import { I18nT } from 'vue-i18n'
 
 const toaster = useToasterStore()
@@ -64,6 +65,7 @@ async function requestAccess() {
       organization: org_code,
     }
     await postAccessRequest(org_code, payload)
+    analytics.auth.accessRequest()
     confirm.value = true
   } catch (error) {
     if (error?.response?.status === 409) {

@@ -8,6 +8,7 @@ import { getPatatoidFile } from '@/composables/usePatatoids'
 import { usePublicURL } from '@/composables/usePublic'
 import useToasterStore from '@/stores/useToaster'
 import useVuelidate from '@vuelidate/core'
+import analytics from '~/analytics'
 // import { I18nT } from 'vue-i18n'
 
 const props = defineProps<{
@@ -99,6 +100,7 @@ const register = async () => {
     formData.append('language', locale.value)
 
     await postUserWithInvitation(organizationCode, props.token, formData)
+    analytics.auth.signup()
 
     confirm.value = true
   } catch (error) {

@@ -8,6 +8,8 @@ vi.mock('mixpanel-browser', async (importOriginal) => {
       init: vi.fn(),
       track: vi.fn(),
       identify: vi.fn(),
+      register: vi.fn(),
+      reset: vi.fn(),
       people: {
         set: vi.fn(),
         set_once: vi.fn(),

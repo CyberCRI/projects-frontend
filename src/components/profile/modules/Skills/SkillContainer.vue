@@ -12,6 +12,7 @@ import SkillItem from '~/components/profile/modules/Skills/SkillItem.vue'
 import type { MentorShip } from '~/interfaces/mengtorship'
 import useToasterStore from '~/stores/useToaster'
 import Title from '~/components/base/Title.vue'
+import analytics from '~/analytics'
 
 const props = withDefaults(
   defineProps<{
@@ -58,8 +59,10 @@ const clear = () => {
 
 const onConfirmDelete = () => {
   asyncing.value = true
-  deleteUserSkill(props.user.id, selectedSkill.value.id)
+  const skill = selectedSkill.value
+  deleteUserSkill(props.user.id, skill.id)
     .then(() => {
+      analytics.profile.removeSkill(skill)
       toaster.pushSuccess(t(`profile.edit.skills.${props.skillType}.delete-success`))
       emit('refresh')
       clear()
@@ -71,7 +74,8 @@ const onConfirmDelete = () => {
 const onUpdate = (skill: SkillCleanedForm) => {
   asyncing.value = true
   patchUserSkill(props.user.id, skill.id, skill)
-    .then(() => {
+    .then((updatedSkill) => {
+      analytics.profile.updateSkill(updatedSkill)
       toaster.pushSuccess(t(`profile.edit.skills.${props.skillType}.edit-success`))
       emit('refresh')
       clear()
@@ -83,7 +87,8 @@ const onUpdate = (skill: SkillCleanedForm) => {
 const onCreate = (skill: SkillCleanedForm) => {
   asyncing.value = true
   postUserSkill(props.user.id, skill)
-    .then(() => {
+    .then((createdSkill) => {
+      analytics.profile.addSkill(createdSkill)
       toaster.pushSuccess(t(`profile.edit.skills.${props.skillType}.add-success`))
       emit('refresh')
       clear()

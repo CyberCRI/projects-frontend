@@ -116,6 +116,8 @@ const useUsersStore = defineStore('users', () => {
   }
 
   function resetUser() {
+    // a logged-in user is leaving: clear the cached analytics profile (the Mixpanel identity is kept)
+    if (keycloak_id.value) analytics.resetUser()
     localStorage?.removeItem('REFRESH_TOKEN')
     localStorage?.removeItem('REFRESH_TOKEN_EXP')
     localStorage?.removeItem('ACCESS_TOKEN')
@@ -134,6 +136,7 @@ const useUsersStore = defineStore('users', () => {
   }
 
   function logOut() {
+    analytics.auth.logout()
     stopUserDataRefreshLoop()
     return removeApiCookie()
       .catch(console.error)
@@ -178,6 +181,7 @@ const useUsersStore = defineStore('users', () => {
       id_token: id_token,
     })
     analytics.identifyUser(keycloakID)
+    analytics.auth.login()
 
     return access_token
   }
@@ -224,6 +228,8 @@ const useUsersStore = defineStore('users', () => {
 
   const forceSetUser = (user: UserModel | TranslatedUserModel) => {
     userFromApi.value = user
+    // send (or update) the analytics profile now that the API user is known
+    analytics.setUserProperties()
     startUserDataRefreshLoop()
   }
 

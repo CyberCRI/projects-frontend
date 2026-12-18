@@ -20,6 +20,7 @@ import type { GroupOption } from '~/components/base/button/GroupButton.vue'
 import GroupButtonField from '~/components/base/form/GroupButtonField.vue'
 import { patchUserPrivacy } from 'shared-projects-frontend/apis'
 import useToasterStore from '~/stores/useToaster'
+import analytics from '~/analytics'
 
 function defaultForm(): PrivacySettings {
   return {
@@ -151,6 +152,7 @@ async function save() {
   try {
     const apiData = adaptFormToApi()
     await patchUserPrivacy(organizationCode, props.user.id, apiData)
+    analytics.profile.update('privacy')
 
     emit('profile-edited')
 

@@ -53,7 +53,10 @@
           params: { slugOrId: project.slug || project.id },
         }"
       />
-      <SocialShareButton :shared-url="sharedUrl" />
+      <SocialShareButton
+        :shared-url="sharedUrl"
+        :project="{ id: project.id, title: project.title }"
+      />
     </div>
 
     <div v-if="actionMenu.length" class="side-actions skeletons-background">
@@ -135,6 +138,7 @@ import { getProjectSimilars } from '~/api/v2/project.service'
 import FetchLoader from '~/components/base/FetchLoader.vue'
 import type { IconImageChoice } from '~/functs/IconImage'
 import useUsersStore from '@/stores/useUsers'
+import analytics from '~/analytics'
 
 const props = withDefaults(
   defineProps<{
@@ -260,6 +264,10 @@ const onDuplicate = () => {
       )
     })
     .then((project) => {
+      analytics.project.duplicate(
+        { id: props.project.id, title: props.project.title },
+        { id: project.id, title: project.title }
+      )
       return usersStore.refreshUser().then(() => {
         // redirect to new projects
         toaster.pushSuccess(t('toasts.project-duplication.success'))

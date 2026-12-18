@@ -28,6 +28,7 @@ import type { AllSearchSections } from '~/components/search/Filters/useSectionFi
 import { ALL_SECTION_KEY } from '~/components/search/Filters/useSectionFilters'
 import SearchInput from '~/components/base/form/SearchInput.vue'
 import LpiButton from '~/components/base/button/LpiButton.vue'
+import analytics from '~/analytics'
 
 const emit = defineEmits<{
   search: [
@@ -41,9 +42,12 @@ const selectedQuery = ref('')
 const selectedSection = ref<AllSearchSections>(ALL_SECTION_KEY)
 
 const search = () => {
+  const types =
+    selectedSection.value && selectedSection.value !== 'all' ? selectedSection.value : null
+  analytics.project.search({ source: 'home', search: selectedQuery.value || null, types })
   emit('search', {
     search: selectedQuery.value,
-    types: selectedSection.value && selectedSection.value !== 'all' ? selectedSection.value : null,
+    types,
   })
 }
 </script>

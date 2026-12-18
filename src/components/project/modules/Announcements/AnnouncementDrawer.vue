@@ -144,6 +144,7 @@ const submit = async () => {
         analytics.announcement.updateAnnouncement({
           project: {
             id: props.project.id,
+            title: props.project.title,
           },
           announcement,
         })
@@ -163,6 +164,7 @@ const submit = async () => {
         analytics.announcement.addAnnouncement({
           project: {
             id: props.project.id,
+            title: props.project.title,
           },
           announcement,
         })

@@ -82,6 +82,7 @@ import NewsItem from '@/components/news/NewsItem.vue'
 import useToasterStore from '@/stores/useToaster'
 import { getNews } from '@/api/v2/news.service'
 import { html2Text } from '~/functs/tiptap'
+import analytics from '~/analytics'
 
 const props = defineProps<{
   slugOrId: string | number
@@ -127,6 +128,7 @@ const onConfirmDelete = () => {
   asyncingDelete.value = true
   return deleteNews(organizationCode, news.value.id)
     .then(() => {
+      analytics.news.delete(news.value)
       toaster.pushSuccess(t('news.delete.success'))
       router.push({
         name: 'NewsListPage',
