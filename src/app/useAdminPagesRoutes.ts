@@ -85,6 +85,11 @@ export default function useAdminPagesRoutes() {
           component: () => import('../pages/AdminPortalPageV2/Tabs/CategoriesTab.vue'),
         },
         {
+          path: 'dashboard',
+          name: 'dashboardAdmin',
+          component: () => import('../pages/AdminPortalPageV2/Tabs/DashboardTab.vue'),
+        },
+        {
           path: 'faq',
           name: 'faq',
           redirect: { name: 'general' },

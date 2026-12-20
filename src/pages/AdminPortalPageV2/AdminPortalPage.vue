@@ -137,6 +137,14 @@ const tabs = computed((): MenuEntry[] => {
           //     label: this.$t('admin.tabs.help'),
           //     view: { name: 'faq' },
           // },
+          {
+            key: 'admin-dashboard',
+            label: t('admin.tabs.dashboard'),
+            view: { name: 'dashboardAdmin' },
+            props: {},
+            icon: 'Scales',
+            condition: true,
+          },
         ],
       },
       {
