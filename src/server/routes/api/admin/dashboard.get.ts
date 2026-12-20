@@ -33,6 +33,19 @@ export default defineEventHandler(async (event) => {
 
   if (!inflight.has(key)) {
     const portalHost = d.portalHost || getRequestHost(event, { xForwardedHost: true })
+    // Mixpanel est optionnel : sans identifiants, seules les données de l'API Projects sont calculées.
+    const mpProjectId = String(cfg.dashboardMixpanelProjectId ?? '').trim()
+    const mpUser = String(cfg.dashboardMixpanelServiceUser ?? '').trim()
+    const mpSecret = String(cfg.dashboardMixpanelServiceSecret ?? '').trim()
+    const mixpanel =
+      mpProjectId && mpUser && mpSecret
+        ? {
+            host: String(cfg.dashboardMixpanelHost || 'https://eu.mixpanel.com'),
+            projectId: mpProjectId,
+            serviceUser: mpUser,
+            serviceSecret: mpSecret,
+          }
+        : undefined
     inflight.set(
       key,
       buildDashboard({
@@ -40,12 +53,7 @@ export default defineEventHandler(async (event) => {
         portalHost,
         projectsApiUrl: apiUrl,
         projectsAuthorization: userAuth, // compte de service à terme
-        mixpanel: {
-          host: String(cfg.dashboardMixpanelHost || 'https://eu.mixpanel.com'),
-          projectId: String(cfg.dashboardMixpanelProjectId),
-          serviceUser: String(cfg.dashboardMixpanelServiceUser),
-          serviceSecret: String(cfg.dashboardMixpanelServiceSecret),
-        },
+        mixpanel,
         excludedEmails: String(d.excludedEmails ?? '') // TODO: ???
           .split(',')
           .map((s: string) => s.trim())

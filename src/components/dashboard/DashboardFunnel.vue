@@ -9,8 +9,10 @@ const { t } = useNuxtI18n()
 
 const steps = computed(() => {
   const f = props.data.funnel
+  // Sans Mixpanel : contributeurs = auteurs de commentaires lus dans la base, valeur exacte
+  const exact = props.data.meta.sources?.mixpanel === false
   const measured = pick(f.contributors, props.state)
-  const contrib = Math.min(est(measured, props.data), f.loggedIn)
+  const contrib = exact ? measured : Math.min(est(measured, props.data), f.loggedIn)
   return [
     {
       label: t('dashboard.funnel.invited'),
@@ -30,8 +32,10 @@ const steps = computed(() => {
     {
       label: t('dashboard.funnel.contributors'),
       value: contrib,
-      note: t('dashboard.funnel.contributorsNote', { n: fmt(measured) }),
-      estimated: true,
+      note: exact
+        ? t('dashboard.funnel.contributorsExactNote')
+        : t('dashboard.funnel.contributorsNote', { n: fmt(measured) }),
+      estimated: !exact,
     },
   ]
 })

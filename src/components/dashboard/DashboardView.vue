@@ -21,6 +21,8 @@ const { t, locale } = useNuxtI18n()
 
 const meta = computed(() => props.data.meta)
 const hasExcl = computed(() => meta.value.excludedAccounts.resolved > 0)
+// Sans Mixpanel, les blocs fondés sur la mesure d'audience sont masqués
+const hasMixpanel = computed(() => meta.value.sources?.mixpanel !== false)
 const lastYear = computed(
   () =>
     Object.keys(meta.value.coverage.byYear ?? {})
@@ -92,15 +94,19 @@ const updated = computed(() =>
       }}
     </p>
 
+    <p v-if="!hasMixpanel" class="db-notice">{{ t('dashboard.header.noMixpanel') }}</p>
+
     <DashboardFunnel :data="data" :state="state" />
-    <DashboardActivity :data="data" :state="state" />
-    <DashboardConsultations :data="data" :state="state" />
-    <DashboardTopFiches :data="data" :state="state" />
-    <DashboardCategories :data="data" :state="state" />
-    <DashboardGroups :data="data" :state="state" />
+    <template v-if="hasMixpanel">
+      <DashboardActivity :data="data" :state="state" />
+      <DashboardConsultations :data="data" :state="state" />
+      <DashboardTopFiches :data="data" :state="state" />
+      <DashboardCategories :data="data" :state="state" />
+      <DashboardGroups :data="data" :state="state" />
+    </template>
     <DashboardContent :data="data" :state="state" />
     <DashboardCommunity :data="data" :state="state" />
-    <DashboardAnonymous :data="data" :state="state" />
+    <DashboardAnonymous v-if="hasMixpanel" :data="data" :state="state" />
   </div>
 </template>
 

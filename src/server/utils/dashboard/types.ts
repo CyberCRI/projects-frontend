@@ -30,6 +30,9 @@ export interface DashboardData {
     months: string[] // 'YYYY-MM', de l'ouverture au mois courant
     openingMonth: string
     excludedAccounts: { labels: string[]; resolved: number } // noms affichés sur le bouton
+    // Sources utilisées. mixpanel = false : identifiants absents, seuls les chiffres de l'API sont remplis.
+    // Absent des anciennes entrées en cache : à lire comme mixpanel = true.
+    sources?: { mixpanel: boolean }
     coverage: {
       apiLoggedIn: number // comptes de l'organisation avec last_login (API)
       mixpanelSeen: number // parmi eux, comptes vus connectés dans Mixpanel

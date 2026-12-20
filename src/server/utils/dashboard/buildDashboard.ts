@@ -5,6 +5,8 @@ import {
   whereConnected,
   whereNotUsers,
   and,
+  type MixpanelOptions,
+  type SegmentationParams,
   type SegValues,
 } from './mixpanelApi'
 import { createProjectsClient, mapLimit, type ApiGroupNode, type ApiProject } from './projectsApi'
@@ -15,7 +17,7 @@ export interface BuildOptions {
   portalHost: string // ex. 'apprentis-auteuil.projets.app'
   projectsApiUrl: string // ex. 'https://api.projects.lp-i.org'
   projectsAuthorization: string // 'Bearer …' (compte de service ou admin courant)
-  mixpanel: { host: string; projectId: string; serviceUser: string; serviceSecret: string }
+  mixpanel?: MixpanelOptions // absent : pas d'appel à Mixpanel, seuls les chiffres de l'API sont calculés
   excludedEmails: string[] // comptes d'animation (bouton inclure / exclure)
   openingDate?: string // 'YYYY-MM-DD' ; sinon déduite du premier mois avec des pages vues
   searchFrom?: string // borne basse de recherche de l'ouverture (défaut 2023-01-01)
@@ -73,7 +75,12 @@ export async function buildDashboard(o: BuildOptions): Promise<DashboardData> {
     baseUrl: o.projectsApiUrl,
     authorization: o.projectsAuthorization,
   })
-  const M = createMixpanelClient(o.mixpanel)
+  const M = o.mixpanel ? createMixpanelClient(o.mixpanel) : null
+  // Sans Mixpanel, chaque requête renvoie un résultat vide : la suite tourne sans appel réseau.
+  const segmentation = (p: SegmentationParams): Promise<SegValues> =>
+    M ? M.segmentation(p) : Promise.resolve({})
+  if (!M)
+    warnings.push("Mixpanel non configuré : seules les données de l'API Projects sont affichées.")
 
   // ---------- 1. API Projects ----------
   const org = await P.organization(o.orgCode)
@@ -139,13 +146,13 @@ export async function buildDashboard(o: BuildOptions): Promise<DashboardData> {
     content: `"/projects/" in properties["$current_url"] or "/group/" in properties["$current_url"]`,
     edit: `"/projects/" in properties["$current_url"] and "edit" in properties["$current_url"]`,
   }
-  const seg = (event: string, extra: Partial<Parameters<typeof M.segmentation>[0]> = {}) =>
-    M.segmentation({ event, from, to, unit: 'month', type: 'general', ...extra })
+  const seg = (event: string, extra: Partial<SegmentationParams> = {}) =>
+    segmentation({ event, from, to, unit: 'month', type: 'general', ...extra })
 
   // Lecteurs distincts par page de fiche sur toute la période : comptes uniques sur une seule tranche
   const spanDays = Math.round((Date.parse(to) - Date.parse(from)) / 86400000) + 1
   const readersQ = (where: string) =>
-    M.segmentation({
+    segmentation({
       event: 'page_viewed',
       from,
       to,
@@ -181,17 +188,20 @@ export async function buildDashboard(o: BuildOptions): Promise<DashboardData> {
   }
   const pvByM = series(pvAll)
   const visByM = series(visAll)
+  // Sans Mixpanel : premier mois où une fiche a été créée
   const firstActive =
-    Object.keys(pvByM)
-      .filter((k) => pvByM[k] > 0)
-      .sort()[0] ?? ym(to)
+    (M
+      ? Object.keys(pvByM).filter((k) => pvByM[k] > 0)
+      : details.map((d) => ym(d.p.created_at ?? '')).filter(Boolean)
+    ).sort()[0] ?? ym(to)
   const openingMonth = o.openingDate ? ym(o.openingDate) : firstActive
   const months = monthsBetween(openingMonth, ym(to))
   const idx = new Map(months.map((m, i) => [m, i]))
   const zeros = () => months.map(() => 0)
-  for (const m of months)
-    if (!pvByM[m])
-      warnings.push(`Aucune page vue mesurée en ${m} (interruption possible du suivi).`)
+  if (M)
+    for (const m of months)
+      if (!pvByM[m])
+        warnings.push(`Aucune page vue mesurée en ${m} (interruption possible du suivi).`)
 
   // Activité mensuelle par compte connecté
   const activity = new Map<string, Set<string>>() // userId -> mois actifs
@@ -239,9 +249,10 @@ export async function buildDashboard(o: BuildOptions): Promise<DashboardData> {
   const toFactor = (r: number) => Math.min(5, Math.max(1, r > 0 ? 1 / r : 1))
   const loggedIn = users.filter((u) => u.last_login)
   const seen = loggedIn.filter((u) => activity.has(u.keycloak_id)).length
-  const ratio = loggedIn.length ? seen / loggedIn.length : 1
+  // Sans Mixpanel : pas de correction (facteur 1)
+  const ratio = M && loggedIn.length ? seen / loggedIn.length : 1
   const byYear: DashboardData['meta']['coverage']['byYear'] = {}
-  for (const y of [...new Set(months.map((m) => m.slice(0, 4)))]) {
+  for (const y of M ? [...new Set(months.map((m) => m.slice(0, 4)))] : []) {
     const inYear = loggedIn.filter((u) => (u.last_login as string).startsWith(y))
     const seenY = inYear.filter((u) =>
       [...(activity.get(u.keycloak_id) ?? [])].some((m) => m.startsWith(y))
@@ -255,7 +266,7 @@ export async function buildDashboard(o: BuildOptions): Promise<DashboardData> {
       factor: Math.round(toFactor(r) * 100) / 100,
     }
   }
-  const factorByMonth = months.map((m) => byYear[m.slice(0, 4)].factor)
+  const factorByMonth = months.map((m) => byYear[m.slice(0, 4)]?.factor ?? 1)
   for (const [y, c] of Object.entries(byYear))
     if (c.ratio < 0.8)
       warnings.push(
@@ -380,8 +391,11 @@ export async function buildDashboard(o: BuildOptions): Promise<DashboardData> {
     }
     actions.set(group, a)
   }
-  CONTRIB_EVENTS.forEach((c, i) => addUsers(c.group, c.label, contrib[i] as SegValues))
-  addUsers('edit', 'Modification de fiche', editUsers)
+  // Sans Mixpanel, seule l'action « Commentaire » (lue dans la base) est renseignée
+  if (M) {
+    CONTRIB_EVENTS.forEach((c, i) => addUsers(c.group, c.label, contrib[i] as SegValues))
+    addUsers('edit', 'Modification de fiche', editUsers)
+  }
   // Commentaires : auteurs exacts lus dans la base (remplacent l'outil de mesure pour cette action)
   const commenters = new Set<string>()
   for (const d of details)
@@ -457,6 +471,7 @@ export async function buildDashboard(o: BuildOptions): Promise<DashboardData> {
         labels: excludedUsers.map((u) => `${u.given_name} ${u.family_name}`.trim()),
         resolved: excludedUsers.length,
       },
+      sources: { mixpanel: !!M },
       coverage: {
         apiLoggedIn: loggedIn.length,
         mixpanelSeen: seen,

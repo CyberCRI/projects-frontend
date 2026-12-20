@@ -3739,7 +3739,8 @@
       "period12m": "12 derniers mois",
       "periodYtd": "Année en cours",
       "hideTeam": "Masquer l'activité de l'équipe d'animation ({names})",
-      "notice": "Une partie des visites échappe à notre outil de mesure d'audience, par exemple à cause des bloqueurs de publicité ou des réglages de certains navigateurs : en {year}, il ne voit qu'environ {pct} % des membres connectés. Les chiffres précédés de « ≈ » sont des estimations qui tiennent compte de cet écart, année par année."
+      "notice": "Une partie des visites échappe à notre outil de mesure d'audience, par exemple à cause des bloqueurs de publicité ou des réglages de certains navigateurs : en {year}, il ne voit qu'environ {pct} % des membres connectés. Les chiffres précédés de « ≈ » sont des estimations qui tiennent compte de cet écart, année par année.",
+      "noMixpanel": "La mesure d'audience n'est pas configurée sur ce portail : seuls les chiffres issus de la base (comptes, fiches, commentaires) sont affichés."
     },
     "chart": {
       "notMeasured": "non mesuré",
@@ -3757,6 +3758,7 @@
       "loggedInNote": "se sont connectées au moins une fois",
       "contributors": "Contributeurs",
       "contributorsNote": "ont créé, modifié ou commenté une fiche · estimation ({n} comptées)",
+      "contributorsExactNote": "ont commenté une fiche (sans mesure d'audience, les autres actions ne sont pas comptées)",
       "rate": "soit {pct} % de l'étape précédente"
     },
     "activity": {
