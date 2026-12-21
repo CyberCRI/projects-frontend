@@ -231,7 +231,8 @@
       "people": "Persones",
       "projects": "Projectes",
       "organization": "Organització",
-      "agent-mcp": "MCP"
+      "agent-mcp": "MCP",
+      "dashboard": "Tauler"
     },
     "page-title": "Administrador",
     "portal": {
@@ -3703,5 +3704,139 @@
   "eu-funded": {
     "text": "Financiado por la Unión Europea. Las opiniones y puntos de vista expresados solo comprometen a su(s) autor(es) y no reflejan necesariamente los de la Unión Europea o los de la Agencia Ejecutiva Europea de Educación y Cultura (EACEA). Ni la Unión Europea ni la EACEA pueden ser considerados responsables de ellos.",
     "image": "/eu-funded/ES_Co-fundedbytheEU_RGB_POS.png"
+  },
+  "dashboard": {
+    "locale": "ca-ES",
+    "months": {
+      "1": "gen.",
+      "2": "febr.",
+      "3": "març",
+      "4": "abr.",
+      "5": "maig",
+      "6": "juny",
+      "7": "jul.",
+      "8": "ag.",
+      "9": "set.",
+      "10": "oct.",
+      "11": "nov.",
+      "12": "des."
+    },
+    "approx": "≈ {n}",
+    "page": {
+      "title": "Tauler del portal",
+      "loading": "Preparant el tauler… La primera vegada, pot trigar un minut.",
+      "error401": "La teva sessió ha caducat. Torna a iniciar sessió per veure el tauler.",
+      "error403": "Aquest tauler està reservat als administradors del portal.",
+      "errorOther": "No s'ha pogut carregar el tauler. Torna-ho a provar d'aquí a uns instants.",
+      "retry": "Torna-ho a provar",
+      "refresh": "Actualitza les xifres ara"
+    },
+    "header": {
+      "title": "Tauler del portal {org}",
+      "since": "Des de {opening} · actualitzat el {updated}",
+      "period": "Període",
+      "periodAll": "Des de l'obertura",
+      "period12m": "Últims 12 mesos",
+      "periodYtd": "Any en curs",
+      "hideTeam": "Amaga l'activitat de l'equip de dinamització ({names})",
+      "notice": "Una part de les visites escapa a la nostra eina de mesura d'audiència, per exemple a causa dels bloquejadors de publicitat o de la configuració d'alguns navegadors: el {year}, només veu al voltant del {pct} % dels membres connectats. Les xifres precedides de «≈» són estimacions que tenen en compte aquesta diferència, any per any.",
+      "noMixpanel": "La mesura d'audiència no està configurada en aquest portal: només es mostren les xifres de la base de dades (comptes, projectes, comentaris)."
+    },
+    "chart": {
+      "notMeasured": "no mesurat",
+      "showMore": "Mostra el següent | Mostra els {n} següents",
+      "showLess": "Redueix"
+    },
+    "funnel": {
+      "title": "Del compte convidat al col·laborador",
+      "intro": "Des de l'obertura del portal: quantes persones convidades s'han convertit en usuàries i després en col·laboradores.",
+      "invited": "Persones convidades",
+      "invitedNote": "han rebut una invitació al portal",
+      "activated": "Comptes activats",
+      "activatedNote": "han acceptat la seva invitació",
+      "loggedIn": "Ja hi han vingut",
+      "loggedInNote": "s'han connectat almenys una vegada",
+      "contributors": "Col·laboradors",
+      "contributorsNote": "han creat, modificat o comentat un projecte · estimació ({n} comptats)",
+      "contributorsExactNote": "han comentat un projecte (sense mesura d'audiència, les altres accions no es compten)",
+      "rate": "és a dir, el {pct} % de l'etapa anterior"
+    },
+    "activity": {
+      "title": "Els membres que vénen al portal",
+      "intro": "Nombre de persones connectades cada mes, incloses les que hi venien per primera vegada.",
+      "avg": "persones connectades al mes de mitjana",
+      "peak": "en el moment àlgid ({month})",
+      "return2": "dels membres que hi han vingut han tornat almenys dos mesos diferents",
+      "return3": "han tornat almenys tres mesos diferents",
+      "serieConnected": "Persones connectades (≈)",
+      "serieNew": "de les quals, nouvingudes (≈)",
+      "note": "La taxa de retorn abasta tot el període des de l'obertura. L'últim mes està en curs."
+    },
+    "consultations": {
+      "title": "Els projectes consultats pels membres",
+      "intro": "Nombre de vegades que una persona connectada ha obert un projecte.",
+      "total": "consultes de projectes en el període",
+      "viewed": "projectes consultats almenys una vegada ({pct} %)",
+      "serie": "Consultes de projectes (≈)"
+    },
+    "topFiches": {
+      "title": "Els 10 projectes més consultats",
+      "introViews": "Nombre de consultes des de l'obertura del portal, pels membres connectats.",
+      "introReaders": "Nombre de persones connectades diferents que han obert el projecte des de l'obertura del portal.",
+      "views": "Consultes",
+      "readers": "Lectors",
+      "private": "privat",
+      "privateNote": "{n} d'aquests projectes és privat: només els seus membres i els administradors el poden llegir. Obrir-lo a tots els membres del portal li donaria encara més lectors. | {n} d'aquests projectes són privats: només els seus membres i els administradors els poden llegir. Obrir-los a tots els membres del portal els donaria encara més lectors."
+    },
+    "categories": {
+      "title": "Les categories més consultades",
+      "intro": "Proporció de consultes de projectes, per categoria del portal, des de la seva obertura. Un projecte pot pertànyer a diverses categories.",
+      "lessThan1": "< 1 %"
+    },
+    "groups": {
+      "title": "Els grups més consultats",
+      "introFiches": "Consultes dels projectes de cada grup, des de l'obertura del portal.",
+      "introPages": "Visites a la pàgina de cada grup, des de l'obertura del portal.",
+      "level1": "Grans conjunts",
+      "direct": "Grups",
+      "fiches": "Els seus projectes",
+      "pages": "La seva pàgina",
+      "level1Hint": "«Grans conjunts»: cada grup es compta en el grup de primer nivell al qual pertany."
+    },
+    "content": {
+      "title": "Els projectes del portal",
+      "intro": "Projectes creats mes a mes i nombre total de projectes al portal.",
+      "total": "projectes al portal",
+      "created12": "projectes creats en els últims 12 mesos",
+      "serieCreated": "Projectes creats durant el mes",
+      "serieTotal": "Total de projectes",
+      "whoCanRead": "Qui pot llegir els projectes?",
+      "public": "Públics",
+      "publicHint": "visibles per a tothom, fins i tot sense compte",
+      "org": "Oberts als membres",
+      "orgHint": "visibles per a tots els membres connectats",
+      "private": "Privats",
+      "privateHint": "visibles només per als seus membres i els administradors",
+      "privateNote": "El projecte privat no el poden llegir els altres membres del portal. Obrir-lo als membres és la manera més senzilla de compartir pràctiques. | Els {n} projectes privats no els poden llegir els altres membres del portal. Obrir-los als membres és la manera més senzilla de compartir pràctiques."
+    },
+    "community": {
+      "title": "Els col·laboradors",
+      "intro": "Persones que han donat vida als projectes des de l'obertura del portal. Una mateixa persona pot fer diverses accions.",
+      "contributors": "persones han creat, modificat o comentat un projecte",
+      "comments": "comentari, en {f} projecte | comentaris, en {f} projectes",
+      "byAction": "Nombre de persones per tipus d'acció",
+      "tip": "Els comentaris són la manera més senzilla de donar vida a un projecte: convidar els membres a explicar com han aplicat una pràctica al seu centre enriqueix el projecte per a tothom.",
+      "actions": {
+        "create": "Creació de projecte",
+        "edit": "Modificació de projecte",
+        "goals": "Objectius i impacte",
+        "blog": "Diari de bord",
+        "comment": "Comentari"
+      }
+    },
+    "anonymous": {
+      "title": "I sense connexió?",
+      "text": "El portal també rep visitants no connectats: ≈ {visitors} al mes de mitjana, amb ≈ {pages} pàgines vistes en el període. Són curiosos, però també membres que encara no han iniciat sessió."
+    }
   }
 }

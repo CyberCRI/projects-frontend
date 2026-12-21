@@ -231,7 +231,8 @@
       "people": "Personas",
       "projects": "Proyectos",
       "organization": "Organización",
-      "agent-mcp": "MCP"
+      "agent-mcp": "MCP",
+      "dashboard": "Panel"
     },
     "page-title": "Admin",
     "portal": {
@@ -3703,5 +3704,139 @@
   "eu-funded": {
     "text": "Financiado por la Unión Europea. Las opiniones y puntos de vista expresados solo comprometen a su(s) autor(es) y no reflejan necesariamente los de la Unión Europea o los de la Agencia Ejecutiva Europea de Educación y Cultura (EACEA). Ni la Unión Europea ni la EACEA pueden ser considerados responsables de ellos.",
     "image": "/eu-funded/ES_Co-fundedbytheEU_RGB_POS.png"
+  },
+  "dashboard": {
+    "locale": "es-ES",
+    "months": {
+      "1": "ene.",
+      "2": "feb.",
+      "3": "mar.",
+      "4": "abr.",
+      "5": "may.",
+      "6": "jun.",
+      "7": "jul.",
+      "8": "ago.",
+      "9": "sept.",
+      "10": "oct.",
+      "11": "nov.",
+      "12": "dic."
+    },
+    "approx": "≈ {n}",
+    "page": {
+      "title": "Panel del portal",
+      "loading": "Preparando el panel… La primera vez, puede tardar un minuto.",
+      "error401": "Tu sesión ha caducado. Vuelve a iniciar sesión para ver el panel.",
+      "error403": "Este panel está reservado a los administradores del portal.",
+      "errorOther": "No se ha podido cargar el panel. Vuelve a intentarlo en unos instantes.",
+      "retry": "Reintentar",
+      "refresh": "Actualizar las cifras ahora"
+    },
+    "header": {
+      "title": "Panel del portal {org}",
+      "since": "Desde {opening} · actualizado el {updated}",
+      "period": "Periodo",
+      "periodAll": "Desde la apertura",
+      "period12m": "Últimos 12 meses",
+      "periodYtd": "Año en curso",
+      "hideTeam": "Ocultar la actividad del equipo de dinamización ({names})",
+      "notice": "Una parte de las visitas escapa a nuestra herramienta de medición de audiencia, por ejemplo por los bloqueadores de publicidad o la configuración de algunos navegadores: en {year}, solo ve alrededor del {pct} % de los miembros conectados. Las cifras precedidas de «≈» son estimaciones que tienen en cuenta esta diferencia, año por año.",
+      "noMixpanel": "La medición de audiencia no está configurada en este portal: solo se muestran las cifras procedentes de la base de datos (cuentas, proyectos, comentarios)."
+    },
+    "chart": {
+      "notMeasured": "no medido",
+      "showMore": "Ver el siguiente | Ver los {n} siguientes",
+      "showLess": "Reducir"
+    },
+    "funnel": {
+      "title": "De la cuenta invitada al colaborador",
+      "intro": "Desde la apertura del portal: cuántas personas invitadas se han convertido en usuarias y después en colaboradoras.",
+      "invited": "Personas invitadas",
+      "invitedNote": "recibieron una invitación al portal",
+      "activated": "Cuentas activadas",
+      "activatedNote": "aceptaron su invitación",
+      "loggedIn": "Ya han venido",
+      "loggedInNote": "se conectaron al menos una vez",
+      "contributors": "Colaboradores",
+      "contributorsNote": "crearon, modificaron o comentaron un proyecto · estimación ({n} contados)",
+      "contributorsExactNote": "comentaron un proyecto (sin medición de audiencia, las demás acciones no se cuentan)",
+      "rate": "es decir, el {pct} % de la etapa anterior"
+    },
+    "activity": {
+      "title": "Los miembros que vienen al portal",
+      "intro": "Número de personas conectadas cada mes, incluidas las que venían por primera vez.",
+      "avg": "personas conectadas al mes de media",
+      "peak": "en el momento álgido ({month})",
+      "return2": "de los miembros que vinieron volvieron al menos dos meses distintos",
+      "return3": "volvieron al menos tres meses distintos",
+      "serieConnected": "Personas conectadas (≈)",
+      "serieNew": "de ellas, recién llegadas (≈)",
+      "note": "La tasa de retorno abarca todo el periodo desde la apertura. El último mes está en curso."
+    },
+    "consultations": {
+      "title": "Los proyectos consultados por los miembros",
+      "intro": "Número de veces que una persona conectada abrió un proyecto.",
+      "total": "consultas de proyectos en el periodo",
+      "viewed": "proyectos consultados al menos una vez ({pct} %)",
+      "serie": "Consultas de proyectos (≈)"
+    },
+    "topFiches": {
+      "title": "Los 10 proyectos más consultados",
+      "introViews": "Número de consultas desde la apertura del portal, por los miembros conectados.",
+      "introReaders": "Número de personas conectadas distintas que abrieron el proyecto desde la apertura del portal.",
+      "views": "Consultas",
+      "readers": "Lectores",
+      "private": "privado",
+      "privateNote": "{n} de estos proyectos es privado: solo sus miembros y los administradores pueden leerlo. Abrirlo a todos los miembros del portal le daría aún más lectores. | {n} de estos proyectos son privados: solo sus miembros y los administradores pueden leerlos. Abrirlos a todos los miembros del portal les daría aún más lectores."
+    },
+    "categories": {
+      "title": "Las categorías más consultadas",
+      "intro": "Proporción de consultas de proyectos, por categoría del portal, desde su apertura. Un proyecto puede pertenecer a varias categorías.",
+      "lessThan1": "< 1 %"
+    },
+    "groups": {
+      "title": "Los grupos más consultados",
+      "introFiches": "Consultas de los proyectos de cada grupo, desde la apertura del portal.",
+      "introPages": "Visitas a la página de cada grupo, desde la apertura del portal.",
+      "level1": "Grandes conjuntos",
+      "direct": "Grupos",
+      "fiches": "Sus proyectos",
+      "pages": "Su página",
+      "level1Hint": "«Grandes conjuntos»: cada grupo se cuenta en el grupo de primer nivel al que pertenece."
+    },
+    "content": {
+      "title": "Los proyectos del portal",
+      "intro": "Proyectos creados mes a mes y número total de proyectos en el portal.",
+      "total": "proyectos en el portal",
+      "created12": "proyectos creados en los últimos 12 meses",
+      "serieCreated": "Proyectos creados en el mes",
+      "serieTotal": "Total de proyectos",
+      "whoCanRead": "¿Quién puede leer los proyectos?",
+      "public": "Públicos",
+      "publicHint": "visibles para todos, incluso sin cuenta",
+      "org": "Abiertos a los miembros",
+      "orgHint": "visibles para todos los miembros conectados",
+      "private": "Privados",
+      "privateHint": "visibles solo para sus miembros y los administradores",
+      "privateNote": "El proyecto privado no puede ser leído por los demás miembros del portal. Abrirlo a los miembros es la forma más sencilla de compartir prácticas. | Los {n} proyectos privados no pueden ser leídos por los demás miembros del portal. Abrirlos a los miembros es la forma más sencilla de compartir prácticas."
+    },
+    "community": {
+      "title": "Los colaboradores",
+      "intro": "Personas que han dado vida a los proyectos desde la apertura del portal. Una misma persona puede realizar varias acciones.",
+      "contributors": "personas crearon, modificaron o comentaron un proyecto",
+      "comments": "comentario, en {f} proyecto | comentarios, en {f} proyectos",
+      "byAction": "Número de personas por tipo de acción",
+      "tip": "Los comentarios son la forma más sencilla de dar vida a un proyecto: invitar a los miembros a contar cómo han aplicado una práctica en su centro enriquece el proyecto para todos.",
+      "actions": {
+        "create": "Creación de proyecto",
+        "edit": "Modificación de proyecto",
+        "goals": "Objetivos e impacto",
+        "blog": "Diario de a bordo",
+        "comment": "Comentario"
+      }
+    },
+    "anonymous": {
+      "title": "¿Y sin conexión?",
+      "text": "El portal también recibe visitantes no conectados: ≈ {visitors} al mes de media, con ≈ {pages} páginas vistas en el periodo. Son curiosos, pero también miembros que aún no han iniciado sesión."
+    }
   }
 }

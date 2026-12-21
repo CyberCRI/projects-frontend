@@ -1,0 +1,85 @@
+// Client de l'API de requête Mixpanel (endpoint Segmentation), avec compte de service.
+// Doc : https://docs.mixpanel.com/reference/segmentation-query
+// Limite Mixpanel : 60 requêtes / heure / projet, partagée par tous les portails.
+// D'où : une file d'attente unique par processus et le cache 24 h côté route.
+
+export interface MixpanelOptions {
+  host: string // 'https://eu.mixpanel.com' pour un projet en résidence EU
+  projectId: string
+  serviceUser: string
+  serviceSecret: string
+}
+
+export interface SegmentationParams {
+  event: string
+  from: string // YYYY-MM-DD
+  to: string // YYYY-MM-DD
+  unit?: 'month' | 'day'
+  interval?: number // nombre de jours par tranche (remplace unit quand type = 'unique')
+  type?: 'general' | 'unique'
+  on?: string // expression de segmentation, ex. 'properties["$user_id"]'
+  where?: string // expression de filtre
+  limit?: number
+}
+
+// segment -> { 'YYYY-MM-DD': valeur }
+export type SegValues = Record<string, Record<string, number>>
+
+let queue: Promise<unknown> = Promise.resolve()
+const MIN_GAP_MS = 400 // < 3 requêtes / seconde
+
+export function createMixpanelClient(opts: MixpanelOptions) {
+  const auth =
+    'Basic ' + Buffer.from(`${opts.serviceUser}:${opts.serviceSecret}`).toString('base64')
+
+  async function call(p: SegmentationParams): Promise<SegValues> {
+    const query: Record<string, string> = {
+      project_id: opts.projectId,
+      event: p.event,
+      from_date: p.from,
+      to_date: p.to,
+      type: p.type ?? 'general',
+      limit: String(p.limit ?? 10000),
+    }
+    if (p.interval) query.interval = String(p.interval)
+    else query.unit = p.unit ?? 'month'
+    if (p.on) query.on = p.on
+    if (p.where) query.where = p.where
+    const res = await $fetch<{ data: { values: SegValues } }>(
+      `${opts.host}/api/query/segmentation`,
+      {
+        query,
+        headers: { Authorization: auth, Accept: 'application/json' },
+        retry: 2,
+        retryDelay: 2000,
+        retryStatusCodes: [429, 500, 502, 503, 504],
+      }
+    )
+    return res.data?.values ?? {}
+  }
+
+  // Sérialise tous les appels du processus (tous portails confondus).
+  function segmentation(p: SegmentationParams): Promise<SegValues> {
+    const run = queue.then(() => call(p))
+    queue = run.catch(() => undefined).then(() => new Promise((r) => setTimeout(r, MIN_GAP_MS)))
+    return run
+  }
+
+  return { segmentation }
+}
+
+// ---- Construction des expressions de filtre (grammaire documentée : == , !=, and, or, not, defined, in) ----
+const q = (s: string) => JSON.stringify(s)
+
+/** Événements du portail : le domaine apparaît dans l'URL de la page. */
+export const whereHost = (host: string) => `${q(host)} in properties["$current_url"]`
+/** Événements d'un membre connecté. */
+export const whereConnected = `defined(properties["$user_id"])`
+/** Exclut une liste d'identifiants (keycloak_id). */
+export const whereNotUsers = (ids: string[]) =>
+  ids.length ? ids.map((id) => `properties["$user_id"] != ${q(id)}`).join(' and ') : ''
+export const and = (...parts: string[]) =>
+  parts
+    .filter(Boolean)
+    .map((x) => `(${x})`)
+    .join(' and ')

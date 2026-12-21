@@ -231,7 +231,8 @@
       "people": "Personen",
       "projects": "Projekte",
       "organization": "Organisation",
-      "agent-mcp": "MCP"
+      "agent-mcp": "MCP",
+      "dashboard": "Dashboard"
     },
     "page-title": "Admin",
     "portal": {
@@ -3703,5 +3704,139 @@
   "eu-funded": {
     "text": "Von der Europäischen Union finanziert. Die geäußerten Ansichten und Meinungen entsprechen jedoch ausschließlich denen des Autors bzw. der Autoren und spiegeln nicht zwingend die der Europäischen Union oder der Europäischen Exekutivagentur für Bildung und Kultur (EACEA) wider. Weder die Europäische Union noch die EACEA können dafür verantwortlich gemacht werden.",
     "image": "/eu-funded/DE_Co-fundedbytheEU_RGB_POS.png"
+  },
+  "dashboard": {
+    "locale": "de-DE",
+    "months": {
+      "1": "Jan.",
+      "2": "Feb.",
+      "3": "März",
+      "4": "Apr.",
+      "5": "Mai",
+      "6": "Juni",
+      "7": "Juli",
+      "8": "Aug.",
+      "9": "Sept.",
+      "10": "Okt.",
+      "11": "Nov.",
+      "12": "Dez."
+    },
+    "approx": "≈ {n}",
+    "page": {
+      "title": "Portal-Dashboard",
+      "loading": "Dashboard wird vorbereitet… Beim ersten Mal kann das eine Minute dauern.",
+      "error401": "Ihre Sitzung ist abgelaufen. Melden Sie sich erneut an, um das Dashboard zu sehen.",
+      "error403": "Dieses Dashboard ist den Administratoren des Portals vorbehalten.",
+      "errorOther": "Das Dashboard konnte nicht geladen werden. Versuchen Sie es in einigen Augenblicken erneut.",
+      "retry": "Erneut versuchen",
+      "refresh": "Zahlen jetzt aktualisieren"
+    },
+    "header": {
+      "title": "Dashboard des Portals {org}",
+      "since": "Seit {opening} · aktualisiert am {updated}",
+      "period": "Zeitraum",
+      "periodAll": "Seit der Eröffnung",
+      "period12m": "Letzte 12 Monate",
+      "periodYtd": "Laufendes Jahr",
+      "hideTeam": "Aktivität des Moderationsteams ausblenden ({names})",
+      "notice": "Ein Teil der Besuche entgeht unserem Tool zur Reichweitenmessung, zum Beispiel wegen Werbeblockern oder bestimmter Browsereinstellungen: {year} erfasst es nur etwa {pct} % der angemeldeten Mitglieder. Mit „≈“ gekennzeichnete Zahlen sind Schätzungen, die diese Lücke Jahr für Jahr berücksichtigen.",
+      "noMixpanel": "Die Reichweitenmessung ist auf diesem Portal nicht eingerichtet: Es werden nur Zahlen aus der Datenbank (Konten, Projekte, Kommentare) angezeigt."
+    },
+    "chart": {
+      "notMeasured": "nicht gemessen",
+      "showMore": "Nächsten anzeigen | Nächste {n} anzeigen",
+      "showLess": "Weniger anzeigen"
+    },
+    "funnel": {
+      "title": "Vom eingeladenen Konto zum Mitwirkenden",
+      "intro": "Seit der Eröffnung des Portals: wie viele eingeladene Personen zu Nutzenden und dann zu Mitwirkenden geworden sind.",
+      "invited": "Eingeladene Personen",
+      "invitedNote": "haben eine Einladung zum Portal erhalten",
+      "activated": "Aktivierte Konten",
+      "activatedNote": "haben ihre Einladung angenommen",
+      "loggedIn": "Schon da gewesen",
+      "loggedInNote": "haben sich mindestens einmal angemeldet",
+      "contributors": "Mitwirkende",
+      "contributorsNote": "haben ein Projekt erstellt, bearbeitet oder kommentiert · Schätzung ({n} gezählt)",
+      "contributorsExactNote": "haben ein Projekt kommentiert (ohne Reichweitenmessung werden andere Aktionen nicht gezählt)",
+      "rate": "also {pct} % der vorherigen Stufe"
+    },
+    "activity": {
+      "title": "Die Mitglieder, die das Portal besuchen",
+      "intro": "Anzahl der jeden Monat angemeldeten Personen, darunter diejenigen, die zum ersten Mal kamen.",
+      "avg": "angemeldete Personen pro Monat im Durchschnitt",
+      "peak": "auf dem Höchststand ({month})",
+      "return2": "der Mitglieder, die gekommen sind, kamen in mindestens zwei verschiedenen Monaten wieder",
+      "return3": "kamen in mindestens drei verschiedenen Monaten wieder",
+      "serieConnected": "Angemeldete Personen (≈)",
+      "serieNew": "davon Neuankömmlinge (≈)",
+      "note": "Die Wiederkehrrate bezieht sich auf den gesamten Zeitraum seit der Eröffnung. Der letzte Monat läuft noch."
+    },
+    "consultations": {
+      "title": "Die von Mitgliedern angesehenen Projekte",
+      "intro": "Anzahl der Male, die ein Projekt von einer angemeldeten Person geöffnet wurde.",
+      "total": "Projektaufrufe im Zeitraum",
+      "viewed": "Projekte, die mindestens einmal angesehen wurden ({pct} %)",
+      "serie": "Projektaufrufe (≈)"
+    },
+    "topFiches": {
+      "title": "Die 10 meistgesehenen Projekte",
+      "introViews": "Anzahl der Aufrufe durch angemeldete Mitglieder seit der Eröffnung des Portals.",
+      "introReaders": "Anzahl der verschiedenen angemeldeten Personen, die das Projekt seit der Eröffnung des Portals geöffnet haben.",
+      "views": "Aufrufe",
+      "readers": "Leser",
+      "private": "privat",
+      "privateNote": "{n} dieser Projekte ist privat: Nur seine Mitglieder und die Administratoren können es lesen. Würde es für alle Mitglieder des Portals geöffnet, hätte es noch mehr Leser. | {n} dieser Projekte sind privat: Nur ihre Mitglieder und die Administratoren können sie lesen. Würden sie für alle Mitglieder des Portals geöffnet, hätten sie noch mehr Leser."
+    },
+    "categories": {
+      "title": "Die meistgesehenen Kategorien",
+      "intro": "Anteil der Projektaufrufe nach Portalkategorie seit der Eröffnung. Ein Projekt kann zu mehreren Kategorien gehören.",
+      "lessThan1": "< 1 %"
+    },
+    "groups": {
+      "title": "Die meistgesehenen Gruppen",
+      "introFiches": "Aufrufe der Projekte jeder Gruppe seit der Eröffnung des Portals.",
+      "introPages": "Besuche der Seite jeder Gruppe seit der Eröffnung des Portals.",
+      "level1": "Hauptgruppen",
+      "direct": "Gruppen",
+      "fiches": "Ihre Projekte",
+      "pages": "Ihre Seite",
+      "level1Hint": "„Hauptgruppen“: Jede Gruppe wird in der obersten Gruppe gezählt, zu der sie gehört."
+    },
+    "content": {
+      "title": "Die Projekte des Portals",
+      "intro": "Monatlich erstellte Projekte und Gesamtzahl der Projekte im Portal.",
+      "total": "Projekte im Portal",
+      "created12": "in den letzten 12 Monaten erstellte Projekte",
+      "serieCreated": "Im Monat erstellte Projekte",
+      "serieTotal": "Projekte insgesamt",
+      "whoCanRead": "Wer kann die Projekte lesen?",
+      "public": "Öffentlich",
+      "publicHint": "für alle sichtbar, auch ohne Konto",
+      "org": "Für Mitglieder offen",
+      "orgHint": "für alle angemeldeten Mitglieder sichtbar",
+      "private": "Privat",
+      "privateHint": "nur für ihre Mitglieder und die Administratoren sichtbar",
+      "privateNote": "Das private Projekt kann von den anderen Mitgliedern des Portals nicht gelesen werden. Es für Mitglieder zu öffnen ist der einfachste Weg, Praktiken zu verbreiten. | Die {n} privaten Projekte können von den anderen Mitgliedern des Portals nicht gelesen werden. Sie für Mitglieder zu öffnen ist der einfachste Weg, Praktiken zu verbreiten."
+    },
+    "community": {
+      "title": "Die Mitwirkenden",
+      "intro": "Personen, die die Projekte seit der Eröffnung des Portals belebt haben. Eine Person kann mehrere Aktionen ausführen.",
+      "contributors": "Personen haben ein Projekt erstellt, bearbeitet oder kommentiert",
+      "comments": "Kommentar, zu {f} Projekt | Kommentare, zu {f} Projekten",
+      "byAction": "Anzahl der Personen nach Art der Aktion",
+      "tip": "Kommentare sind der einfachste Weg, ein Projekt zu beleben: Wenn Mitglieder eingeladen werden zu erzählen, wie sie eine Praxis in ihrer Einrichtung angewendet haben, wird das Projekt für alle bereichert.",
+      "actions": {
+        "create": "Projekterstellung",
+        "edit": "Projektbearbeitung",
+        "goals": "Ziele und Wirkung",
+        "blog": "Logbuch",
+        "comment": "Kommentar"
+      }
+    },
+    "anonymous": {
+      "title": "Und ohne Anmeldung?",
+      "text": "Das Portal empfängt auch nicht angemeldete Besucher: im Durchschnitt ≈ {visitors} pro Monat, mit ≈ {pages} Seitenaufrufen im Zeitraum. Das sind Neugierige, aber auch Mitglieder, die sich noch nicht angemeldet haben."
+    }
   }
 }

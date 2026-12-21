@@ -238,7 +238,8 @@
       "people": "People",
       "projects": "Projects",
       "organization": "Organization",
-      "agent-mcp": "MCP"
+      "agent-mcp": "MCP",
+      "dashboard": "Dashboard"
     },
     "page-title": "Admin",
     "portal": {
@@ -3703,5 +3704,146 @@
   "eu-funded": {
     "text": "Funded by the European Union. Views and opinions expressed are however those of the author(s) only and do not necessarily reflect those of the European Union or the European Education and Culture Executive Agency (EACEA). Neither the European Union nor EACEA can be held responsible for them.",
     "image": "/eu-funded/EN_Co-fundedbytheEU_RGB_POS.png"
+  },
+  "dashboard": {
+    "locale": "en-GB",
+    "months": {
+      "1": "Jan",
+      "2": "Feb",
+      "3": "Mar",
+      "4": "Apr",
+      "5": "May",
+      "6": "Jun",
+      "7": "Jul",
+      "8": "Aug",
+      "9": "Sep",
+      "10": "Oct",
+      "11": "Nov",
+      "12": "Dec"
+    },
+    "approx": "≈ {n}",
+    "page": {
+      "title": "Portal dashboard",
+      "loading": "Preparing the dashboard… The first time, this can take a minute.",
+      "error401": "Your session has expired. Log in again to see the dashboard.",
+      "error403": "This dashboard is only available to portal administrators.",
+      "errorOther": "The dashboard could not be loaded. Please try again in a moment.",
+      "retry": "Try again",
+      "refresh": "Update the figures now",
+      "steps": {
+        "organization": "Reading the organization…",
+        "directory": "Reading members, projects and groups…",
+        "projects": "Analysing projects",
+        "mixpanel": "Reading audience statistics…",
+        "compute": "Computing indicators…"
+      }
+    },
+    "header": {
+      "title": "{org} portal dashboard",
+      "since": "Since {opening} · updated on {updated}",
+      "period": "Period",
+      "periodAll": "Since opening",
+      "period12m": "Last 12 months",
+      "periodYtd": "This year",
+      "hideTeam": "Hide the activity of the facilitation team ({names})",
+      "notice": "Some visits are missed by our audience measurement tool, for example because of ad blockers or some browser settings: in {year}, it only sees about {pct}% of logged-in members. Figures preceded by “≈” are estimates that take this gap into account, year by year.",
+      "noMixpanel": "Audience measurement is not set up on this portal: only figures from the database (accounts, projects, comments) are shown."
+    },
+    "chart": {
+      "notMeasured": "not measured",
+      "showMore": "Show the next one | Show the next {n}",
+      "showLess": "Show less"
+    },
+    "funnel": {
+      "title": "From invited account to contributor",
+      "intro": "Since the portal opened: how many invited people became users, then contributors.",
+      "invited": "People invited",
+      "invitedNote": "received an invitation to the portal",
+      "activated": "Accounts activated",
+      "activatedNote": "accepted their invitation",
+      "loggedIn": "Have visited",
+      "loggedInNote": "logged in at least once",
+      "contributors": "Contributors",
+      "contributorsNote": "created, edited or commented on a project · estimate ({n} counted)",
+      "contributorsExactNote": "commented on a project (without audience measurement, other actions are not counted)",
+      "rate": "that is {pct}% of the previous step"
+    },
+    "activity": {
+      "title": "Members who come to the portal",
+      "intro": "Number of people logged in each month, including those coming for the first time.",
+      "avg": "people logged in per month on average",
+      "peak": "at the peak ({month})",
+      "return2": "of the members who came returned in at least two different months",
+      "return3": "returned in at least three different months",
+      "serieConnected": "People logged in (≈)",
+      "serieNew": "of whom newcomers (≈)",
+      "note": "The return rate covers the whole period since opening. The last month is still in progress."
+    },
+    "consultations": {
+      "title": "Projects viewed by members",
+      "intro": "Number of times a project was opened by a logged-in person.",
+      "total": "project views over the period",
+      "viewed": "projects viewed at least once ({pct}%)",
+      "serie": "Project views (≈)"
+    },
+    "topFiches": {
+      "title": "The 10 most viewed projects",
+      "introViews": "Number of views since the portal opened, by logged-in members.",
+      "introReaders": "Number of different logged-in people who opened the project since the portal opened.",
+      "views": "Views",
+      "readers": "Readers",
+      "private": "private",
+      "privateNote": "{n} of these projects is private: only its members and administrators can read it. Opening it to all portal members would give it even more readers. | {n} of these projects are private: only their members and administrators can read them. Opening them to all portal members would give them even more readers."
+    },
+    "categories": {
+      "title": "The most viewed categories",
+      "intro": "Share of project views, by portal category, since it opened. A project can belong to several categories.",
+      "lessThan1": "< 1%"
+    },
+    "groups": {
+      "title": "The most viewed groups",
+      "introFiches": "Views of the projects run by each group, since the portal opened.",
+      "introPages": "Visits to each group's page, since the portal opened.",
+      "level1": "Main groups",
+      "direct": "Groups",
+      "fiches": "Their projects",
+      "pages": "Their page",
+      "level1Hint": "“Main groups”: each group is counted in the top-level group it belongs to."
+    },
+    "content": {
+      "title": "The portal's projects",
+      "intro": "Projects created month by month and total number of projects on the portal.",
+      "total": "projects on the portal",
+      "created12": "projects created in the last 12 months",
+      "serieCreated": "Projects created in the month",
+      "serieTotal": "Total projects",
+      "whoCanRead": "Who can read the projects?",
+      "public": "Public",
+      "publicHint": "visible to everyone, even without an account",
+      "org": "Open to members",
+      "orgHint": "visible to all logged-in members",
+      "private": "Private",
+      "privateHint": "visible only to their members and administrators",
+      "privateNote": "The private project cannot be read by other portal members. Opening it to members is the simplest way to share practices. | The {n} private projects cannot be read by other portal members. Opening them to members is the simplest way to share practices."
+    },
+    "community": {
+      "title": "Contributors",
+      "intro": "People who have kept the projects alive since the portal opened. The same person can do several actions.",
+      "contributors": "people created, edited or commented on a project",
+      "comments": "comment, on {f} project | comments, on {f} projects",
+      "byAction": "Number of people by type of action",
+      "tip": "Comments are the simplest way to keep a project alive: inviting members to say how they applied a practice in their school enriches the project for everyone.",
+      "actions": {
+        "create": "Project creation",
+        "edit": "Project edit",
+        "goals": "Goals and impact",
+        "blog": "Logbook",
+        "comment": "Comment"
+      }
+    },
+    "anonymous": {
+      "title": "And without logging in?",
+      "text": "The portal also receives visitors who are not logged in: ≈ {visitors} per month on average, for ≈ {pages} page views over the period. They are curious visitors, but also members who have not logged in yet."
+    }
   }
 }

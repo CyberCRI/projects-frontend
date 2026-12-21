@@ -216,6 +216,10 @@ export default defineNuxtConfig({
     appAgentMemorySlidingWindowSize: '',
     appAgentSecretKeys: '',
     appAgentSecretKeyCurrentVersion: '',
+    appDashboardMixpanelHost: '',
+    appDashboardMixpanelProjectId: '',
+    appDashboardMixpanelServiceUser: '',
+    appDashboardMixpanelServiceSecret: '',
     public: {
       appVersion: '',
       appApiOrgCode: '',

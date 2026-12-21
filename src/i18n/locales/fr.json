@@ -238,7 +238,8 @@
       "people": "Personnes",
       "projects": "Projets",
       "organization": "Organisation",
-      "agent-mcp": "MCP"
+      "agent-mcp": "MCP",
+      "dashboard": "Dashboard"
     },
     "page-title": "Admin",
     "portal": {
@@ -3703,5 +3704,146 @@
   "eu-funded": {
     "text": "Financé par l’Union européenne. Les points de vue et avis exprimés n’engagent toutefois que leur(s) auteur(s) et ne reflètent pas nécessairement ceux de l’Union européenne ou de l’Agence exécutive européenne pour l’éducation et la culture (EACEA). Ni l’Union européenne ni l’EACEA ne sauraient en être tenues pour responsables.",
     "image": "/eu-funded/FR_Co-fundedbytheEU_RGB_POS.png"
+  },
+  "dashboard": {
+    "locale": "fr-FR",
+    "months": {
+      "1": "janv.",
+      "2": "févr.",
+      "3": "mars",
+      "4": "avr.",
+      "5": "mai",
+      "6": "juin",
+      "7": "juil.",
+      "8": "août",
+      "9": "sept.",
+      "10": "oct.",
+      "11": "nov.",
+      "12": "déc."
+    },
+    "approx": "≈ {n}",
+    "page": {
+      "title": "Tableau de bord du portail",
+      "loading": "Préparation du tableau de bord… La première fois, cela peut prendre une minute.",
+      "error401": "Votre session a expiré. Reconnectez-vous pour voir le tableau de bord.",
+      "error403": "Ce tableau de bord est réservé aux administrateurs du portail.",
+      "errorOther": "Le tableau de bord n'a pas pu être chargé. Réessayez dans quelques instants.",
+      "retry": "Réessayer",
+      "refresh": "Mettre à jour les chiffres maintenant",
+      "steps": {
+        "organization": "Lecture de l'organisation…",
+        "directory": "Lecture des membres, fiches et groupes…",
+        "projects": "Analyse des fiches",
+        "mixpanel": "Lecture des statistiques de fréquentation…",
+        "compute": "Calcul des indicateurs…"
+      }
+    },
+    "header": {
+      "title": "Tableau de bord du portail {org}",
+      "since": "Depuis {opening} · mis à jour le {updated}",
+      "period": "Période",
+      "periodAll": "Depuis l'ouverture",
+      "period12m": "12 derniers mois",
+      "periodYtd": "Année en cours",
+      "hideTeam": "Masquer l'activité de l'équipe d'animation ({names})",
+      "notice": "Une partie des visites échappe à notre outil de mesure d'audience, par exemple à cause des bloqueurs de publicité ou des réglages de certains navigateurs : en {year}, il ne voit qu'environ {pct} % des membres connectés. Les chiffres précédés de « ≈ » sont des estimations qui tiennent compte de cet écart, année par année.",
+      "noMixpanel": "La mesure d'audience n'est pas configurée sur ce portail : seuls les chiffres issus de la base (comptes, fiches, commentaires) sont affichés."
+    },
+    "chart": {
+      "notMeasured": "non mesuré",
+      "showMore": "Voir le suivant | Voir les {n} suivants",
+      "showLess": "Réduire"
+    },
+    "funnel": {
+      "title": "Du compte invité au contributeur",
+      "intro": "Depuis l'ouverture du portail : combien de personnes invitées sont devenues des utilisatrices, puis des contributrices.",
+      "invited": "Personnes invitées",
+      "invitedNote": "ont reçu une invitation au portail",
+      "activated": "Comptes activés",
+      "activatedNote": "ont accepté leur invitation",
+      "loggedIn": "Déjà venues",
+      "loggedInNote": "se sont connectées au moins une fois",
+      "contributors": "Contributeurs",
+      "contributorsNote": "ont créé, modifié ou commenté une fiche · estimation ({n} comptées)",
+      "contributorsExactNote": "ont commenté une fiche (sans mesure d'audience, les autres actions ne sont pas comptées)",
+      "rate": "soit {pct} % de l'étape précédente"
+    },
+    "activity": {
+      "title": "Les membres qui viennent sur le portail",
+      "intro": "Nombre de personnes connectées chaque mois, dont celles qui venaient pour la première fois.",
+      "avg": "personnes connectées par mois en moyenne",
+      "peak": "au plus fort ({month})",
+      "return2": "des membres venus sont revenus au moins deux mois différents",
+      "return3": "sont revenus au moins trois mois différents",
+      "serieConnected": "Personnes connectées (≈)",
+      "serieNew": "dont nouvelles venues (≈)",
+      "note": "Le taux de retour porte sur toute la période d'ouverture. Le dernier mois est en cours."
+    },
+    "consultations": {
+      "title": "Les fiches consultées par les membres",
+      "intro": "Nombre de fois où une fiche a été ouverte par une personne connectée.",
+      "total": "consultations de fiches sur la période",
+      "viewed": "fiches déjà consultées au moins une fois ({pct} %)",
+      "serie": "Consultations de fiches (≈)"
+    },
+    "topFiches": {
+      "title": "Les 10 fiches les plus consultées",
+      "introViews": "Nombre de consultations depuis l'ouverture du portail, par les membres connectés.",
+      "introReaders": "Nombre de personnes connectées différentes ayant ouvert la fiche depuis l'ouverture du portail.",
+      "views": "Consultations",
+      "readers": "Lecteurs",
+      "private": "privée",
+      "privateNote": "{n} de ces fiches est privée : seuls ses membres et les administrateurs peuvent la lire. L'ouvrir à tous les membres du portail lui donnerait encore plus de lecteurs. | {n} de ces fiches sont privées : seuls leurs membres et les administrateurs peuvent les lire. Les ouvrir à tous les membres du portail leur donnerait encore plus de lecteurs."
+    },
+    "categories": {
+      "title": "Les catégories les plus consultées",
+      "intro": "Part des consultations de fiches, par catégorie du portail, depuis son ouverture. Une fiche peut appartenir à plusieurs catégories.",
+      "lessThan1": "< 1 %"
+    },
+    "groups": {
+      "title": "Les groupes les plus consultés",
+      "introFiches": "Consultations des fiches portées par chaque groupe, depuis l'ouverture du portail.",
+      "introPages": "Visites de la page de chaque groupe, depuis l'ouverture du portail.",
+      "level1": "Grands ensembles",
+      "direct": "Groupes",
+      "fiches": "Leurs fiches",
+      "pages": "Leur page",
+      "level1Hint": "« Grands ensembles » : chaque groupe est compté dans le groupe de premier niveau auquel il appartient."
+    },
+    "content": {
+      "title": "Les fiches du portail",
+      "intro": "Fiches créées mois par mois et nombre total de fiches sur le portail.",
+      "total": "fiches sur le portail",
+      "created12": "fiches créées ces 12 derniers mois",
+      "serieCreated": "Fiches créées dans le mois",
+      "serieTotal": "Total de fiches",
+      "whoCanRead": "Qui peut lire les fiches ?",
+      "public": "Publiques",
+      "publicHint": "visibles par tous, même sans compte",
+      "org": "Ouvertes aux membres",
+      "orgHint": "visibles par tous les membres connectés",
+      "private": "Privées",
+      "privateHint": "visibles seulement par leurs membres et les administrateurs",
+      "privateNote": "La fiche privée ne peut pas être lue par les autres membres du portail. L'ouvrir aux membres est le moyen le plus simple de faire circuler les pratiques. | Les {n} fiches privées ne peuvent pas être lues par les autres membres du portail. Les ouvrir aux membres est le moyen le plus simple de faire circuler les pratiques."
+    },
+    "community": {
+      "title": "Les contributeurs",
+      "intro": "Personnes qui ont fait vivre les fiches depuis l'ouverture du portail. Une même personne peut faire plusieurs actions.",
+      "contributors": "personnes ont créé, modifié ou commenté une fiche",
+      "comments": "commentaire, sur {f} fiche | commentaires, sur {f} fiches",
+      "byAction": "Nombre de personnes par type d'action",
+      "tip": "Les commentaires sont le moyen le plus simple de faire vivre une fiche : inviter les membres à dire comment ils ont appliqué une pratique dans leur établissement enrichit la fiche pour tous.",
+      "actions": {
+        "create": "Création de fiche",
+        "edit": "Modification de fiche",
+        "goals": "Objectifs et impact",
+        "blog": "Journal de bord",
+        "comment": "Commentaire"
+      }
+    },
+    "anonymous": {
+      "title": "Et sans connexion ?",
+      "text": "Le portail reçoit aussi des visiteurs non connectés : ≈ {visitors} par mois en moyenne, pour ≈ {pages} pages vues sur la période. Il s'agit de curieux, mais aussi de membres qui n'ont pas encore ouvert leur session."
+    }
   }
 }
