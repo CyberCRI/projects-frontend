@@ -43,7 +43,7 @@ export function monthIndexes(d: DashboardData, period: Period): number[] {
 
 export const monthLabel = (ym: string, withYear = false) => {
   const { t } = useNuxtI18n()
-  const [y, m] = ym.split('-')
-  const l = t(`dashboard.months.${m}`)
+  const [y, m] = ym.split(/\D+/)
+  const l = t(`dashboard.months.${parseInt(m, 10)}`)
   return withYear || m === '01' ? `${l} ${y.slice(2)}` : l
 }

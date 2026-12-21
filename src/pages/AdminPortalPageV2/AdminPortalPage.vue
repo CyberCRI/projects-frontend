@@ -142,7 +142,7 @@ const tabs = computed((): MenuEntry[] => {
             label: t('admin.tabs.dashboard'),
             view: { name: 'dashboardAdmin' },
             props: {},
-            icon: 'Scales',
+            icon: 'Poll',
             condition: true,
           },
         ],

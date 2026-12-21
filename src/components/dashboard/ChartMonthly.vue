@@ -15,8 +15,8 @@ const props = defineProps<{ months: string[]; series: Serie[]; gaps?: number[]; 
 const { t } = useNuxtI18n()
 
 const W = 900,
-  H = computed(() => props.height ?? 260),
-  pad = { l: 40, r: 12, t: 16, b: 30 }
+  H = computed(() => props.height ?? 300),
+  pad = { l: 40, r: 12, t: 16, b: 48 }
 const n = computed(() => props.months.length)
 // Graduations « rondes » : pas de 1, 2 ou 5 x 10^n, 4 à 6 graduations
 const scale = computed(() => {
@@ -113,8 +113,9 @@ const hover = ref<number | null>(null)
         v-show="showLabel(i)"
         :key="m"
         :x="x(i)"
-        :y="H - 10"
-        text-anchor="middle"
+        :y="H - pad.b + 14"
+        :transform="`rotate(-45, ${x(i)}, ${H - pad.b + 14})`"
+        text-anchor="end"
         class="cm-tick"
       >
         {{ monthLabel(m) }}
