@@ -7,6 +7,7 @@ const { isSuperAdmin, isAdmin } = usePermissions()
 
 const hasVectorTabs = useRuntimeConfig().public.appHasVectorDb
 const hasAgentTabs = useRuntimeConfig().public.appHasChatbotPromptDb
+const hasDashboard = useRuntimeConfig().public.appDashboardEnabled
 
 const { t } = useNuxtI18n()
 const tabs = computed((): MenuEntry[] => {
@@ -18,6 +19,19 @@ const tabs = computed((): MenuEntry[] => {
           view: { name: 'RequestsAdminTab' },
           props: {},
           icon: 'Article',
+          condition: true,
+        },
+      ]
+    : []
+
+  const dashboardTabs = hasDashboard
+    ? [
+        {
+          key: 'admin-dashboard',
+          label: t('admin.tabs.dashboard'),
+          view: { name: 'dashboardAdmin' },
+          props: {},
+          icon: 'Poll',
           condition: true,
         },
       ]
@@ -137,14 +151,7 @@ const tabs = computed((): MenuEntry[] => {
           //     label: this.$t('admin.tabs.help'),
           //     view: { name: 'faq' },
           // },
-          {
-            key: 'admin-dashboard',
-            label: t('admin.tabs.dashboard'),
-            view: { name: 'dashboardAdmin' },
-            props: {},
-            icon: 'Poll',
-            condition: true,
-          },
+          ...dashboardTabs,
         ],
       },
       {

@@ -23,6 +23,8 @@ const inflight = new Map<string, InflightBuild>()
 export default defineEventHandler(async (event) => {
   const cfg = useRuntimeConfig(event)
   const pub = cfg.public as Record<string, any>
+  if (!pub.appDashboardEnabled)
+    throw createError({ statusCode: 404, statusMessage: 'Dashboard not enabled' })
   const d = (cfg.dashboard ?? {}) as Record<string, any>
   const orgCode: string = pub.appApiOrgCode
   const apiUrl: string = String(pub.appApiUrl).replace(/\/$/, '')

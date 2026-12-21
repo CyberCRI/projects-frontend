@@ -260,6 +260,7 @@ export default defineNuxtConfig({
       appMapRendererApiKey: '',
       appNewCommentDisabled: 0,
       appIsEuFunded: '',
+      appDashboardEnabled: '',
     },
   },
   i18n: {
