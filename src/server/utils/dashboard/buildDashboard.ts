@@ -22,6 +22,24 @@ export interface BuildOptions {
   openingDate?: string // 'YYYY-MM-DD' ; sinon déduite du premier mois avec des pages vues
   searchFrom?: string // borne basse de recherche de l'ouverture (défaut 2023-01-01)
   testProjectPattern?: string // fiches de test exclues (regex sur le titre, défaut '^\\s*test')
+  onProgress?: (p: DashboardProgress) => void // avancement du calcul (flux SSE)
+}
+
+export type DashboardStep = 'organization' | 'directory' | 'projects' | 'mixpanel' | 'compute'
+export interface DashboardProgress {
+  step: DashboardStep
+  done: number
+  total: number
+  percent: number // avancement global, 0–100
+}
+
+// Part de chaque étape dans l'avancement global : [début, fin] en %
+const STEP_RANGE: Record<DashboardStep, [number, number]> = {
+  organization: [0, 5],
+  directory: [5, 15],
+  projects: [15, 70],
+  mixpanel: [70, 95],
+  compute: [95, 100],
 }
 
 // Actions de contribution suivies dans Mixpanel, regroupées pour l'affichage.
@@ -71,6 +89,17 @@ const slugFrom = (url: string, seg: string) => url.match(new RegExp(`/${seg}/([^
 
 export async function buildDashboard(o: BuildOptions): Promise<DashboardData> {
   const warnings: string[] = []
+  // Un écouteur défaillant ne doit jamais interrompre le calcul
+  const report = (step: DashboardStep, done: number, total: number) => {
+    if (!o.onProgress) return
+    const [a, b] = STEP_RANGE[step]
+    const percent = Math.round(a + (b - a) * (total > 0 ? Math.min(1, done / total) : 1))
+    try {
+      o.onProgress({ step, done, total, percent })
+    } catch (err) {
+      console.error('[dashboard] onProgress error', err)
+    }
+  }
   const P = createProjectsClient({
     baseUrl: o.projectsApiUrl,
     authorization: o.projectsAuthorization,
@@ -83,7 +112,9 @@ export async function buildDashboard(o: BuildOptions): Promise<DashboardData> {
     warnings.push("Mixpanel non configuré : seules les données de l'API Projects sont affichées.")
 
   // ---------- 1. API Projects ----------
+  report('organization', 0, 1)
   const org = await P.organization(o.orgCode)
+  report('directory', 0, 1)
   const [users, allProjects, hierarchy] = await Promise.all([
     P.users(org.id),
     P.projects(o.orgCode),
@@ -117,7 +148,14 @@ export async function buildDashboard(o: BuildOptions): Promise<DashboardData> {
   walk(hierarchy, null, 0)
 
   // Détail et groupes porteurs de chaque fiche (5 appels simultanés au plus)
+  let projectsDone = 0
+  report('projects', 0, projects.length)
   const details = await mapLimit(projects, 5, async (p: ApiProject) => {
+    const r = await projectDetails(p)
+    report('projects', ++projectsDone, projects.length)
+    return r
+  })
+  async function projectDetails(p: ApiProject) {
     const [d, g] = await Promise.all([P.projectDetail(p.id), P.projectGroups(p.id)])
     const gids = [...new Set(g.map((x: any) => (x.people_group ?? x.group ?? x).id as number))]
     // Commentaires : appelés seulement si la fiche en a (auteurs exacts, réponses comprises)
@@ -132,7 +170,7 @@ export async function buildDashboard(o: BuildOptions): Promise<DashboardData> {
       }
     }
     return { p, comments, groupIds: gids }
-  })
+  }
   const fiche = new Map(details.map((d) => [d.p.slug, d]))
 
   // ---------- 2. Mixpanel ----------
@@ -146,25 +184,38 @@ export async function buildDashboard(o: BuildOptions): Promise<DashboardData> {
     content: `"/projects/" in properties["$current_url"] or "/group/" in properties["$current_url"]`,
     edit: `"/projects/" in properties["$current_url"] and "edit" in properties["$current_url"]`,
   }
+  // Avancement Mixpanel : 2 requêtes « lecteurs » + 6 requêtes générales + 1 par action de contribution
+  const mpTotal = M ? 2 + 6 + CONTRIB_EVENTS.length : 0
+  let mpDone = 0
+  const tick = <T>(p: Promise<T>): Promise<T> =>
+    p.then((v) => {
+      if (M) report('mixpanel', ++mpDone, mpTotal)
+      return v
+    })
+  if (M) report('mixpanel', 0, mpTotal)
   const seg = (event: string, extra: Partial<SegmentationParams> = {}) =>
-    segmentation({ event, from, to, unit: 'month', type: 'general', ...extra })
+    tick(segmentation({ event, from, to, unit: 'month', type: 'general', ...extra }))
 
   // Lecteurs distincts par page de fiche sur toute la période : comptes uniques sur une seule tranche
   const spanDays = Math.round((Date.parse(to) - Date.parse(from)) / 86400000) + 1
   const readersQ = (where: string) =>
-    segmentation({
-      event: 'page_viewed',
-      from,
-      to,
-      type: 'unique',
-      interval: spanDays,
-      on: 'properties["page"]',
-      where,
-    })
+    tick(
+      segmentation({
+        event: 'page_viewed',
+        from,
+        to,
+        type: 'unique',
+        interval: spanDays,
+        on: 'properties["page"]',
+        where,
+      })
+    )
+  // Requêtes sautées (pas de comptes exclus) : comptées comme faites
+  const skip = () => tick(Promise.resolve(null))
   const W_FICHES = `"/projects/" in properties["$current_url"]`
   const [readersAll, readersExcl] = await Promise.all([
     readersQ(and(W.conn, W_FICHES)),
-    excludedIds.length ? readersQ(and(W.connExcl, W_FICHES)) : Promise.resolve(null),
+    excludedIds.length ? readersQ(and(W.connExcl, W_FICHES)) : skip(),
   ])
 
   const [pvAll, visAll, perUser, pagesAll, pagesExcl, editUsers, ...contrib] = await Promise.all([
@@ -174,10 +225,11 @@ export async function buildDashboard(o: BuildOptions): Promise<DashboardData> {
     seg('page_viewed', { where: and(W.conn, W.content), on: 'properties["page"]' }),
     excludedIds.length
       ? seg('page_viewed', { where: and(W.connExcl, W.content), on: 'properties["page"]' })
-      : Promise.resolve(null),
+      : skip(),
     seg('page_viewed', { where: and(W.conn, W.edit), on: 'properties["$user_id"]' }),
     ...CONTRIB_EVENTS.map((c) => seg(c.event, { where: W.conn, on: 'properties["$user_id"]' })),
   ])
+  report('compute', 0, 1)
 
   // Mois : de l'ouverture (premier mois avec des pages vues) au mois courant
   const series = (v: SegValues) => {

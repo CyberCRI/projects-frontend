@@ -3729,7 +3729,14 @@
       "error403": "This dashboard is only available to portal administrators.",
       "errorOther": "The dashboard could not be loaded. Please try again in a moment.",
       "retry": "Try again",
-      "refresh": "Update the figures now"
+      "refresh": "Update the figures now",
+      "steps": {
+        "organization": "Reading the organization…",
+        "directory": "Reading members, projects and groups…",
+        "projects": "Analysing projects",
+        "mixpanel": "Reading audience statistics…",
+        "compute": "Computing indicators…"
+      }
     },
     "header": {
       "title": "{org} portal dashboard",

@@ -3729,7 +3729,14 @@
       "error403": "Ce tableau de bord est réservé aux administrateurs du portail.",
       "errorOther": "Le tableau de bord n'a pas pu être chargé. Réessayez dans quelques instants.",
       "retry": "Réessayer",
-      "refresh": "Mettre à jour les chiffres maintenant"
+      "refresh": "Mettre à jour les chiffres maintenant",
+      "steps": {
+        "organization": "Lecture de l'organisation…",
+        "directory": "Lecture des membres, fiches et groupes…",
+        "projects": "Analyse des fiches",
+        "mixpanel": "Lecture des statistiques de fréquentation…",
+        "compute": "Calcul des indicateurs…"
+      }
     },
     "header": {
       "title": "Tableau de bord du portail {org}",

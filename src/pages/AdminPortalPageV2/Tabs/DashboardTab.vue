@@ -1,40 +1,30 @@
 <script setup lang="ts">
 // Page d'admin du portail : charge le JSON du tableau de bord et l'affiche.
 // Import (serveur) et visualisation (composants) restent séparés : cette page ne fait qu'un appel.
+import { useDashboardStream } from '~/composables/useDashboardStream'
 import DashboardView from '~/components/dashboard/DashboardView.vue'
-import type { DashboardData } from '~/server/utils/dashboard/types'
-import { useDashboardAuth } from '~/composables/useDashboardAuth'
-import { computed, ref } from 'vue'
+import { computed, onMounted } from 'vue'
 
 const { t } = useNuxtI18n()
 
 // TODO (équipe Projects) : ajouter definePageMeta({ middleware: [...] }) avec le middleware admin du portail
 // useHead({ title: t('dashboard.page.title') })
 
-const auth = useDashboardAuth()
-const refresh = ref(false)
-const {
-  data,
-  pending,
-  error,
-  refresh: reload,
-} = useFetch<DashboardData>('/api/admin/dashboard', {
-  server: false, // le jeton n'est disponible que dans le navigateur
-  query: computed(() => (refresh.value ? { refresh: '1' } : {})),
-  headers: computed(() => {
-    const h = auth()
-    return h ? { Authorization: h } : {}
-  }),
-  watch: false,
-})
+// Flux SSE : le calcul peut être long, on affiche son avancement
+const { data, pending, error, progress, load } = useDashboardStream()
+onMounted(() => load()) // le jeton n'est disponible que dans le navigateur
 
-async function recompute() {
-  refresh.value = true
-  await reload()
-  refresh.value = false
-}
+const reload = () => load()
+const recompute = () => load(true)
+
+const progressText = computed(() => {
+  const p = progress.value
+  if (!p) return t('dashboard.page.loading')
+  const label = t(`dashboard.page.steps.${p.step}`)
+  return p.step === 'projects' && p.total ? `${label} (${p.done} / ${p.total})` : label
+})
 const errorText = computed(() => {
-  const s = (error.value as any)?.statusCode
+  const s = error.value?.statusCode
   if (s === 401) return t('dashboard.page.error401')
   if (s === 403) return t('dashboard.page.error403')
   return t('dashboard.page.errorOther')
@@ -43,9 +33,20 @@ const errorText = computed(() => {
 
 <template>
   <main class="dbp">
-    <div v-if="pending" class="dbp-state">
-      <span class="dbp-spin" aria-hidden="true" />
-      {{ t('dashboard.page.loading') }}
+    <div v-if="pending" class="dbp-state dbp-loading">
+      <div class="dbp-row">
+        <span class="dbp-spin" aria-hidden="true" />
+        <span aria-live="polite">{{ progressText }}</span>
+      </div>
+      <div
+        class="dbp-bar"
+        role="progressbar"
+        aria-valuemin="0"
+        aria-valuemax="100"
+        :aria-valuenow="progress?.percent ?? 0"
+      >
+        <div class="dbp-bar-fill" :style="{ width: `${progress?.percent ?? 0}%` }" />
+      </div>
     </div>
     <div v-else-if="error" class="dbp-state dbp-err">
       {{ errorText }}
@@ -76,6 +77,30 @@ const errorText = computed(() => {
   background: var(--primary-lighter, #f0fffb);
   color: var(--almost-black, #101010);
   font-size: 15px;
+}
+
+.dbp-loading {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.dbp-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.dbp-bar {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--primary-light, #99ffe7);
+  overflow: hidden;
+}
+
+.dbp-bar-fill {
+  height: 100%;
+  background: var(--primary-dark, #1d727c);
+  transition: width 0.3s ease;
 }
 
 .dbp-err {
