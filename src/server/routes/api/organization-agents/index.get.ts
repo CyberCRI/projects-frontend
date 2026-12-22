@@ -1,19 +1,23 @@
 import { getUser } from '@/server/utils/check-admin-rights.js'
+import { getAgentType } from '~/server/utils/agent'
 export default defineLazyEventHandler(() => {
   const { appApiOrgCode } = useRuntimeConfig().public
 
   return defineEventHandler(async (event) => {
     const withLastConversation = !!getQuery(event)?.withLastConversation
-    const user = await getUser(event)
-    if (!user) {
-      setResponseStatus(event, 401)
-      return {
-        error: 'Unauthorized',
-      }
+    const agentType = getAgentType(getQuery(event)?.agentType)
+
+    if (withLastConversation && !agentType) {
+      sendRequestError(400, 'You need to specified agentType')
     }
 
-    const sideAssistant = await chatbotPrisma.sideAssistant.findFirst({
-      where: { orgCode: appApiOrgCode },
+    const user = await getUser(event)
+    if (!user) {
+      sendRequestError(401, 'Unauthorized')
+    }
+
+    const organizationAgents = await chatbotPrisma.organizationAgent.findMany({
+      where: { orgCode: appApiOrgCode, agentType },
       include: {
         agent: {
           select: {
@@ -29,18 +33,23 @@ export default defineLazyEventHandler(() => {
       },
     })
 
+    if (!withLastConversation && !agentType) {
+      return { organizationAgents, organizationAgent: null, lastConversation: null }
+    }
+
     let lastConversation = null
-    if (withLastConversation && sideAssistant?.agent) {
+    const organizationAgent = organizationAgents[0]
+    if (withLastConversation && organizationAgent?.agent) {
       lastConversation = await chatbotPrisma.conversation.findFirst({
         where: {
           organizationCode: appApiOrgCode,
           userId: user.id,
-          agentId: sideAssistant.agent.id,
+          agentId: organizationAgent.agent.id,
         },
         include: { messages: { orderBy: { position: 'desc' } } },
         orderBy: { lastActiveAt: 'desc' },
       })
     }
-    return { sideAssistant, lastConversation }
+    return { organizationAgent, organizationAgents, lastConversation }
   })
 })

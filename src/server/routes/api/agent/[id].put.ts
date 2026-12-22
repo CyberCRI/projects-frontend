@@ -49,12 +49,12 @@ export default defineLazyEventHandler(() => {
         sendError(409, 'agents.title-already-used')
       }
 
-      const sideAssistant = await tx.sideAssistant.findFirst({
+      const organizationAgent = await tx.organizationAgent.findFirst({
         where: { agentId: id, orgCode: appApiOrgCode },
       })
 
-      if (sideAssistant && body.isEnabled === false) {
-        sendError(409, 'agents.is-used-as-side-assistant')
+      if (organizationAgent && body.isEnabled === false) {
+        sendError(409, 'agents.is-used-as-organization-agents')
       }
 
       const oldAgent = await tx.agent.findUnique({

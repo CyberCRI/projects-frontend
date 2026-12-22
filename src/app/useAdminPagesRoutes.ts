@@ -17,9 +17,9 @@ export default function useAdminPagesRoutes() {
       },
 
       {
-        path: 'side-assitant',
-        name: 'SideAssistantAdminTab',
-        component: () => import('../pages/AdminPortalPageV2/Tabs/SideAssistantAdminTab.vue'),
+        path: 'organizations-agents',
+        name: 'OrganizationAgents',
+        component: () => import('../pages/AdminPortalPageV2/Tabs/OrganizationAgentsAdminTab.vue'),
       },
 
       {

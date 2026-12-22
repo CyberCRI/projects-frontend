@@ -14,7 +14,7 @@ export default defineLazyEventHandler(() => {
         skillContents: {
           include: { skillContent: { include: { skill: true } } },
         },
-        sideAssistants: true,
+        organizationAgents: true,
         documents: true,
         mcps: true,
         agentTranslations: true,

@@ -123,7 +123,7 @@ model Agent {
   useLatestPromptVersion Boolean @default(true)
 
   conversations     Conversation[]
-  sideAssistants    SideAssistant[]
+  organizationAgents    OrganizationAgent[]
   agentSlugAlias    AgentSlugAlias[]
   agentTranslations AgentTranslation[]
 
@@ -247,9 +247,17 @@ model ConversationMessage {
   @@index([conversationId])
 }
 
-model SideAssistant {
+enum AgentType {
+  SideAssistant
+  HomeSummary
+}
+
+model OrganizationAgent {
   id      Int    @id @default(autoincrement())
   orgCode String
   agentId Int
   agent   Agent  @relation(fields: [agentId], references: [id])
+  agentType AgentType
+
+  @@unique([orgCode, agentType])
 }

@@ -178,7 +178,7 @@ watch(
   () => props.isOpened,
   async () => {
     isLoading.value = true
-    cannotDeactivate.value = !!props.agent?.sideAssistants?.length
+    cannotDeactivate.value = !!props.agent?.organizationAgents?.length
     try {
       await Promise.all([
         (async () => {
@@ -345,7 +345,7 @@ const submit = async () => {
     const defaultErrorMessage = isEdit.value ? 'agents.edit-error' : 'agents.create-error'
     if (e?.data?.statusCode === 409) {
       finallyClose = false
-      if (e?.data?.message == 'agents.is-used-as-side-assistant') {
+      if (e?.data?.message == 'agents.is-used-as-organization-agents') {
         cannotDeactivate.value = true
         form.value.isEnabled = true
       }
@@ -392,7 +392,7 @@ const submit = async () => {
           :disabled="cannotDeactivate"
         />
         <p v-if="cannotDeactivate" class="warn-notice">
-          {{ $t('agents.is-used-as-side-assistant') }}
+          {{ $t('agents.is-used-as-organization-agents') }}
         </p>
       </div>
       <label>{{ $t('agents.description') }}</label>

@@ -3622,11 +3622,14 @@
       "prompt-required": "Prompt is required"
     }
   },
-  "side-assistant": {
+  "organization-agents": {
     "default": "Default",
-    "save-success": "Side assistant saved",
-    "save-error": "Error while saving side assistant",
-    "choose": "Choose an agent for the side assistant"
+    "save-success": "Agents saved",
+    "save-error": "Error while saving agents",
+    "type": {
+      "SideAssistant": "Choose an agent for the side assistant",
+      "HomeSummary": "Choose an agent for the home summary"
+    }
   },
   "agents-home": {
     "title": "Let's talk!",

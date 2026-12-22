@@ -38,6 +38,7 @@ const isLoading = ref(false)
 const DEFAULT_AGENT_FACTORY = () => ({
   id: 0,
   title: '',
+  slug: '',
   description: '',
   startMessage: '',
   useProfileData: true,
@@ -97,10 +98,13 @@ const loadAssistant = async () => {
       let headers = {}
       const accessToken = usersStore.accessToken // localStorage?.getItem('ACCESS_TOKEN')
       if (accessToken) headers = { Authorization: `Bearer ${accessToken}` }
-      const { sideAssistant, lastConversation } = await $fetch(
-        '/api/side-assistant?withLastConversation=true',
-        { headers }
-      )
+      const { organizationAgent, lastConversation } = await $fetch('/api/organization-agents', {
+        headers,
+        query: {
+          withLastConversation: true,
+          agentType: 'SideAssistant',
+        },
+      })
       if (lastConversation) {
         conversation.value = lastConversation
         conversationId.value = lastConversation.id
@@ -109,9 +113,9 @@ const loadAssistant = async () => {
         executeFetchConversation()
       }
 
-      if (sideAssistant && sideAssistant.agentId) {
-        CHAT_ENDPOINT.value = '/api/chatbot/chat?id=' + sideAssistant.agentId
-        agent.value = sideAssistant.agent
+      if (organizationAgent && organizationAgent.agentId) {
+        CHAT_ENDPOINT.value = '/api/chatbot/chat?id=' + organizationAgent.agentId
+        agent.value = organizationAgent.agent
         hasUserContext.value = agent.value.useProfileData
       } else {
         CHAT_ENDPOINT.value = DEFAULT_ENDPOINT

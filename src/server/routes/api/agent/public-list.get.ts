@@ -6,11 +6,9 @@ export default defineLazyEventHandler(() => {
   return defineEventHandler(async (event) => {
     const user = await getUser(event)
     if (!user) {
-      setResponseStatus(event, 401)
-      return {
-        error: 'Unauthorized',
-      }
+      sendRequestError(401, 'Unauthorized')
     }
+
     const agents = await chatbotPrisma.agent.findMany({
       where: {
         orgCode: appApiOrgCode,

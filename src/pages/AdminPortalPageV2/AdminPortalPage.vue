@@ -90,7 +90,7 @@ const tabs = computed((): MenuEntry[] => {
       {
         key: 'admin-side-assistant',
         label: t('admin.tabs.side-assistant'),
-        view: { name: 'SideAssistantAdminTab' },
+        view: { name: 'OrganizationAgents' },
         props: {},
         icon: 'SparklingFill', // TODO: use a bulb or db icon
         condition: true,

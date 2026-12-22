@@ -4,6 +4,7 @@ import useUsersStore from '~/stores/useUsers'
 import { configureClientAPI, configureOptionsAPI } from 'shared-projects-frontend/apis'
 import type { ClientAPIOptions } from 'shared-projects-frontend/apis'
 import { useRuntimeConfig } from '#imports'
+import { merge } from 'es-toolkit'
 
 /**
  * this is a functions to initialize clientAPI from shared-projects-frontends (ofetch)
@@ -143,4 +144,19 @@ export const initializeServerClientApi = (baseURL: string) => {
       },
     }
   })
+}
+
+export const defaultServerHeader = <T = any>(config?: T): T => {
+  const usersStore = useUsersStore()
+
+  const accessToken = usersStore.accessToken
+
+  return merge(
+    {
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+      },
+    },
+    config || ({} as T)
+  )
 }
