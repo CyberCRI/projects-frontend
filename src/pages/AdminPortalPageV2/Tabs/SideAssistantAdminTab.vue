@@ -17,7 +17,6 @@ const refreshAgents = async () => {
   isAsyncingAgent.value = true
   try {
     entityList.value = (await fetchAgents()) as any[]
-    console.log('entityList', entityList.value)
   } catch (e) {
     console.log(e.toString())
   } finally {
@@ -31,9 +30,9 @@ const chosenAgent = ref(0)
 const refreshSideAgent = async () => {
   isAsyncingSideAssistant.value = true
   try {
-    sideAssistant.value = await fetchSideAssistant()
-    console.log('sideAgent', sideAssistant.value)
-    if (sideAssistant.value) chosenAgent.value = sideAssistant.value.agentId || 0
+    const responseSideAssistant: any = await fetchSideAssistant()
+    sideAssistant.value = responseSideAssistant.sideAssistant || null
+    chosenAgent.value = sideAssistant.value?.agentId || 0
   } catch (e) {
     console.log(e.toString())
   } finally {
@@ -61,13 +60,11 @@ const isSaving = ref(false)
 async function submit() {
   isSaving.value = true
   try {
-    sideAssistant.value = await $fetch('/api/side-assistant', {
+    await $fetch('/api/side-assistant', {
       method: 'post',
       body: { agentId: chosenAgent.value },
       headers,
     })
-    console.log('sideAgent', sideAssistant.value)
-    if (sideAssistant.value) chosenAgent.value = sideAssistant.value.agentId || 0
     toaster.pushSuccess(t('side-assistant.save-success'))
   } catch (e) {
     console.log(e)
