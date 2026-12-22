@@ -105,9 +105,6 @@ export const useProjectTemplatesForm = (options = {}) => {
   const { t } = useNuxtI18n()
 
   const rules = computed(() => ({
-    categorie: {
-      required: helpers.withMessage(t('project.form.title-errors.required'), required),
-    },
     template: {
       required: helpers.withMessage(
         t('project.form.purpose-errors.required'),

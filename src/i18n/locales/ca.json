@@ -598,7 +598,9 @@
     "select-placeholder": "Selecciona...",
     "error": "error",
     "expand": "expandit",
-    "see-top-n": "Veureu top {n}"
+    "see-top-n": "Veureu top {n}",
+    "similarity-label": "{similarityPerc}% similar",
+    "similarity-info": "Aquest contingut s'està oferint a tu perquè té un 13215465% de similituds."
   },
   "complete-profile": {
     "bio": {
@@ -996,7 +998,31 @@
     "create-project": "Crea un projecte",
     "check-locations": "Comprova les nostres ubicacions",
     "our-locations": "Les nostres ubicacions",
-    "agents": "Agents d'IA"
+    "agents": "Agents d'IA",
+    "cards": {
+      "events": "Esdeveniments",
+      "events-help": "Descobrint esdeveniments científics, conferències, seminaris, tallers i activitats relacionades amb la investigació relacionades amb els seus camps d'interès i de xarxa d'investigació.",
+      "news": "Notícies",
+      "news-help": "Quedeu-vos al dia amb les últimes notícies, descobriments, esdeveniments d'investigació i actualitzacions dels investigadors i institucions relacionades amb els vostres camps d'investigació.",
+      "announcements": "Anuncis",
+      "announcements-help": "Trobeu anuncis importants, oportunitats, peticions de participació i actualitzacions compartits per investigadors, equips i institucions a la vostra xarxa d'investigació.",
+      "publications": "Publicacions recomanada",
+      "publications-help": "Exploreu les últimes publicacions científiques dels investigadors treballant en els seus camps d'interès, incloent-hi publicacions dels seus col·laboradors i xarxes d'investigació.",
+      "groups": "Equips i perfils amb els seus camps d'investigació",
+      "groups-help": "Descobrint equips d'investigació, laboratoris i grups científics treballant en temes relacionats amb els seus interessos i experiència.",
+      "projects": "Projectes en els seus camps d'investigació",
+      "projects-help": "Exploreu projectes de recerca i completats relacionats amb els seus camps d'interès, incloent projectes que inclouen investigadors i equips de la vostra xarxa.",
+      "profiles": "Perfils en els vostres camps d'investigació",
+      "profiles-help": "Descobrint investigadors i experts en els quals els interessos científics, l'experiència i les activitats d'investigació concorden amb els seus camps d'interès.",
+      "fundings": "Crida per projectes",
+      "fundings-help": "Trobeu oportunitats per finançar, concedir programes i peticions de projectes d'investigació rellevants pels seus camps científics i activitats d'investigació.",
+      "summary": "Què nova?",
+      "summary-help": "Descobriu un resum dels nous esdeveniments de la vostra organització per IA"
+    },
+    "search-placeholder": "(ex: Nom de projectes, nom de laboratori...)",
+    "search-chat-placeholder": "Hola, {given_name}, com puc ajudar-te? (ex: projectes microbiologia actualitzats en les últimes 3 setmanes...)",
+    "update-profile": "Actualitza el meu perfil",
+    "organise-block": "Blocs Organistes"
   },
   "language": {
     "label-en": "Anglès",
@@ -1984,7 +2010,8 @@
     "life-status": {
       "label": "Estat del projecte",
       "all": "Tots els estats"
-    }
+    },
+    "search-chat": "Xat"
   },
   "sdg": {
     "1": {
@@ -2547,6 +2574,15 @@
     },
     "people": {
       "title": "Persones recomanades"
+    },
+    "publications": {
+      "title": "publicacions recomanats"
+    },
+    "groups": {
+      "title": "Grups recomanats"
+    },
+    "users": {
+      "title": "Gent recomanada"
     }
   },
   "event": {

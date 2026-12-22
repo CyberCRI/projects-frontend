@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import VisibilityButton from '~/components/base/form/VisibilityButton.vue'
 import ContentExpandable from '~/components/base/ContentExpandable.vue'
 import IconImage from '~/components/base/media/IconImage.vue'
 import type { IconImageChoice } from '~/functs/IconImage'
@@ -83,23 +84,7 @@ watchEffect(() => {
         :aria-label="$t('common.edit')"
         @click.prevent="$emit('edit')"
       />
-      <GroupButton
-        v-if="canVisibility"
-        v-model="visibility"
-        :options="[
-          {
-            label: $t('tab.form.show_tab.show'),
-            iconName: 'Eye' satisfies IconImageChoice as IconImageChoice,
-            value: true,
-          },
-          {
-            label: $t('tab.form.show_tab.hide'),
-            iconName: 'EyeSlash' satisfies IconImageChoice as IconImageChoice,
-            value: false,
-          },
-        ]"
-        :has-icon="true"
-      />
+      <VisibilityButton v-if="canVisibility" v-model="visibility" />
     </div>
 
     <ContentExpandable

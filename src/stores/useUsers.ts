@@ -13,7 +13,8 @@ import type { AuthResult } from '~/api/auth/keycloak'
 
 import type { Right } from 'shared-projects-frontend/interfaces'
 import { userRights } from 'shared-projects-frontend/lib'
-import { isNil, pick } from 'es-toolkit'
+import { userSkeleton } from '~/skeletons/user.skeletons'
+import { isNil, mapValues, pick } from 'es-toolkit'
 import analytics from '~/analytics'
 import { defineStore } from 'pinia'
 
@@ -96,6 +97,7 @@ const useUsersStore = defineStore('users', () => {
           'landline_phone',
           'mobile_phone',
           'skype',
+          'settings',
         ]),
       }
     }
@@ -133,9 +135,11 @@ const useUsersStore = defineStore('users', () => {
     notificationsSettings.value = null
     // API proxy cookie
     document.cookie = 'jwt_access_token=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT;'
+    sessionStorage?.clear()
   }
 
   function logOut() {
+    sessionStorage?.clear()
     analytics.auth.logout()
     stopUserDataRefreshLoop()
     return removeApiCookie()
@@ -270,6 +274,21 @@ const useUsersStore = defineStore('users', () => {
     { deep: true, immediate: true }
   )
 
+  const settings = computed(() => {
+    const defaultSettings = userSkeleton().settings
+    if (!isConnected.value) {
+      return {
+        ...mapValues(defaultSettings, () => false),
+        id: defaultSettings.id,
+      }
+    }
+
+    return {
+      ...defaultSettings,
+      ...user.value.settings,
+    }
+  })
+
   return {
     // state
     refreshToken,
@@ -287,6 +306,7 @@ const useUsersStore = defineStore('users', () => {
     id,
     slugOrId,
     user,
+    settings,
     // actions
     forceSetUser,
     stopUserDataRefreshLoop,

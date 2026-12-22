@@ -1,5 +1,6 @@
 <script setup>
 import { usePermissions } from '~/composables/usePermissions/usePermissions'
+import { useChatBot } from '~/stores/useChatBot'
 import useUsersStore from '@/stores/useUsers'
 // import { shuffle } from 'es-toolkit'
 import analytics from '@/analytics'
@@ -152,7 +153,7 @@ const spinner = `
   >
   <defs>
         <style type="text/css"><![CDATA[
-            @-webkit-keyframes spin {
+            @-webkit-keyframes spin {textInputOptions
               from {
                 -webkit-transform: rotate(0deg)
               }
@@ -533,6 +534,20 @@ watch(pendingElicitation, (pending) => {
   const input = root?.querySelector('#input')
   if (input) input.style.display = pending ? 'none' : ''
 })
+
+const chatBotStore = useChatBot()
+watch(
+  () => chatBotStore.tempConversation,
+  (newConversation) => {
+    if (!newConversation) {
+      return
+    }
+
+    resetConversation()
+    chatBox.value?.submitUserMessage({ text: newConversation })
+    chatBotStore.cleanConversation()
+  }
+)
 </script>
 
 <template>

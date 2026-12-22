@@ -46,6 +46,16 @@ const emit = defineEmits<{
 const imageLoaded = ref(false)
 const imageError = ref(false)
 
+// reset error if pictures is changed
+watch(
+  () => [props.pictureData, props.pictureSize],
+  () => {
+    imageError.value = false
+    imageLoaded.value = false
+  },
+  { deep: true }
+)
+
 const src = computed(() => {
   const defaultPicture = usePublicURL(props.defaultPicture)
   if (imageError.value) {

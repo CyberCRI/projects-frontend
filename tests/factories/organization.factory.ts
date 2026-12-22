@@ -38,6 +38,7 @@ export const OrganizationFactory = createFactory<OrganizationModel>((faker) => (
   description: '',
   chat_button_text: '',
   onboarding_enabled: false,
+  enable_ia: true,
   modules: {
     projects: 0,
     groups: 0,

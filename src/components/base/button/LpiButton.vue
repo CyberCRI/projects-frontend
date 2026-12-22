@@ -14,8 +14,10 @@
     rel="noopener"
     class="lpi-button shadow-box"
     :to="to"
+    @mouseover.prevent="openModals('btnHover')"
+    @mouseleave.prevent="closeModals('btnHover')"
   >
-    <ButtonContent :label="label" :btn-icon="btnIcon" :no-text-transform="noTextTransform" />
+    <ButtonContent :label="showLabel" :btn-icon="btnIcon" :no-text-transform="noTextTransform" />
   </component>
 </template>
 
@@ -35,6 +37,7 @@ const props = withDefaults(
     to?: RouteLocationRaw
     color?: 'primary-dark' | 'red' | 'gray' | 'white'
     textColor?: 'primary-dark' | 'red' | 'gray' | 'white'
+    labelHover?: boolean
   }>(),
   {
     label: null,
@@ -47,12 +50,20 @@ const props = withDefaults(
     to: null,
     color: 'primary-dark',
     textColor: 'white',
+    labelHover: false,
   }
 )
+
+const { stateModals, openModals, closeModals } = useModals({ btnHover: false })
+const { isTablet } = useViewportWidth()
 
 const iconOnly = computed(() => (!props.label || !props.label.length) && props.btnIcon)
 
 const is = computed(() => (props.to ? resolveComponent('NuxtLink') : 'button'))
+
+const showLabel = computed(() =>
+  stateModals.value.btnHover || !props.labelHover || isTablet.value ? props.label : ''
+)
 </script>
 
 <style lang="scss" scoped>

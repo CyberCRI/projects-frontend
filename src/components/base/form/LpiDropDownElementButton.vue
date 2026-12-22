@@ -21,7 +21,7 @@ export type Option = {
   id: number
   label?: string
   name?: string
-  value: string
+  value?: string
   children?: Option[]
 }
 

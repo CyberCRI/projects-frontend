@@ -31,14 +31,14 @@
     <p class="profile-document-description skeletons-text" :class="{ preview: preview }">
       {{ document.$t.description }}
     </p>
-    <span v-if="document.publication_date" class="skeletons-text">
-      {{
-        new Date(document.publication_date).toLocaleDateString(locale, {
-          year: 'numeric',
-          month: 'long',
-        })
-      }}
-    </span>
+    <DateTime
+      v-if="document.publication_date"
+      :date="document.publication_date"
+      :options="{
+        year: 'numeric',
+        month: 'long',
+      }"
+    />
     <div class="doc-sources-container">
       <IdentifierLink
         v-for="identifier in document.identifiers"
@@ -55,6 +55,10 @@
       :label="`${document.modules.similars || ''} ${t(`profile.${documentType}-similars`)}`"
       @click="emit('similar', document)"
     />
+    <SimilarityInfo
+      v-if="showSimilarity && isGoodSimilarScore(document.similarity)"
+      :similarity="document.similarity"
+    />
   </article>
 </template>
 
@@ -65,10 +69,13 @@ import type {
 } from 'shared-projects-frontend/models'
 
 import IdentifierLink from '~/components/profile/modules/Documents/IdentifierLink.vue'
+import SimilarityInfo from '~/components/cards/SimilarityInfo.vue'
+import { isGoodSimilarScore } from '~/functs/similars'
+import DateTime from '~/components/base/DateTime.vue'
 import PushPinSvg from '~/assets/svg/pushpin.svg'
 import { isNil } from 'es-toolkit'
 
-const { t, locale } = useNuxtI18n()
+const { t } = useNuxtI18n()
 const emit = defineEmits(['similar'])
 
 withDefaults(
@@ -77,8 +84,9 @@ withDefaults(
     documentType: ResearcherDocumentType
     preview?: boolean
     similar?: boolean
+    showSimilarity?: boolean
   }>(),
-  { similar: true, preview: false }
+  { similar: true, preview: false, showSimilarity: false }
 )
 </script>
 

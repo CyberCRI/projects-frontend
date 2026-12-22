@@ -598,7 +598,9 @@
     "select-placeholder": "Selecteren...",
     "error": "fout",
     "expand": "uitzetten",
-    "see-top-n": "Zie boven {n}"
+    "see-top-n": "Zie boven {n}",
+    "similarity-label": "{similarityPerc}% vergelijkbaar",
+    "similarity-info": "Deze inhoud wordt u aangeboden omdat het een overeenkomst heeft van {similarityPerc}%."
   },
   "complete-profile": {
     "bio": {
@@ -996,7 +998,31 @@
     "create-project": "Een project aanmaken",
     "check-locations": "Controleer onze locaties",
     "our-locations": "Onze locaties",
-    "agents": "AI-agenten"
+    "agents": "AI-agenten",
+    "cards": {
+      "events": "Gebeurtenissen",
+      "events-help": "Ontdek aankomende wetenschappelijke evenementen, conferenties, seminars, workshops en onderzoeksgerelateerde activiteiten verbonden met uw interessegebieden en onderzoeksnetwerk.",
+      "news": "Nieuws",
+      "news-help": "Blijf op de hoogte van het laatste nieuws, ontdekkingen, onderzoeksontwikkelingen en updates van onderzoekers en instellingen die verbonden zijn met uw onderzoeksdomeinen.",
+      "announcements": "Mededelingen",
+      "announcements-help": "Vind belangrijke aankondigingen, mogelijkheden, roept op tot deelname en updates gedeeld door onderzoekers, teams en instellingen in uw onderzoeksnetwerk.",
+      "publications": "Aanbevolen publikaties",
+      "publications-help": "Ontdek de nieuwste wetenschappelijke publicaties van onderzoekers die op uw vakgebieden werken, waaronder publicaties van uw medewerkers en onderzoeksnetwerk.",
+      "groups": "Teams & profielen met uw onderzoeksvelden",
+      "groups-help": "Ontdek onderzoeksteams, laboratoria en wetenschappelijke groepen die werken aan onderwerpen die verband houden met uw onderzoeksinteresses en expertise.",
+      "projects": "Projecten in uw onderzoeksgebieden",
+      "projects-help": "Verken lopende en afgeronde onderzoeksprojecten met betrekking tot uw interessegebieden, inclusief projecten waarbij onderzoekers en teams van uw netwerk betrokken zijn.",
+      "profiles": "Profielen in uw onderzoeksgebieden",
+      "profiles-help": "Ontdek onderzoekers en experts wiens wetenschappelijke interesses, expertise en onderzoeksactiviteiten overeenkomen met uw interessegebieden.",
+      "fundings": "Oproepen tot het indienen van projecten",
+      "fundings-help": "Zoek financieringsmogelijkheden, subsidieprogramma's en roep op tot onderzoeksprojecten die relevant zijn voor uw wetenschappelijke vakgebieden en onderzoeksactiviteiten.",
+      "summary": "Wat is er nieuw?",
+      "summary-help": "Ontdek een samenvatting van nieuwe evenementen van uw organisatie door IA"
+    },
+    "search-placeholder": "(ex: naam van de projecten, laboratoriumnaam ...)",
+    "search-chat-placeholder": "Hallo {given_name}, wat kan ik voor u doen? (ex: microbiologieprojecten bijgewerkt in de laatste 3 weken ...)",
+    "update-profile": "Mijn profiel bijwerken",
+    "organise-block": "Organiseer blokken"
   },
   "language": {
     "label-en": "Engels",
@@ -1984,7 +2010,8 @@
     "life-status": {
       "label": "Projectstatus",
       "all": "Alle statussen"
-    }
+    },
+    "search-chat": "Gesprek"
   },
   "sdg": {
     "1": {
@@ -2546,6 +2573,15 @@
       "title": "Aanbevolen projecten"
     },
     "people": {
+      "title": "Aanbevolen personen"
+    },
+    "publications": {
+      "title": "Aanbevolen publikaties"
+    },
+    "groups": {
+      "title": "Aanbevolen groepen"
+    },
+    "users": {
       "title": "Aanbevolen personen"
     }
   },

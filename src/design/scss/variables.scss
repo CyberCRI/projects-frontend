@@ -9,6 +9,7 @@ $primary: #00dba7; // Carribean green, Brand01, Success
 $primary-lighter: #f0fffb; // Mint cream, Brand01_lighter
 $primary-light: #99ffe7; // Aquamarine, Brand01_light
 $primary-dark: #1d727c; // Ming, Brand01_dark
+$primary-darker: #104f56; // Ming, Brand01_dark
 $black: #000; // no ?
 $almost-black: #101010; // black
 $mid-gray: #999; // Grey04
@@ -129,6 +130,7 @@ $location-event: $salmon;
   --primary-lighter: #{$primary-lighter};
   --primary-light: #{$primary-light};
   --primary-dark: #{$primary-dark};
+  --primary-darker: #{$primary-darker};
   --black: #{$black};
   --almost-black: #{$almost-black};
   --gray: #{$gray};

@@ -598,7 +598,9 @@
     "select-placeholder": "Seleccione...",
     "error": "error",
     "expand": "Ampliación",
-    "see-top-n": "Véase la parte superior {n}"
+    "see-top-n": "Véase la parte superior {n}",
+    "similarity-label": "{similarityPerc}% similar",
+    "similarity-info": "Este contenido se le ofrece porque tiene una semejanza {similarityPerc}%."
   },
   "complete-profile": {
     "bio": {
@@ -996,7 +998,31 @@
     "create-project": "Crear un proyecto",
     "check-locations": "Revisa nuestras ubicaciones",
     "our-locations": "Nuestras ubicaciones",
-    "agents": "Agentes de IA"
+    "agents": "Agentes de IA",
+    "cards": {
+      "events": "Eventos",
+      "events-help": "Descubra los próximos eventos científicos, conferencias, seminarios, talleres y actividades relacionadas con la investigación relacionadas con sus campos de interés y red de investigación.",
+      "news": "Noticias",
+      "news-help": "Manténgase al día con las últimas noticias, descubrimientos, desarrollos de investigación y actualizaciones de investigadores e instituciones conectados a sus campos de investigación.",
+      "announcements": "Anuncios",
+      "announcements-help": "Encuentre importantes anuncios, oportunidades, llamadas a la participación y actualizaciones compartidas por investigadores, equipos e instituciones en su red de investigación.",
+      "publications": "Publicaciones recomendadas",
+      "publications-help": "Explore las últimas publicaciones científicas de investigadores que trabajan en sus campos de interés, incluyendo publicaciones de sus colaboradores y red de investigación.",
+      "groups": "Equipos &amp; perfiles con sus campos de investigación",
+      "groups-help": "Descubra equipos de investigación, laboratorios y grupos científicos trabajando en temas relacionados con sus intereses y experiencia en investigación.",
+      "projects": "Proyectos en sus campos de investigación",
+      "projects-help": "Explore proyectos de investigación en curso y completados relacionados con sus campos de interés, incluyendo proyectos relacionados con investigadores y equipos de su red.",
+      "profiles": "Perfiles en sus campos de investigación",
+      "profiles-help": "Descubra investigadores y expertos cuyas actividades científicas, experiencia e investigación coinciden con sus campos de interés.",
+      "fundings": "Llamadas para proyectos",
+      "fundings-help": "Encontrar oportunidades de financiación, otorgar programas y pedir proyectos de investigación relevantes para sus campos científicos y actividades de investigación.",
+      "summary": "¿Qué es nuevo?",
+      "summary-help": "Descubra un resumen de nuevos eventos de su organización por IA"
+    },
+    "search-placeholder": "(ex: nombre de los proyectos, nombre de laboratorio...)",
+    "search-chat-placeholder": "Hola {given_name}, ¿cómo puedo ayudarle? (ex: proyectos de microbiología actualizados en las últimas 3 semanas ...)",
+    "update-profile": "Actualizar mi perfil",
+    "organise-block": "Organizar bloques"
   },
   "language": {
     "label-en": "Inglés",
@@ -1984,7 +2010,8 @@
     "life-status": {
       "label": "Estado del proyecto",
       "all": "Todos los estados"
-    }
+    },
+    "search-chat": "Chat"
   },
   "sdg": {
     "1": {
@@ -2546,6 +2573,15 @@
       "title": "Proyectos recomendados"
     },
     "people": {
+      "title": "Personas recomendadas"
+    },
+    "publications": {
+      "title": "Publicaciones recomendadas"
+    },
+    "groups": {
+      "title": "Grupos recomendados"
+    },
+    "users": {
       "title": "Personas recomendadas"
     }
   },

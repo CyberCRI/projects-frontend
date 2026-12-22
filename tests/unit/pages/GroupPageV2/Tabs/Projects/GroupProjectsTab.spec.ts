@@ -3,8 +3,8 @@ import { lpiMountSuspended } from '~~/tests/helpers/LpiMount'
 
 import { PaginationsFactory } from '~~/tests/factories/paginations.factory'
 import { groupTranslatedFactory } from '~~/tests/factories/group.factory'
-import ProjectPreview from '~/components/project/ProjectPreview.vue'
 import { ProjectFactory } from '~~/tests/factories/project.factory'
+import ProjectPreview from '~/components/cards/ProjectPreview.vue'
 import { registerEndpoint } from '@nuxt/test-utils/runtime'
 import { beforeEach, describe, expect, it } from 'vitest'
 

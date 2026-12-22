@@ -38,5 +38,6 @@ export const organizationSkeleton = (def?: OrganizationModel): OrganizationModel
     files: 0,
     categories: 0,
   },
+  enable_ia: false,
   ...(def ?? {}),
 })

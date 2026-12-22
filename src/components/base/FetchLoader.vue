@@ -40,6 +40,7 @@ const props = withDefaults(
     error404?: boolean | NuxtLinkProps['to']
     withData?: boolean
     onlyError?: boolean
+    ignoreError?: boolean
     skeleton?: boolean
     classLoading?: string
     classError?: string
@@ -49,6 +50,7 @@ const props = withDefaults(
     label: null,
     onlyError: false,
     skeleton: false,
+    ignoreError: false,
     classLoading: '',
     classError: '',
     error: null,
@@ -80,11 +82,11 @@ const inLoading = computed(() => {
 })
 
 const isError = computed(() => {
-  return actualStatus.value === 'error'
+  return actualStatus.value === 'error' && !props.ignoreError
 })
 
 const loading = computed(() => {
-  if (props.withData === true || props.onlyError) {
+  if (props.withData === true || props.onlyError || props.ignoreError) {
     return false
   }
   return inLoading.value
