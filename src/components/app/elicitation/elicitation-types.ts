@@ -57,7 +57,23 @@ export interface ElicitationOption {
   title: string
 }
 
+/**
+ * Custom widgets: MCP string fields can not carry a custom `format`, so the tool tells the form
+ * which fields use a custom widget with an `x-widgets` map at the `requestedSchema` level
+ * (unknown keys are kept there, `{ [fieldKey]: 'html' }`).
+ */
+export type ElicitationWidgets = Record<string, 'html'>
+
 // --- field type guards: mirror the dispatch done by ElicitationSubForm ---
+
+/** String field edited with the rich text (HTML) editor */
+export const isHtmlField = (
+  requestedSchema: ElicitationRequestBody['requestedSchema'] | undefined,
+  key: string,
+  def: PrimitiveSchemaDefinition | undefined
+): def is StringField =>
+  def?.type === 'string' &&
+  (requestedSchema?.['x-widgets'] as ElicitationWidgets | undefined)?.[key] === 'html'
 
 export const isStringField = (def: PrimitiveSchemaDefinition | undefined): def is StringField =>
   def?.type === 'string' && !('enum' in def && def.enum) && !('oneOf' in def && def.oneOf)

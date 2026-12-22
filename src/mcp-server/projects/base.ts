@@ -1,6 +1,7 @@
 import type { CallToolResult, ServerContext } from '@modelcontextprotocol/server'
 import type { ClientAPIOptions } from 'shared-projects-frontend/apis'
 import { traceMcp } from '@/server/projects-agent/tracers/trace-mcp'
+import { isInputRequiredResult } from '@modelcontextprotocol/server'
 
 const runtimeConfig = useRuntimeConfig()
 export const orgCode = runtimeConfig.public.appApiOrgCode
@@ -62,6 +63,12 @@ export const resultFromTool = <Args, Output>(
           },
         ],
       }
+    }
+
+    // multi-round-trip tools (elicitation) return `inputRequired(...)`:
+    // it must reach the SDK untouched, not be stringified into a text result
+    if (isInputRequiredResult(output)) {
+      return output as unknown as CallToolResult
     }
 
     return {

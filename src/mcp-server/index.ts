@@ -1,6 +1,9 @@
+import registerBlogEntryTemplateTool from './projects/blog-entry-template-tool'
 import registerOrganizationTool from './projects/organization-tool'
+import registerBlogEntryPrompt from './prompts/blog-entry-prompt'
 import registerInstructionTool from './projects/instruction-tool'
 import registerResearcherTool from './projects/researcher-tool'
+import registerBlogEntryTool from './projects/blog-entry-tool'
 import registerStructureTool from './projects/structure-tool'
 import registerSorbobotTool from './sorbobot/sorbobot-tool'
 import registerProjectTool from './projects/project-tool'
@@ -19,7 +22,7 @@ import registerSdgTool from './projects/sdg-tool'
 function createMCPServer() {
   // Create an MCP server
   const server = new McpServer({
-    name: 'demo-server',
+    name: 'lpi-projects-mcp',
     version: '1.0.0',
   })
 
@@ -54,6 +57,13 @@ function createMCPServer() {
   registerInstructionTool(server)
 
   registerEventTool(server)
+
+  registerBlogEntryTool(server)
+
+  registerBlogEntryTemplateTool(server)
+
+  // prompts (user-invoked guides, not tools)
+  registerBlogEntryPrompt(server)
 
   return server
 }
