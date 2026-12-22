@@ -1,0 +1,93 @@
+// Client minimal de l'API Projects pour le tableau de bord.
+// Authentification : jeton du compte de service (runtimeConfig.dashboard.projectsApiToken) si présent,
+// sinon le jeton de l'admin qui consulte le tableau de bord (en-tête Authorization relayé).
+
+export interface ProjectsClientOptions {
+  baseUrl: string
+  authorization: string
+}
+
+export interface ApiUser {
+  id: number
+  keycloak_id: string
+  email: string
+  given_name: string
+  family_name: string
+  email_verified: boolean
+  last_login: string | null
+  created_at: string
+  current_org_role: string
+}
+export interface ApiProject {
+  id: string
+  slug: string
+  title: string
+  publication_status: 'public' | 'org' | 'private' | string
+  created_at: string
+  categories: Array<{ id: number; slug: string; name: string }>
+}
+export interface ApiProjectDetail {
+  id: string
+  views: number
+  modules?: Record<string, number>
+}
+export interface ApiGroupNode {
+  id: number
+  slug: string
+  name: string
+  children?: ApiGroupNode[]
+}
+
+export function createProjectsClient(opts: ProjectsClientOptions) {
+  const headers = { Authorization: opts.authorization, Accept: 'application/json' }
+
+  async function get<T>(path: string): Promise<T> {
+    const url = path.startsWith('http') ? path : `${opts.baseUrl}${path}`
+    return await $fetch<T>(url, { headers, retry: 2, retryDelay: 500 })
+  }
+
+  async function getAll<T>(path: string): Promise<T[]> {
+    const out: T[] = []
+    let next: string | null = path
+    while (next) {
+      const page: { results: T[]; next: string | null } = await get(next)
+      out.push(...page.results)
+      next = page.next
+    }
+    return out
+  }
+
+  return {
+    organization: (code: string) =>
+      get<{ id: number; code: string; title?: string; name?: string }>(`/v1/organization/${code}/`),
+    users: (orgPk: number) =>
+      getAll<ApiUser>(
+        `/v1/user/admin-list/?current_org_role=admins,facilitators,users,viewers&ordering=-created_at&current_org_pk=${orgPk}&limit=100&offset=0`
+      ),
+    projects: (code: string) => getAll<ApiProject>(`/v1/project/?organizations=${code}&limit=100`),
+    projectDetail: (id: string) => get<ApiProjectDetail>(`/v1/project/${id}/`),
+    projectGroups: (id: string) => getAll<any>(`/v1/project/${id}/group/?limit=100`),
+    // Commentaires d'une fiche (auteur.keycloak_id = $user_id de l'outil de mesure)
+    projectComments: (id: string) => getAll<any>(`/v1/project/${id}/comment/?limit=100`),
+    groupHierarchy: (code: string) =>
+      get<ApiGroupNode>(`/v1/organization/${code}/people-groups-hierarchy/?depth=6`),
+  }
+}
+
+// Exécute fn sur chaque élément avec au plus `limit` appels simultanés.
+export async function mapLimit<T, R>(
+  items: T[],
+  limit: number,
+  fn: (x: T) => Promise<R>
+): Promise<R[]> {
+  const out: R[] = new Array(items.length)
+  let i = 0
+  const workers = Array.from({ length: Math.min(limit, items.length) }, async () => {
+    while (i < items.length) {
+      const k = i++
+      out[k] = await fn(items[k])
+    }
+  })
+  await Promise.all(workers)
+  return out
+}

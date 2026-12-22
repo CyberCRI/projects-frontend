@@ -21,6 +21,7 @@ import { imageSizesFormData, pictureApiToImageSizes } from '~/functs/imageSizesU
 import { refreshGroupData } from '~/composables/groups/refreshGroup'
 import type { AsyncDataRequestStatus } from 'nuxt/app'
 import { isEqual } from 'es-toolkit'
+import analytics from '~/analytics'
 
 const props = defineProps({
   groupIdOrSlug: {
@@ -216,6 +217,8 @@ const createGroup = async () => {
     // save header
     await updateHeader(newGroupId)
 
+    analytics.group.create(newGroup)
+
     startEditWatcher()
 
     // reload current user rights in case they changed
@@ -246,10 +249,12 @@ const updateGroup = async () => {
     payload.id = props.groupIdOrSlug
     payload.type = form.value.type
 
-    await patchGroup(orgCode.value, props.groupIdOrSlug, payload)
+    const updatedGroup = await patchGroup(orgCode.value, props.groupIdOrSlug, payload)
 
     // save header
     await updateHeader(props.groupIdOrSlug)
+
+    analytics.group.update(updatedGroup)
 
     refresh()
 

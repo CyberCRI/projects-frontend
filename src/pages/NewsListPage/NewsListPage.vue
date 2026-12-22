@@ -56,6 +56,7 @@ import type { QueryFilterNews } from 'shared-projects-frontend/models'
 
 import { deleteNews } from 'shared-projects-frontend/apis'
 import { getAllNews } from '~/api/v2/news.service'
+import analytics from '~/analytics'
 
 import PaginationButtonsV2 from '~/components/base/navigation/PaginationButtonsV2.vue'
 import EditNewsDrawer from '~/components/news/EditNewsDrawer/EditNewsDrawer.vue'
@@ -114,6 +115,7 @@ const onConfirmDelete = async () => {
   asyncingDelete.value = true
   try {
     await deleteNews(organizationCode, selectedNews.value.id)
+    analytics.news.delete(selectedNews.value)
     toaster.pushSuccess(t('news.delete.success'))
     refresh()
   } catch (err) {

@@ -231,7 +231,8 @@
       "people": "Mensen",
       "projects": "Projecten",
       "organization": "Organisatie",
-      "agent-mcp": "MCP"
+      "agent-mcp": "MCP",
+      "dashboard": "Dashboard"
     },
     "page-title": "Beheerder",
     "portal": {
@@ -3739,5 +3740,139 @@
   "eu-funded": {
     "text": "Gefinancierd door de Europese Unie. De hier geuite ideeën en meningen komen echter uitsluitend voor rekening van de auteur(s) en geven niet noodzakelijkerwijs die van de Europese Unie of het Europese Uitvoerende Agentschap onderwijs en cultuur (EACEA) weer. Noch de Europese Unie, noch het EACEA kan ervoor aansprakelijk worden gesteld.",
     "image": "/eu-funded/NL_Co-fundedbytheEU_RGB_POS.png"
+  },
+  "dashboard": {
+    "locale": "nl-NL",
+    "months": {
+      "1": "jan.",
+      "2": "feb.",
+      "3": "mrt.",
+      "4": "apr.",
+      "5": "mei",
+      "6": "jun.",
+      "7": "jul.",
+      "8": "aug.",
+      "9": "sep.",
+      "10": "okt.",
+      "11": "nov.",
+      "12": "dec."
+    },
+    "approx": "≈ {n}",
+    "page": {
+      "title": "Dashboard van het portaal",
+      "loading": "Dashboard wordt voorbereid… De eerste keer kan dit een minuut duren.",
+      "error401": "Je sessie is verlopen. Log opnieuw in om het dashboard te zien.",
+      "error403": "Dit dashboard is alleen voor beheerders van het portaal.",
+      "errorOther": "Het dashboard kon niet worden geladen. Probeer het over enkele ogenblikken opnieuw.",
+      "retry": "Opnieuw proberen",
+      "refresh": "Cijfers nu bijwerken"
+    },
+    "header": {
+      "title": "Dashboard van het portaal {org}",
+      "since": "Sinds {opening} · bijgewerkt op {updated}",
+      "period": "Periode",
+      "periodAll": "Sinds de opening",
+      "period12m": "Afgelopen 12 maanden",
+      "periodYtd": "Lopend jaar",
+      "hideTeam": "Activiteit van het begeleidingsteam verbergen ({names})",
+      "notice": "Een deel van de bezoeken ontgaat onze tool voor bezoekersmeting, bijvoorbeeld door advertentieblokkers of de instellingen van sommige browsers: in {year} ziet de tool slechts ongeveer {pct}% van de ingelogde leden. Cijfers met “≈” ervoor zijn schattingen die jaar na jaar rekening houden met dit verschil.",
+      "noMixpanel": "Bezoekersmeting is niet ingesteld op dit portaal: alleen cijfers uit de database (accounts, projecten, reacties) worden getoond."
+    },
+    "chart": {
+      "notMeasured": "niet gemeten",
+      "showMore": "Volgende tonen | Volgende {n} tonen",
+      "showLess": "Minder tonen"
+    },
+    "funnel": {
+      "title": "Van uitgenodigd account tot bijdrager",
+      "intro": "Sinds de opening van het portaal: hoeveel uitgenodigde mensen gebruikers en daarna bijdragers zijn geworden.",
+      "invited": "Uitgenodigde mensen",
+      "invitedNote": "hebben een uitnodiging voor het portaal ontvangen",
+      "activated": "Geactiveerde accounts",
+      "activatedNote": "hebben hun uitnodiging geaccepteerd",
+      "loggedIn": "Al langs geweest",
+      "loggedInNote": "hebben minstens één keer ingelogd",
+      "contributors": "Bijdragers",
+      "contributorsNote": "hebben een project aangemaakt, bewerkt of becommentarieerd · schatting ({n} geteld)",
+      "contributorsExactNote": "hebben een reactie op een project geplaatst (zonder bezoekersmeting worden andere acties niet geteld)",
+      "rate": "oftewel {pct}% van de vorige stap"
+    },
+    "activity": {
+      "title": "De leden die naar het portaal komen",
+      "intro": "Aantal ingelogde mensen per maand, waaronder degenen die voor het eerst kwamen.",
+      "avg": "ingelogde mensen per maand gemiddeld",
+      "peak": "op het hoogtepunt ({month})",
+      "return2": "van de leden die kwamen, kwamen terug in minstens twee verschillende maanden",
+      "return3": "kwamen terug in minstens drie verschillende maanden",
+      "serieConnected": "Ingelogde mensen (≈)",
+      "serieNew": "waarvan nieuwkomers (≈)",
+      "note": "Het terugkeerpercentage beslaat de hele periode sinds de opening. De laatste maand is nog bezig."
+    },
+    "consultations": {
+      "title": "De projecten die leden bekeken",
+      "intro": "Aantal keren dat een project werd geopend door een ingelogd persoon.",
+      "total": "projectweergaven in de periode",
+      "viewed": "projecten minstens één keer bekeken ({pct}%)",
+      "serie": "Projectweergaven (≈)"
+    },
+    "topFiches": {
+      "title": "De 10 meest bekeken projecten",
+      "introViews": "Aantal weergaven door ingelogde leden sinds de opening van het portaal.",
+      "introReaders": "Aantal verschillende ingelogde mensen dat het project heeft geopend sinds de opening van het portaal.",
+      "views": "Weergaven",
+      "readers": "Lezers",
+      "private": "privé",
+      "privateNote": "{n} van deze projecten is privé: alleen de leden ervan en de beheerders kunnen het lezen. Het openstellen voor alle leden van het portaal zou het nog meer lezers opleveren. | {n} van deze projecten zijn privé: alleen hun leden en de beheerders kunnen ze lezen. Ze openstellen voor alle leden van het portaal zou ze nog meer lezers opleveren."
+    },
+    "categories": {
+      "title": "De meest bekeken categorieën",
+      "intro": "Aandeel van de projectweergaven per portaalcategorie sinds de opening. Een project kan tot meerdere categorieën behoren.",
+      "lessThan1": "< 1%"
+    },
+    "groups": {
+      "title": "De meest bekeken groepen",
+      "introFiches": "Weergaven van de projecten van elke groep sinds de opening van het portaal.",
+      "introPages": "Bezoeken aan de pagina van elke groep sinds de opening van het portaal.",
+      "level1": "Hoofdgroepen",
+      "direct": "Groepen",
+      "fiches": "Hun projecten",
+      "pages": "Hun pagina",
+      "level1Hint": "“Hoofdgroepen”: elke groep wordt meegeteld in de groep op het hoogste niveau waartoe hij behoort."
+    },
+    "content": {
+      "title": "De projecten van het portaal",
+      "intro": "Projecten aangemaakt per maand en totaal aantal projecten op het portaal.",
+      "total": "projecten op het portaal",
+      "created12": "projecten aangemaakt in de afgelopen 12 maanden",
+      "serieCreated": "Projecten aangemaakt in de maand",
+      "serieTotal": "Totaal aantal projecten",
+      "whoCanRead": "Wie kan de projecten lezen?",
+      "public": "Openbaar",
+      "publicHint": "zichtbaar voor iedereen, ook zonder account",
+      "org": "Open voor leden",
+      "orgHint": "zichtbaar voor alle ingelogde leden",
+      "private": "Privé",
+      "privateHint": "alleen zichtbaar voor hun leden en de beheerders",
+      "privateNote": "Het privéproject kan niet worden gelezen door de andere leden van het portaal. Het openstellen voor leden is de eenvoudigste manier om praktijken te verspreiden. | De {n} privéprojecten kunnen niet worden gelezen door de andere leden van het portaal. Ze openstellen voor leden is de eenvoudigste manier om praktijken te verspreiden."
+    },
+    "community": {
+      "title": "De bijdragers",
+      "intro": "Mensen die de projecten sinds de opening van het portaal tot leven hebben gebracht. Eén persoon kan meerdere acties uitvoeren.",
+      "contributors": "mensen hebben een project aangemaakt, bewerkt of becommentarieerd",
+      "comments": "reactie, op {f} project | reacties, op {f} projecten",
+      "byAction": "Aantal mensen per type actie",
+      "tip": "Reacties zijn de eenvoudigste manier om een project levend te houden: leden uitnodigen te vertellen hoe ze een praktijk in hun school hebben toegepast, verrijkt het project voor iedereen.",
+      "actions": {
+        "create": "Project aanmaken",
+        "edit": "Project bewerken",
+        "goals": "Doelen en impact",
+        "blog": "Logboek",
+        "comment": "Reactie"
+      }
+    },
+    "anonymous": {
+      "title": "En zonder in te loggen?",
+      "text": "Het portaal ontvangt ook bezoekers die niet zijn ingelogd: gemiddeld ≈ {visitors} per maand, voor ≈ {pages} paginaweergaven in de periode. Dat zijn nieuwsgierigen, maar ook leden die nog niet hebben ingelogd."
+    }
   }
 }

@@ -231,7 +231,8 @@
       "people": "Inimesed",
       "projects": "Projektid",
       "organization": "Organisatsioon",
-      "agent-mcp": "MCP"
+      "agent-mcp": "MCP",
+      "dashboard": "Töölaud"
     },
     "page-title": "Admin",
     "portal": {
@@ -3739,5 +3740,139 @@
   "eu-funded": {
     "text": "Rahastatud Euroopa Liidu poolt. Avaldatud seisukohad ja arvamused on ainult autori(te) omad ega pruugi kajastada Euroopa Liidu või Euroopa Hariduse ja Kultuuri Rakendusameti (EACEA) seisukohti ja arvamusi. Euroopa Liit ega EACEA nende eest ei vastuta.",
     "image": "/eu-funded/ET_Co-fundedbytheEU_RGB_POS.png"
+  },
+  "dashboard": {
+    "locale": "et-EE",
+    "months": {
+      "1": "jaan",
+      "2": "veebr",
+      "3": "märts",
+      "4": "apr",
+      "5": "mai",
+      "6": "juuni",
+      "7": "juuli",
+      "8": "aug",
+      "9": "sept",
+      "10": "okt",
+      "11": "nov",
+      "12": "dets"
+    },
+    "approx": "≈ {n}",
+    "page": {
+      "title": "Portaali töölaud",
+      "loading": "Töölauda valmistatakse ette… Esimesel korral võib see võtta minuti.",
+      "error401": "Sinu seanss on aegunud. Töölaua nägemiseks logi uuesti sisse.",
+      "error403": "See töölaud on mõeldud ainult portaali administraatoritele.",
+      "errorOther": "Töölauda ei õnnestunud laadida. Proovi mõne hetke pärast uuesti.",
+      "retry": "Proovi uuesti",
+      "refresh": "Uuenda numbreid kohe"
+    },
+    "header": {
+      "title": "Portaali {org} töölaud",
+      "since": "Alates {opening} · uuendatud {updated}",
+      "period": "Periood",
+      "periodAll": "Avamisest saadik",
+      "period12m": "Viimased 12 kuud",
+      "periodYtd": "Jooksev aasta",
+      "hideTeam": "Peida korraldusmeeskonna tegevus ({names})",
+      "notice": "Osa külastustest jääb meie külastusmõõtmise tööriistale märkamatuks, näiteks reklaamiblokeerijate või mõne brauseri seadete tõttu: {year}. aastal näeb see vaid umbes {pct}% sisse loginud liikmetest. „≈“-märgiga numbrid on hinnangud, mis arvestavad seda erinevust aasta kaupa.",
+      "noMixpanel": "Külastusmõõtmine pole selles portaalis seadistatud: kuvatakse ainult andmebaasist pärit numbrid (kontod, projektid, kommentaarid)."
+    },
+    "chart": {
+      "notMeasured": "mõõtmata",
+      "showMore": "Näita järgmist | Näita järgmist {n}",
+      "showLess": "Näita vähem"
+    },
+    "funnel": {
+      "title": "Kutsutud kontost panustajani",
+      "intro": "Portaali avamisest saadik: kui paljudest kutsutud inimestest on saanud kasutajad ja seejärel panustajad.",
+      "invited": "Kutsutud inimesed",
+      "invitedNote": "said kutse portaali",
+      "activated": "Aktiveeritud kontod",
+      "activatedNote": "võtsid kutse vastu",
+      "loggedIn": "On juba käinud",
+      "loggedInNote": "logisid vähemalt korra sisse",
+      "contributors": "Panustajad",
+      "contributorsNote": "lõid, muutsid või kommenteerisid projekti · hinnang ({n} loendatud)",
+      "contributorsExactNote": "kommenteerisid projekti (ilma külastusmõõtmiseta teisi tegevusi ei loendata)",
+      "rate": "ehk {pct}% eelmisest etapist"
+    },
+    "activity": {
+      "title": "Portaali külastavad liikmed",
+      "intro": "Igal kuul sisse loginud inimeste arv, sealhulgas need, kes tulid esimest korda.",
+      "avg": "sisse loginud inimest kuus keskmiselt",
+      "peak": "tipphetkel ({month})",
+      "return2": "külastanud liikmetest tulid tagasi vähemalt kahel erineval kuul",
+      "return3": "tulid tagasi vähemalt kolmel erineval kuul",
+      "serieConnected": "Sisse loginud inimesed (≈)",
+      "serieNew": "neist uustulnukad (≈)",
+      "note": "Tagasipöördumise määr hõlmab kogu perioodi alates avamisest. Viimane kuu on veel pooleli."
+    },
+    "consultations": {
+      "title": "Liikmete vaadatud projektid",
+      "intro": "Mitu korda avas sisse loginud inimene mõne projekti.",
+      "total": "projektivaatamist perioodi jooksul",
+      "viewed": "projekti on vaadatud vähemalt korra ({pct}%)",
+      "serie": "Projektivaatamised (≈)"
+    },
+    "topFiches": {
+      "title": "10 enim vaadatud projekti",
+      "introViews": "Sisse loginud liikmete vaatamiste arv alates portaali avamisest.",
+      "introReaders": "Erinevate sisse loginud inimeste arv, kes on projekti avanud alates portaali avamisest.",
+      "views": "Vaatamised",
+      "readers": "Lugejad",
+      "private": "privaatne",
+      "privateNote": "{n} neist projektidest on privaatne: ainult selle liikmed ja administraatorid saavad seda lugeda. Selle avamine kõigile portaali liikmetele tooks sellele veelgi rohkem lugejaid. | {n} neist projektidest on privaatsed: ainult nende liikmed ja administraatorid saavad neid lugeda. Nende avamine kõigile portaali liikmetele tooks neile veelgi rohkem lugejaid."
+    },
+    "categories": {
+      "title": "Enim vaadatud kategooriad",
+      "intro": "Projektivaatamiste osakaal portaali kategooriate kaupa alates avamisest. Projekt võib kuuluda mitmesse kategooriasse.",
+      "lessThan1": "< 1%"
+    },
+    "groups": {
+      "title": "Enim vaadatud grupid",
+      "introFiches": "Iga grupi projektide vaatamised alates portaali avamisest.",
+      "introPages": "Iga grupi lehe külastused alates portaali avamisest.",
+      "level1": "Peamised grupid",
+      "direct": "Grupid",
+      "fiches": "Nende projektid",
+      "pages": "Nende leht",
+      "level1Hint": "„Peamised grupid“: iga gruppi arvestatakse selle kõrgeima taseme grupi all, kuhu see kuulub."
+    },
+    "content": {
+      "title": "Portaali projektid",
+      "intro": "Kuude kaupa loodud projektid ja projektide koguarv portaalis.",
+      "total": "projekti portaalis",
+      "created12": "projekti loodud viimase 12 kuu jooksul",
+      "serieCreated": "Kuu jooksul loodud projektid",
+      "serieTotal": "Projekte kokku",
+      "whoCanRead": "Kes saavad projekte lugeda?",
+      "public": "Avalikud",
+      "publicHint": "nähtavad kõigile, ka ilma kontota",
+      "org": "Avatud liikmetele",
+      "orgHint": "nähtavad kõigile sisse loginud liikmetele",
+      "private": "Privaatsed",
+      "privateHint": "nähtavad ainult nende liikmetele ja administraatoritele",
+      "privateNote": "Privaatset projekti ei saa portaali teised liikmed lugeda. Selle avamine liikmetele on lihtsaim viis tavasid levitada. | {n} privaatset projekti ei saa portaali teised liikmed lugeda. Nende avamine liikmetele on lihtsaim viis tavasid levitada."
+    },
+    "community": {
+      "title": "Panustajad",
+      "intro": "Inimesed, kes on projekte portaali avamisest saadik elus hoidnud. Üks inimene võib teha mitu tegevust.",
+      "contributors": "inimest lõid, muutsid või kommenteerisid projekti",
+      "comments": "kommentaar, {f} projektil | kommentaari, {f} projektil",
+      "byAction": "Inimeste arv tegevuse liigi kaupa",
+      "tip": "Kommentaarid on lihtsaim viis projekti elus hoida: kui kutsuda liikmeid jagama, kuidas nad on mingit tava oma koolis rakendanud, rikastab see projekti kõigi jaoks.",
+      "actions": {
+        "create": "Projekti loomine",
+        "edit": "Projekti muutmine",
+        "goals": "Eesmärgid ja mõju",
+        "blog": "Logiraamat",
+        "comment": "Kommentaar"
+      }
+    },
+    "anonymous": {
+      "title": "Ja ilma sisselogimiseta?",
+      "text": "Portaali külastavad ka sisse logimata külastajad: keskmiselt ≈ {visitors} kuus ning perioodi jooksul ≈ {pages} lehevaatamist. Need on uudishimulikud, aga ka liikmed, kes pole veel sisse loginud."
+    }
   }
 }

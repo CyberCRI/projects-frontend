@@ -3,6 +3,7 @@ import type { InstructionId } from 'shared-projects-frontend/models'
 
 import { deleteInstruction } from 'shared-projects-frontend/apis'
 import { getInstruction } from '~/api/v2/instruction.service'
+import analytics from '~/analytics'
 
 import FetchLoader from '~/components/base/FetchLoader.vue'
 
@@ -58,6 +59,7 @@ const doDeleteInstruction = async () => {
   isDeletingInstruction.value = true
   try {
     await deleteInstruction(organizationCode, instructionToDelete.value.id)
+    analytics.instruction.delete(instructionToDelete.value)
     toaster.pushSuccess(t('instructions.delete.success'))
   } catch (err) {
     toaster.pushError(`${t('instructions.delete.error')} (${err})`)

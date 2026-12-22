@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { patchReview, postReview, patchProject } from 'shared-projects-frontend/apis'
+import analytics from '~/analytics'
 
 import TipTapEditor from '~/components/base/form/TextEditor/TipTapEditor.vue'
 import ConfirmModal from '~/components/base/modal/ConfirmModal.vue'
@@ -107,6 +108,7 @@ const onSuccess = (body: ReviewForm, review: ReviewModel) => {
 const saveReview = (body: ReviewForm) => {
   return postReview(props.project.id, body)
     .then((review) => {
+      analytics.project.review({ id: props.project.id, title: props.project.title }, review.id)
       toaster.pushSuccess(t('toasts.review-create.success'))
       onSuccess(body, review)
     })
@@ -116,6 +118,10 @@ const saveReview = (body: ReviewForm) => {
 const updateReview = (body: ReviewForm) => {
   return patchReview(props.project.id, props.review.id, body)
     .then((review) => {
+      analytics.project.updateReview(
+        { id: props.project.id, title: props.project.title },
+        review.id
+      )
       toaster.pushSuccess(t('toasts.review-update.success'))
       onSuccess(body, review)
     })

@@ -3,6 +3,7 @@ import { patchUserPicture, postUserPicture, deleteUserPicture } from 'shared-pro
 import type { UserModel, UserForm, OrganizationModel } from 'shared-projects-frontend/models'
 import { imageAdded, imageDeleted, imageUpdated } from '~/form/base'
 import { imageSizesFormData } from '~/functs/imageSizesUtils'
+import analytics from '~/analytics'
 
 /**
  * check if user is anonymous
@@ -39,9 +40,11 @@ export const checkProfilePicture = async (
   old_profile_picture: UserModel['profile_picture']
 ) => {
   let pictureId = old_profile_picture?.id
+  let pictureChanged = false
 
   if (imageDeleted({ picture: new_profile_picture, imageSizes: imageSizes }, old_profile_picture)) {
     await deleteUserPicture(organizationCode, userId, old_profile_picture.id)
+    analytics.profile.removePicture()
   }
 
   if (imageAdded({ picture: new_profile_picture, imageSizes: imageSizes }, old_profile_picture)) {
@@ -51,6 +54,7 @@ export const checkProfilePicture = async (
     body.append('file', file, file.name)
 
     pictureId = (await postUserPicture(organizationCode, userId, body)).id
+    pictureChanged = true
   }
 
   if (imageUpdated({ picture: new_profile_picture, imageSizes: imageSizes }, old_profile_picture)) {
@@ -58,5 +62,8 @@ export const checkProfilePicture = async (
     imageSizesFormData(body, imageSizes)
 
     await patchUserPicture(organizationCode, userId, pictureId, body)
+    pictureChanged = true
   }
+
+  if (pictureChanged) analytics.profile.update('picture')
 }

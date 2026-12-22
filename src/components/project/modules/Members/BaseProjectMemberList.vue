@@ -22,6 +22,7 @@ import { PROJECTS_MEMBERS_ROLES } from '~/functs/constants'
 import CardEditor from '~/components/base/CardEditor.vue'
 import { roleI18n } from '~/functs/rolesUtils'
 import { groupBy } from 'es-toolkit'
+import analytics from '~/analytics'
 
 const props = withDefaults(
   defineProps<{
@@ -141,6 +142,10 @@ const addUser = (memberRoles: { [key: TranslatedUserModel['id']]: ProjectMemberR
 
   addProjectMembers(props.project.id, body)
     .then(() => {
+      analytics.project.addMember({
+        project: { id: props.project.id, title: props.project.title },
+        members: body,
+      })
       toaster.pushSuccess(t('toasts.team-member-create.success'))
       fullRefresh()
     })
@@ -155,6 +160,10 @@ const onDeleteConfirm = () => {
   }
   deleteProjectMembers(props.project.id, body)
     .then(() => {
+      analytics.project.removeTeamMember({
+        project: { id: props.project.id, title: props.project.title },
+        members: body,
+      })
       toaster.pushSuccess(t('toasts.team-member-delete.success'))
       fullRefresh()
     })

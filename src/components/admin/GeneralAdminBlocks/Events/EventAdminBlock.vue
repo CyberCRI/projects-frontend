@@ -69,6 +69,7 @@ import { eventSkeleton } from '~/skeletons/event.skeletons'
 import { getAllEvents } from '@/api/v2/event.service'
 import useToasterStore from '@/stores/useToaster'
 import { defaultEventForm } from '@/form/event'
+import analytics from '~/analytics'
 
 const toaster = useToasterStore()
 const organizationCode = useOrganizationCode()
@@ -126,6 +127,7 @@ const onDeleteEvent = async () => {
   asyncingDelete.value = true
   try {
     await deleteEvent(organizationCode, selectedEvent.value.id)
+    analytics.event.delete(selectedEvent.value)
     toaster.pushSuccess(t('event.delete.success'))
 
     refresh()

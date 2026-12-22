@@ -69,6 +69,7 @@ import { defaultMentoringForm } from '@/form/mentorship'
 import useToasterStore from '@/stores/useToaster'
 import useUsersStore from '@/stores/useUsers'
 import useValidate from '@vuelidate/core'
+import analytics from '~/analytics'
 
 const props = withDefaults(
   defineProps<{
@@ -147,6 +148,10 @@ const confirm = async () => {
       await offerMentorship(organizationCode, props.skill, form.value)
     } else {
       await askMentorship(organizationCode, props.skill, form.value)
+      analytics.mentorship.ask(
+        { id: props.skill.id, title: props.skill.tag?.title },
+        props.skill.user
+      )
     }
     emit('mentorship-send')
     await nextTick()

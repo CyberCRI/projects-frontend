@@ -11,6 +11,7 @@ import type FetchLoader from '@/components/base/FetchLoader.vue'
 import { deleteReview } from 'shared-projects-frontend/apis'
 import { getProjectReviews } from '~/api/v2/reviews.service'
 import LpiSnackbar from '~/components/base/LpiSnackbar.vue'
+import analytics from '~/analytics'
 
 const props = withDefaults(
   defineProps<{
@@ -77,8 +78,10 @@ const onEdit = (review: TranslatedReview) => {
 
 const onDeleteConfirm = () => {
   asyncing.value = true
-  deleteReview(props.project.id, selectedReview.value.id)
+  const reviewId = selectedReview.value.id
+  deleteReview(props.project.id, reviewId)
     .then(() => {
+      analytics.project.deleteReview({ id: props.project.id, title: props.project.title }, reviewId)
       toaster.pushSuccess(t(`toast.review-delete.success`))
       onReload()
     })

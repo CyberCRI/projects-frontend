@@ -1,6 +1,7 @@
 import { patchUser } from 'shared-projects-frontend/apis'
 
 import useUsersStore from '~/stores/useUsers'
+import analytics from '~/analytics'
 
 type OnboardingKey =
   | 'show_welcome'
@@ -17,6 +18,14 @@ export type OnboardingStatusType = {
   [key in OnboardingKey]?: boolean | number
 }
 
+// onboarding todos (set to false once done), as opposed to UI display flags
+const ONBOARDING_STEPS: OnboardingKey[] = [
+  'complete_profile',
+  'take_tour',
+  'explore_projects',
+  'create_project',
+]
+
 export default function useOnboardingStatus() {
   const onboardingTrap = async (key: OnboardingKey, val: boolean) => {
     // TODO pinia check this
@@ -29,6 +38,7 @@ export default function useOnboardingStatus() {
       if (status[key] !== val) {
         const payload = { onboarding_status: { ...status, [key]: val } }
         await patchUser(organizationCode, user.id, payload)
+        if (val === false && ONBOARDING_STEPS.includes(key)) analytics.auth.onboardingStep(key)
         await usersStore.refreshUser()
       }
     }

@@ -4,7 +4,6 @@ import { initializeClientApi } from '~/config/apis'
 import quickLogin from '~/app/quickLogin'
 import initSentry from '~/app/initSentry'
 //import initApp from '~/app/initApp'
-//import initAnalytics from '~/app/initAnalytics'
 import initUser from '~/app/initUser'
 import analytics from '~/analytics'
 
@@ -25,9 +24,9 @@ export default async function main(): Promise<void> {
   // add org code to html class for personalized fonts
   document?.querySelector('html').classList.add('org-' + runtimeConfig.public.appApiOrgCode)
 
-  // await initAnalytics()
-  await analytics.init()
   if (import.meta.client) {
+    // browser only, and before organization/user init (they register/identify in analytics)
+    analytics.init()
     await initOrganization()
     await initUser()
     await initSentry(nuxtApp.vueApp)

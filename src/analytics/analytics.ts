@@ -11,7 +11,10 @@ export const mixpanel = Mixpanel
 /**
  * Init Analytics libraries
  */
-export const init = () => {
+export const init = (): void => {
+  // mixpanel-browser needs window/document/storage: never init during SSR
+  if (!import.meta.client) return
+
   const runtimeConfig = useRuntimeConfig()
 
   if (!runtimeConfig.public.appMixpanelProjectToken) {
@@ -20,8 +23,9 @@ export const init = () => {
   }
   // Init Mixpanel
   Mixpanel.init(runtimeConfig.public.appMixpanelProjectToken, {
-    // Force route data to EU servers: https://developer.mixpanel.com/docs/javascript#eu-data-residency
-    api_host: runtimeConfig.public.appMixpanelApiUrl,
+    // Always send to the same-origin proxy (src/server/routes/_e), so ad blockers don't drop events.
+    // The proxy forwards to NUXT_PUBLIC_APP_MIXPANEL_API_URL.
+    api_host: `${window.location.origin}/_e`,
     // debug: process.env.NODE_ENV === 'development',
   })
   // Useful for testing in dev
@@ -56,41 +60,58 @@ export const setOrganizationProperties = () => {
  */
 export const identifyUser = (userId: string) => {
   try {
+    // User properties are sent later, once the API user is loaded (see useUsers forceSetUser)
     Mixpanel.identify(userId)
-    // As we don't update user info on the App and we only get the user information at each new login
-    // We can call this method here, if later the App can update the user info, we should call in the user store
-    setUserProperties()
   } catch (err) {
     // Don't catch error if analytics return an error so it doesn't impact the App
     console.error('Analytics error identifyUser', err)
   }
 }
 
+// Last user properties sent, to skip identical updates (user data is refreshed every 5 minutes)
+let lastUserProperties: string | null = null
+
 /**
- * Set additional information about the user identity
+ * Set additional information about the user identity.
+ * Called each time the API user is (re)loaded; does nothing until it is, or if nothing changed.
  */
 export const setUserProperties = () => {
-  const usersStore = useUsersStore()
   try {
-    const fullName = `${usersStore.user.given_name} ${usersStore.user.family_name}`
+    const usersStore = useUsersStore()
+    const user = usersStore.user
+    // API user not loaded yet (only the token data): wait for it
+    if (!user || !usersStore.id) return
 
-    Mixpanel.people.set({
-      // Only add user properties if not null
-      ...(usersStore.user && {
-        // Common properties with Mixpanel
-        $name: fullName,
-        $email: usersStore.user.email,
-        // Custom properties on our side
-        id: usersStore.id,
-        roles: usersStore.user.roles,
-      }),
-    })
-    // Set "page_views" only if it doesn't exist yet, to not overwrite previous value
-    Mixpanel.people.set_once('page_views', 0)
+    const properties = {
+      // Common properties with Mixpanel
+      $name: `${user.given_name ?? ''} ${user.family_name ?? ''}`.trim(),
+      $email: user.email,
+      // Custom properties on our side
+      id: usersStore.id,
+      roles: user.roles,
+    }
+    const serialized = JSON.stringify(properties)
+    if (serialized === lastUserProperties) return
+
+    Mixpanel.people.set(properties)
+    if (lastUserProperties === null) {
+      // Set "page_views" only if it doesn't exist yet, to not overwrite previous value
+      Mixpanel.people.set_once('page_views', 0)
+    }
+    lastUserProperties = serialized
   } catch (err) {
     // Don't catch error if analytics return an error so it doesn't impact the App
     console.error('Analytics error setUserProperties', err)
   }
+}
+
+/**
+ * On logout: clear the cached profile so the next login sends it again.
+ * The Mixpanel identity (distinct_id, $device_id) is kept on purpose, so the device keeps being tracked
+ * as the same one; a later login by another user switches identity through identifyUser().
+ */
+export const resetUser = () => {
+  lastUserProperties = null
 }
 
 /**

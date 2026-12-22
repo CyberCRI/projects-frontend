@@ -22,7 +22,7 @@ config:
     NUXT_PUBLIC_APP_DOC: https://gentle-calculator-517.notion.site/ebd/1de766fb378c80b3aec3feb2d1a59f28
     NUXT_PUBLIC_APP_WSS_HOST: '{{ printf "wss://hocus-pocus.%s" .Values.domain }}'
     NUXT_PUBLIC_APP_META_PORTAL_URL: '{{ printf "https://projects.%s" .Values.domain }}'
-    NUXT_PUBLIC_APP_MIXPANEL_API_URL: '{{ printf "https://mixpanel-proxy.%s" .Values.domain }}'
+    NUXT_PUBLIC_APP_MIXPANEL_API_URL: 'https://api-eu.mixpanel.com'
     NUXT_PUBLIC_APP_BASE_URL: '{{ .Values.hostname }}'
     NUXT_PUBLIC_APP_PUBLIC_BINARIES_PREFIX: https://criparisprodprodassets.blob.core.windows.net/assets/public
     NUXT_PUBLIC_APP_PROFILE_EXEMPLE_RESEARCHER_SLUG_OR_ID: ''

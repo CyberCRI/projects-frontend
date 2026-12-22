@@ -69,8 +69,10 @@ const refreshData = () => refreshProjectData(props.project).then(() => refresh()
 
 const onDeleteConfirm = () => {
   asyncing.value = true
-  deleteLinkedProject(props.project.id, selectedLinkedProject.value.id)
+  const linked = selectedLinkedProject.value
+  deleteLinkedProject(props.project.id, linked.id)
     .then(() => {
+      analytics.linkedProject.removeLinkedProject(linked)
       toaster.pushSuccess($t('toasts.linked-project-delete.success'))
       refreshData()
     })

@@ -1,13 +1,17 @@
-import type { AttachmentLinkModel } from 'shared-projects-frontend/models'
-
+import type { ProjectRefAnalytic, TitledRefInput } from '~/analytics/payload'
+import { projectRef, titleRef } from '~/analytics/payload'
 import analytics from '~/analytics'
 
 export interface AttachmentAnalytic {
-  project: {
-    id: string
-  }
-  attachment: AttachmentLinkModel
+  project: ProjectRefAnalytic
+  attachment: TitledRefInput
 }
+
+// No description or URL: attachment id and title, and parent project
+const toPayload = ({ project, attachment }: AttachmentAnalytic) => ({
+  project: projectRef(project),
+  attachment: titleRef(attachment),
+})
 
 export default {
   /**
@@ -15,7 +19,7 @@ export default {
    * @param attachment
    */
   addAttachment(attachment: AttachmentAnalytic): void {
-    analytics.track('add_attachment-link', attachment)
+    analytics.track('add_attachment-link', toPayload(attachment))
   },
 
   /**
@@ -23,7 +27,7 @@ export default {
    * @param attachment
    */
   updateAttachment(attachment: AttachmentAnalytic): void {
-    analytics.track('update_attachment-link', attachment)
+    analytics.track('update_attachment-link', toPayload(attachment))
   },
 
   /**
@@ -31,6 +35,6 @@ export default {
    * @param attachment
    */
   removeAttachment(attachment: AttachmentAnalytic): void {
-    analytics.track('remove_attachment-link', attachment)
+    analytics.track('remove_attachment-link', toPayload(attachment))
   },
 }

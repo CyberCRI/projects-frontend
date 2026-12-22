@@ -36,6 +36,7 @@ import useToasterStore from '~/stores/useToaster'
 
 import { imageSizesFormData, pictureApiToImageSizes } from '~/functs/imageSizesUtils'
 import type { NewsModel, TranslatedNews } from 'shared-projects-frontend/models'
+import analytics from '~/analytics'
 
 const props = withDefaults(
   defineProps<{
@@ -114,8 +115,10 @@ const saveNews = async () => {
 
     if (props.news.id) {
       savedNews = await patchNews(organizationsStore.current?.code, props.news.id, payloadNews)
+      analytics.news.update(savedNews)
     } else {
       savedNews = await createNews(organizationsStore.current?.code, payloadNews)
+      analytics.news.create(savedNews)
     }
 
     const formData = new FormData()

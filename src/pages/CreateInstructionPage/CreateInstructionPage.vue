@@ -3,6 +3,7 @@ import { createInstruction } from 'shared-projects-frontend/apis'
 
 import type { InstructionInput } from 'shared-projects-frontend/models'
 import useToasterStore from '~/stores/useToaster'
+import analytics from '~/analytics'
 
 const toaster = useToasterStore()
 const organizationCode = useOrganizationCode()
@@ -20,6 +21,7 @@ const onSubmit = () => {
   asyncing.value = true
   createInstruction(organizationCode, form.value)
     .then((instruction) => {
+      analytics.instruction.create(instruction)
       toaster.pushSuccess(t('instructions.save.success'))
       router.push({
         name: 'InstructionPage',

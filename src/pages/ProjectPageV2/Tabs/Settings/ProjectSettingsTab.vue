@@ -223,9 +223,15 @@ const onUpdate = () => {
   }
   asyncing.value = true
   const body = { ...cleanedData.value }
+  const projectRef = { id: props.project.id, title: props.project.title }
+  const visibilityChanged =
+    body.publication_status && body.publication_status !== props.project.publication_status
+  const statusChanged = body.life_status && body.life_status !== props.project.life_status
 
   patchProject(props.project.id, body, { query: { modules: 'none' } })
     .then(() => {
+      if (visibilityChanged) analytics.project.updateVisibility(projectRef, body.publication_status)
+      if (statusChanged) analytics.project.updateStatus(projectRef, body.life_status)
       toaster.pushSuccess(t('toasts.project-edit.success'))
       refresh()
     })
@@ -252,6 +258,7 @@ const onQuitProject = () => {
       analytics.project.removeTeamMember({
         project: {
           id: props.project.id,
+          title: props.project.title,
         },
         members: {
           users: [usersStore.id],

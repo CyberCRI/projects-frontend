@@ -215,6 +215,7 @@ const onDeleteComment = async () => {
         analytics.projectMessage.deleteProjectMessage({
           project: {
             id: props.project.id,
+            title: props.project.title,
           },
           projectMessage: props.comment,
         })
@@ -229,6 +230,7 @@ const onDeleteComment = async () => {
         analytics.comment.deleteComment({
           project: {
             id: props.project.id,
+            title: props.project.title,
           },
           comment: props.comment as TranslatedComment,
         })

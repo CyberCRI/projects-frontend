@@ -16,6 +16,7 @@ import SectionHeader from '~/components/base/SectionHeader.vue'
 import NothingHere from '~/components/base/NothingHere.vue'
 import FetchLoader from '@/components/base/FetchLoader.vue'
 import { getMimeFromType } from '~/functs/imageSizesUtils'
+import analytics from '~/analytics'
 
 const props = withDefaults(
   defineProps<{
@@ -80,8 +81,13 @@ const onDelete = (item) => {
 
 const onDeleteConfirm = () => {
   asyncing.value = true
-  deleteProjectAttachmentLink(props.project.id, selectedLink.value.id)
+  const attachment = selectedLink.value
+  deleteProjectAttachmentLink(props.project.id, attachment.id)
     .then(() => {
+      analytics.attachmentLink.removeAttachment({
+        project: { id: props.project.id, title: props.project.title },
+        attachment,
+      })
       toaster.pushSuccess(t('toasts.link-delete.success'))
       fullRefresh()
     })
@@ -94,7 +100,11 @@ const onSubmit = (form: AttachmentForm) => {
   form.project_id = props.project.id
   if (form.id) {
     patchProjectAttachmentLink(props.project.id, selectedLink.value.id, form)
-      .then(() => {
+      .then((attachment) => {
+        analytics.attachmentLink.updateAttachment({
+          project: { id: props.project.id, title: props.project.title },
+          attachment,
+        })
         toaster.pushSuccess(t('toasts.link-update.success'))
         fullRefresh()
       })
@@ -102,7 +112,11 @@ const onSubmit = (form: AttachmentForm) => {
       .finally(() => (asyncing.value = false))
   } else {
     postProjectAttachmentLinks(props.project.id, form)
-      .then(() => {
+      .then((attachment) => {
+        analytics.attachmentLink.addAttachment({
+          project: { id: props.project.id, title: props.project.title },
+          attachment,
+        })
         toaster.pushSuccess(t('toasts.link-create.success'))
         fullRefresh()
       })

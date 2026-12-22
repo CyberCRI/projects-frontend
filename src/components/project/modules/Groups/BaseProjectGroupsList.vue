@@ -21,6 +21,7 @@ import { PROJECTS_GROUP_ROLES } from '~/functs/constants'
 import GroupCard from '~/components/group/GroupCard.vue'
 import { roleI18n } from '~/functs/rolesUtils'
 import { groupBy } from 'es-toolkit'
+import analytics from '~/analytics'
 
 const props = withDefaults(
   defineProps<{
@@ -136,6 +137,10 @@ const addGroup = (groupRoles: { [key: number]: ProjectGroupRoleType }) => {
 
   addProjectMembers(props.project.id, body)
     .then(() => {
+      analytics.project.addMember({
+        project: { id: props.project.id, title: props.project.title },
+        members: body,
+      })
       toaster.pushSuccess(t('toasts.team-group-delete.success'))
       fullRefresh()
     })
@@ -150,6 +155,10 @@ const onDeleteConfirm = () => {
   }
   deleteProjectMembers(props.project.id, body)
     .then(() => {
+      analytics.project.removeTeamMember({
+        project: { id: props.project.id, title: props.project.title },
+        members: body,
+      })
       toaster.pushSuccess(t('toasts.team-group-delete.success'))
       fullRefresh()
     })

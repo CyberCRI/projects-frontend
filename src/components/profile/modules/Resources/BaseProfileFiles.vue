@@ -20,6 +20,7 @@ import { refreshUserData } from '~/composables/user/refreshUser'
 import SectionHeader from '~/components/base/SectionHeader.vue'
 import NothingHere from '~/components/base/NothingHere.vue'
 import FetchLoader from '@/components/base/FetchLoader.vue'
+import analytics from '~/analytics'
 
 const props = withDefaults(
   defineProps<{
@@ -86,8 +87,10 @@ const onDelete = (item) => {
 
 const onDeleteConfirm = () => {
   asyncing.value = true
-  deleteUserAttachmentFile(props.profile.id, selectedFile.value.id)
+  const attachment = selectedFile.value
+  deleteUserAttachmentFile(props.profile.id, attachment.id)
     .then(() => {
+      analytics.profile.resource('file', 'remove', attachment)
       toaster.pushSuccess(t('toasts.link-delete.success'))
       fullRefresh()
     })
@@ -104,7 +107,8 @@ const onSubmit = (form: AttachmentForm) => {
 
   if (form.id) {
     patchUserAttachmentFile(props.profile.id, selectedFile.value.id, formData)
-      .then(() => {
+      .then((attachment) => {
+        analytics.profile.resource('file', 'update', attachment)
         toaster.pushSuccess(t('toasts.link-update.success'))
         fullRefresh()
       })
@@ -114,7 +118,8 @@ const onSubmit = (form: AttachmentForm) => {
     formData.append('file', form.file, form.file.name)
     formData.append('mime', form.file.type)
     postUserAttachmentFile(props.profile.id, formData)
-      .then(() => {
+      .then((attachment) => {
+        analytics.profile.resource('file', 'add', attachment)
         toaster.pushSuccess(t('toasts.link-create.success'))
         fullRefresh()
       })
