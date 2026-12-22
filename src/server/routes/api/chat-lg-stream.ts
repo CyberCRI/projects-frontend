@@ -1,12 +1,15 @@
 import { AIMessage, HumanMessage, SystemMessage } from '@langchain/core/messages'
 import { createRetrieverTool } from '@langchain/classic/tools/retriever'
+import getAgentData from '~/server/projects-agent/agent/get-agent-data'
 import { traceMcp } from '@/server/projects-agent/tracers/trace-mcp'
 import type { BaseMessageChunk } from '@langchain/core/messages'
 import { initChatModel } from 'langchain/chat_models/universal'
+import getAgent from '~/server/projects-agent/agent/get-agent'
 import getVectorStore from '~/server/utils/vector-db-new'
 import { createAgent, createMiddleware } from 'langchain'
 import { MCPAdapter } from '@langchain/mcp-adapters'
 import { MemorySaver } from '@langchain/langgraph'
+import { getAgentId } from '~/server/utils/agent'
 import { v4 as uuidv4 } from 'uuid'
 
 const runtimeConfig = useRuntimeConfig()
@@ -48,10 +51,7 @@ export default defineLazyEventHandler(() => {
   return defineEventHandler(async (event) => {
     // return 404 if not configured
     if (!appLangchainModelApiKey || !appLangchainModelName || !appChatbotEnabled) {
-      throw createError({
-        statusCode: 404,
-        message: 'Chat is not configured',
-      })
+      sendRequestError(404, 'Chat is not configured')
     }
 
     const tokenHeader = getRequestHeader(event, 'authorization') || ''
@@ -59,10 +59,7 @@ export default defineLazyEventHandler(() => {
       traceMcp('chat-stream: got Authorization header provided')
     } else {
       traceMcp('chat-stream: no Authorization header provided')
-      throw createError({
-        statusCode: 401,
-        message: 'Not authorized',
-      })
+      sendRequestError(401, 'Unauthorized')
     }
 
     setResponseHeader(event, 'Content-Type', 'text/event-stream')
@@ -164,20 +161,26 @@ export default defineLazyEventHandler(() => {
       apiKey: appLangchainModelApiKey,
     })
 
-    const agent = createAgent({
-      model,
-      tools,
-      checkpointer,
-      systemPrompt: new SystemMessage({
-        content: [
-          {
-            type: 'text',
-            text: appLangchainPrompt,
-          },
-        ],
-      }),
-      middleware: [toolMonitoringMiddleware, loggingMiddleware] as any,
-    })
+    let agent
+    const agentId = getAgentId(getQuery(event)?.agentId)
+    if (agentId) {
+      agent = await getAgent(getAgentData({ id: agentId }), event, tokenHeader)
+    } else {
+      agent = await createAgent({
+        model,
+        tools,
+        checkpointer,
+        systemPrompt: new SystemMessage({
+          content: [
+            {
+              type: 'text',
+              text: appLangchainPrompt,
+            },
+          ],
+        }),
+        middleware: [toolMonitoringMiddleware, loggingMiddleware] as any,
+      })
+    }
 
     traceMcp(
       `Starting chat stream for conversation ${conversationId} with ${tools.map((t) => `"${t.name}"`).join(', ')}  tools and ${messages.length} messages`

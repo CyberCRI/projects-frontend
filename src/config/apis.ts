@@ -146,7 +146,7 @@ export const initializeServerClientApi = (baseURL: string) => {
   })
 }
 
-export const defaultServerHeader = <T = any>(config?: T): T => {
+export const defaultServerHeader = (config?) => {
   const usersStore = useUsersStore()
 
   const accessToken = usersStore.accessToken
@@ -157,6 +157,6 @@ export const defaultServerHeader = <T = any>(config?: T): T => {
         Authorization: `Bearer ${accessToken}`,
       },
     },
-    config || ({} as T)
+    config || {}
   )
 }

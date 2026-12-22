@@ -9,49 +9,38 @@ import type {
   TranslatedUserModel,
 } from 'shared-projects-frontend/models'
 import type HomeCardPreview from '~/components/home/Connected/HomeCardPreview.vue'
+import type { AgentType } from '~~/prisma-chatbot-db/generated/prisma/enums'
 import ContentExpandable from '~/components/base/ContentExpandable.vue'
 import FetchLoader from '~/components/base/FetchLoader.vue'
 import { useNuxtDataKeys } from '~/composables/asyncKeys'
+import { defaultServerHeader } from '~/config/apis'
 import type { AsyncDataRequestStatus } from '#app'
-import useUsersStore from '~/stores/useUsers'
 
-const usersStore = useUsersStore()
 const status = ref<AsyncDataRequestStatus>('pending')
 
-const PROMPT = `
-You are a web content summarization assistant.
+const { data: dataOrganizationAgents, status: statusHomeAgent } = useFetch(
+  '/api/organization-agents',
+  defaultServerHeader({
+    query: {
+      agentType: 'HomeSummary' satisfies AgentType,
+    },
+  })
+)
 
-Based on the text provided, write a short summary of the content in 3 to 5 items maximum.
-Each item should be short, clear, and summarize one important news item or fact.
-Keep the tone simple and factual.
+const homeAgent = computed(() => dataOrganizationAgents.value?.organizationAgents?.[0]?.agent)
 
-Format requirements:
-- Use HTML only.
-- Return a bullet list using <ul><li>...</li></ul>.
-- One sentence per item.
-- No introduction, no conclusion, no text outside HTML.
+// check if admin are set homeSummary agent
+const hasHomeAgent = computed(() => {
+  // in loading return True
+  if ((['idle', 'pending'] as AsyncDataRequestStatus[]).includes(statusHomeAgent.value)) {
+    return true
+  }
+  // if agent exists
+  return !!homeAgent.value
+})
 
-Example output:
-<ul>
-  <li>[Person A] receives an award for their thesis work.</li>
-  <li>[Person B] wins a best paper award at a major conference.</li>
-  <li>[Project C] highlights key challenges in its research field.</li>
-  <li>[Author D] publishes a new book on artificial intelligence.</li>
-  <li>[Artist E] presents a robotic performance.</li>
-</ul>
-
-Text to summarize:
-`
-
-const skeletonSummary = `
-<ul>
-  <li>[Person A] receives an award for their thesis work.</li>
-  <li>[Person B] wins a best paper award at a major conference.</li>
-  <li>[Project C] highlights key challenges in its research field.</li>
-  <li>[Author D] publishes a new book on artificial intelligence.</li>
-  <li>[Artist E] presents a robotic performance.</li>
-</ul>
-`
+const skeletonSummary =
+  'Officia ullamco ad irure qui ad consequat. Nisi veniam do id quis labore nostrud exercitation adipisicing ullamco. Do laboris ipsum aliquip minim dolore culpa fugiat ad non. Deserunt sit sint anim duis labore magna amet anim. Incididunt Lorem dolor est reprehenderit tempor et sint excepteur aliquip. Proident ullamco ut commodo adipisicing Lorem. Eu tempor incididunt reprehenderit ut officia tempor qui exercitation anim dolore esse veniam occaecat.'
 
 const DEFAULT_ENDPOINT = useRuntimeConfig().public.appChatbotBackend || '/api/chat-lg-stream'
 const summary = ref<string>('')
@@ -94,19 +83,20 @@ const fetchSummary = async () => {
 
   userPrompts = userPrompts.trim()
 
-  const accessToken = usersStore.accessToken
-
   try {
-    const response: ReadableStream = await $fetch(DEFAULT_ENDPOINT, {
-      method: 'POST',
-      body: {
-        messages: [{ role: 'system', text: `${PROMPT}${userPrompts}` }],
-      },
-      headers: {
-        Authorization: `Bearer ${accessToken}`,
-      },
-      responseType: 'stream',
-    })
+    const response: ReadableStream = await $fetch(
+      DEFAULT_ENDPOINT,
+      defaultServerHeader({
+        method: 'POST',
+        body: {
+          messages: [{ role: 'system', text: userPrompts }],
+        },
+        query: {
+          agentId: homeAgent.value?.id || undefined,
+        },
+        responseType: 'stream',
+      })
+    )
 
     const reader = response.getReader()
     const decoder = new TextDecoder()
@@ -176,8 +166,9 @@ onClientUnmounted(() => clearInterval(interval))
 </script>
 
 <template>
-  <FetchLoader :status="status" only-error skeleton class="ignore-summary">
+  <FetchLoader :status="[status, statusHomeAgent]" only-error skeleton class="ignore-summary">
     <HomeCardPreview
+      v-if="hasHomeAgent"
       :title="$t('home.cards.summary')"
       :help="$t('home.cards.summary-help')"
       icon="SparklingFill"

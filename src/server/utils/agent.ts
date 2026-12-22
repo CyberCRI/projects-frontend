@@ -21,9 +21,12 @@ export const checkAgentType = (value: unknown): AgentType => {
   return value as AgentType
 }
 
+export const getAgentId = (value: unknown): AgentModel['id'] => {
+  return parseInt((value || '').toString()) || undefined
+}
+
 export const isAgentId = (value: unknown): value is AgentModel['id'] => {
-  const agentId = parseInt((value || '').toString())
-  return !isNaN(agentId)
+  return !isNaN(getAgentId(value))
 }
 
 export const checkAgentId = (value: unknown): AgentModel['id'] => {

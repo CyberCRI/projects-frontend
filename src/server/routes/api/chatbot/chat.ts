@@ -31,7 +31,7 @@ const { appApiOrgCode, appChatbotEnabled } = runtimeConfig.public
 // Map conversationId to token and date for authed api requests in MCP
 // export const tokenMap = new Map<string, { date: Date; token: string }>()
 
-function sendError(code, message) {
+function sendRequestError(code, message) {
   // setResponseStatus(event, code)
   // return {
   //   error: 'message',
@@ -55,24 +55,24 @@ export default defineLazyEventHandler(() => {
     // const { checkpointer } = await useCheckpointerDb()
     // return 404 if not configured
     if (!appLangchainModelApiKey || !appChatbotEnabled) {
-      sendError(404, 'Chat is not configured')
+      sendRequestError(404, 'Chat is not configured')
     }
 
     /* -------- Check user ------------ */
 
     const user = await getUser(event)
-    if (!user) sendError(401, 'Unauthorized')
+    if (!user) sendRequestError(401, 'Unauthorized')
 
     /* --------- Fetch Agent  --------- */
 
     const _id = getQuery(event)?.id
-    if (!_id) sendError(400, 'Missing required "id" query parameter')
+    if (!_id) sendRequestError(400, 'Missing required "id" query parameter')
 
     const id = parseInt(_id as string)
-    if (isNaN(id)) sendError(400, 'Wrong type for "id" query parameter')
+    if (isNaN(id)) sendRequestError(400, 'Wrong type for "id" query parameter')
 
-    const agentData = await getAgentData(id)
-    if (!agentData) sendError(404, 'Agent not found')
+    const agentData = await getAgentData({ id })
+    if (!agentData) sendRequestError(404, 'Agent not found')
 
     // clean up token map as a bonus
     const now = new Date()
@@ -90,7 +90,7 @@ export default defineLazyEventHandler(() => {
       traceLangchain('chat-stream: got Authorization header provided')
     } else {
       traceLangchain('chat-stream: no Authorization header provided')
-      sendError(401, 'Not authorized')
+      sendRequestError(401, 'Not authorized')
     }
 
     // check admin priviledge for preview
