@@ -1016,7 +1016,12 @@
     "create-project": "Create a project",
     "check-locations": "Check our locations",
     "our-locations": "Our locations",
-    "agents": "AI Agents"
+    "agents": "AI Agents",
+    "short-title": {
+      "events": "Calendar",
+      "projects": "Your projects",
+      "instructions": "Instructions"
+    }
   },
   "language": {
     "label-en": "English",
@@ -2637,6 +2642,9 @@
       "title": "Recommended groups"
     },
     "users": {
+      "title": "Recommended persons"
+    },
+    "people": {
       "title": "Recommended persons"
     }
   },

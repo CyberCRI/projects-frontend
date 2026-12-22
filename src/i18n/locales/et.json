@@ -597,7 +597,9 @@
     "select-placeholder": "Valige...",
     "error": "viga",
     "expand": "laiendada",
-    "see-top-n": "Vt ülaosa {n}"
+    "see-top-n": "Vt ülaosa {n}",
+    "similarity-label": "{similarityPerc}% sarnane",
+    "similarity-info": "Seda sisu pakutakse teile, sest sellel on {similarityPerc}% sarnasus."
   },
   "complete-profile": {
     "bio": {
@@ -995,7 +997,31 @@
     "create-project": "Projekti loomine",
     "check-locations": "Vaata meie asukohti",
     "our-locations": "Meie asukohad",
-    "agents": "AI agendid"
+    "agents": "AI agendid",
+    "cards": {
+      "events": "Sündmused",
+      "events-help": "Avastage eelseisvaid teaduslikke üritusi, konverentse, seminare, töötubasid ja teadustööga seotud tegevusi, mis on seotud teie huvivaldkondade ja uurimisvõrgustikuga.",
+      "news": "Uudised",
+      "news-help": "Ole kursis uusimate uudiste, avastuste, teadusuuringute arengute ja värskendustega, mis on seotud teie uurimisvaldkondadega.",
+      "announcements": "Teadaanne",
+      "announcements-help": "Leia olulisi teateid, võimalusi, osalemiskutseid ja värskendusi, mida jagavad teadlased, meeskonnad ja asutused oma teadusvõrgustikus.",
+      "publications": "Soovitatud väljaanded",
+      "publications-help": "Tutvuge oma huvivaldkondades töötavate teadlaste uusimate teaduslike väljaannetega, sealhulgas oma koostööpartnerite ja uurimisvõrgustiku väljaannetega.",
+      "groups": "Meeskonnad ja profiilid oma uurimisvaldkondadega",
+      "groups-help": "Avastage uurimisrühmad, laborid ja teadusrühmad, kes töötavad teie teadusuuringute huvide ja teadmistega seotud teemadel.",
+      "projects": "Projektid oma uurimisvaldkondades",
+      "projects-help": "Uurige käimasolevaid ja lõpetatud uurimisprojekte, mis on seotud teie huvivaldkondadega, sealhulgas teie võrgustiku teadlaste ja meeskondade projektidega.",
+      "profiles": "Profiilid teie uurimisvaldkondades",
+      "profiles-help": "Avastage teadlasi ja eksperte, kelle teaduslikud huvid, teadmised ja uurimistegevus vastavad teie huvivaldkondadele.",
+      "fundings": "Projektikonkursid",
+      "fundings-help": "Leidke rahastamisvõimalused, toetusprogrammid ja uurimisprojektide konkursid, mis on seotud teie teadusvaldkondade ja teadustegevusega.",
+      "summary": "Mis uut?",
+      "summary-help": "Avasta kokkuvõte oma organisatsiooni uutest sündmustest IA poolt"
+    },
+    "search-placeholder": "(ex: projekti nimi, labori nimi ...)",
+    "search-chat-placeholder": "Tere {given_name}, kuidas ma saan teid aidata? (ex: viimase 3 nädala jooksul ajakohastatud mikrobioloogiaprojektid ...)",
+    "update-profile": "Oma profiili uuendamine",
+    "organise-block": "Korraldusplokid"
   },
   "language": {
     "label-en": "Inglise",
@@ -1983,7 +2009,8 @@
     "life-status": {
       "label": "Projekti olek",
       "all": "Kõik olekud"
-    }
+    },
+    "search-chat": "Vestlus"
   },
   "sdg": {
     "1": {
@@ -2545,6 +2572,15 @@
       "title": "Soovituslikud projektid"
     },
     "people": {
+      "title": "Soovitatavad isikud"
+    },
+    "publications": {
+      "title": "Soovituslikud väljaanded"
+    },
+    "groups": {
+      "title": "Soovitatavad rühmad"
+    },
+    "users": {
       "title": "Soovitatavad isikud"
     }
   },

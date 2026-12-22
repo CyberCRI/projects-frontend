@@ -597,7 +597,9 @@
     "select-placeholder": "Sélectionner...",
     "error": "erreur",
     "expand": "élargir",
-    "see-top-n": "Voir haut {n}"
+    "see-top-n": "Voir haut {n}",
+    "similarity-label": "{similarityPerc}% similaire",
+    "similarity-info": "Ce contenu vous est offert parce qu'il présente une similitude {similarityPerc}%."
   },
   "complete-profile": {
     "bio": {
@@ -1082,7 +1084,31 @@
     "create-project": "Créer un projet",
     "check-locations": "Voir nos emplacements",
     "our-locations": "Nos emplacements",
-    "agents": "Agents IA"
+    "agents": "Agents IA",
+    "cards": {
+      "events": "Événements",
+      "events-help": "Découvrez les prochains événements scientifiques, conférences, séminaires, ateliers et activités liées à la recherche liés à vos domaines d'intérêt et réseau de recherche.",
+      "news": "Nouvelles",
+      "news-help": "Restez à jour avec les dernières nouvelles, découvertes, développements de recherche et mises à jour des chercheurs et des établissements liés à vos domaines de recherche.",
+      "announcements": "Avis",
+      "announcements-help": "Trouvez des annonces importantes, des opportunités, des appels à participation et des mises à jour partagées par les chercheurs, les équipes et les établissements de votre réseau de recherche.",
+      "publications": "Publications recommandées",
+      "publications-help": "Explorez les dernières publications scientifiques de chercheurs travaillant dans vos domaines d'intérêt, y compris les publications de vos collaborateurs et de votre réseau de recherche.",
+      "groups": "Équipes et profils dans vos domaines de recherche",
+      "groups-help": "Découvrez les équipes de recherche, les laboratoires et les groupes scientifiques qui travaillent sur des sujets liés à vos intérêts de recherche et à votre expertise.",
+      "projects": "Projets dans vos domaines de recherche",
+      "projects-help": "Explorez les projets de recherche en cours et terminés dans vos domaines d'intérêt, y compris les projets impliquant des chercheurs et des équipes de votre réseau.",
+      "profiles": "Profils dans vos domaines de recherche",
+      "profiles-help": "Découvrez des chercheurs et des experts dont les intérêts scientifiques, l'expertise et les activités de recherche correspondent à vos champs d'intérêt.",
+      "fundings": "Appels à projets",
+      "fundings-help": "Trouver des possibilités de financement, des programmes de subventions et des appels à projets de recherche pertinents pour vos domaines scientifiques et activités de recherche.",
+      "summary": "Quoi de neuf ?",
+      "summary-help": "Découvrez un résumé des nouveaux événements de votre organisation par IA"
+    },
+    "search-placeholder": "(ex: nom du projet, nom du laboratoire...)",
+    "search-chat-placeholder": "Bonjour {given_name}, comment puis-je vous aider ? (ex: projets de microbiologie mis à jour au cours des 3 dernières semaines...)",
+    "update-profile": "Mettre à jour mon profil",
+    "organise-block": "Organiser les blocs"
   },
   "language": {
     "label-en": "Anglais",
@@ -2070,7 +2096,8 @@
     "life-status": {
       "label": "Statut du projet",
       "all": "Tous les statuts"
-    }
+    },
+    "search-chat": "Chat"
   },
   "sdg": {
     "1": {
@@ -2632,6 +2659,15 @@
       "title": "Projets recommandés"
     },
     "people": {
+      "title": "Personnes recommandées"
+    },
+    "publications": {
+      "title": "Publications recommandées"
+    },
+    "groups": {
+      "title": "Groupes recommandés"
+    },
+    "users": {
       "title": "Personnes recommandées"
     }
   },

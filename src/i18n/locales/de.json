@@ -597,7 +597,9 @@
     "select-placeholder": "Wählen Sie...",
     "error": "Fehler",
     "expand": "expandieren",
-    "see-top-n": "Siehe oben {n}"
+    "see-top-n": "Siehe oben {n}",
+    "similarity-label": "{similarityPerc}% ähnlich",
+    "similarity-info": "Dieser Inhalt wird Ihnen angeboten, weil er eine {similarityPerc}% Ähnlichkeit hat."
   },
   "complete-profile": {
     "bio": {
@@ -995,7 +997,31 @@
     "create-project": "Projekt erstellen",
     "check-locations": "Standorte ansehen",
     "our-locations": "Unsere Standorte",
-    "agents": "KI-Agenten"
+    "agents": "KI-Agenten",
+    "cards": {
+      "events": "Veranstaltungen",
+      "events-help": "Entdecken Sie anstehende wissenschaftliche Veranstaltungen, Konferenzen, Seminare, Workshops und forschungsbezogene Aktivitäten, die mit Ihren Interessen- und Forschungsfeldern verbunden sind.",
+      "news": "Nachrichten",
+      "news-help": "Bleiben Sie auf dem Laufenden mit den neuesten Nachrichten, Entdeckungen, Forschungsentwicklungen und Updates von Forschern und Institutionen, die mit Ihren Forschungsfeldern verbunden sind.",
+      "announcements": "Ankündigungen",
+      "announcements-help": "Finden Sie wichtige Ankündigungen, Möglichkeiten, Aufrufe zur Teilnahme und Aktualisierungen von Forschern, Teams und Institutionen in Ihrem Forschungsnetzwerk.",
+      "publications": "Veröffentlichungen",
+      "publications-help": "Entdecken Sie die neuesten wissenschaftlichen Publikationen von Forschern, die in Ihren Interessenfeldern arbeiten, einschließlich Publikationen von Ihren Mitarbeitern und Forschungsnetzwerken.",
+      "groups": "Teams & Profile mit Ihren Forschungsfeldern",
+      "groups-help": "Entdecken Sie Forschungsteams, Labors und wissenschaftliche Gruppen, die an Themen im Zusammenhang mit Ihren Forschungsinteressen und Ihrer Expertise arbeiten.",
+      "projects": "Projekte in Ihren Forschungsbereichen",
+      "projects-help": "Entdecken Sie laufende und abgeschlossene Forschungsprojekte im Zusammenhang mit Ihren Interessenfeldern, darunter Projekte, die Forscher und Teams aus Ihrem Netzwerk betreffen.",
+      "profiles": "Profile in Ihren Forschungsfeldern",
+      "profiles-help": "Entdecken Sie Forscher und Experten, deren wissenschaftliche Interessen, Expertise und Forschungsaktivitäten Ihren Interessensgebieten entsprechen.",
+      "fundings": "Ausschreibungen",
+      "fundings-help": "Finden Sie Fördermöglichkeiten, Förderprogramme und fordern Forschungsprojekte, die für Ihre wissenschaftlichen Bereiche und Forschungsaktivitäten relevant sind.",
+      "summary": "Was ist neu?",
+      "summary-help": "Entdecken Sie eine Zusammenfassung der neuen Veranstaltungen Ihrer Organisation von IA"
+    },
+    "search-placeholder": "(ex: Projektname, Laborname ...)",
+    "search-chat-placeholder": "Hallo {given_name}, wie kann ich Ihnen helfen? (ex: Mikrobiologie-Projekte in den letzten 3 Wochen aktualisiert ...)",
+    "update-profile": "Mein Profil aktualisieren",
+    "organise-block": "Organisationsblöcke"
   },
   "language": {
     "label-en": "Englisch",
@@ -1983,7 +2009,8 @@
     "life-status": {
       "label": "Projektstatus",
       "all": "Alle Status"
-    }
+    },
+    "search-chat": "Chat"
   },
   "sdg": {
     "1": {
@@ -2545,6 +2572,15 @@
       "title": "Empfohlene Projekte"
     },
     "people": {
+      "title": "Empfohlene Personen"
+    },
+    "publications": {
+      "title": "Empfohlene Veröffentlichungen"
+    },
+    "groups": {
+      "title": "Empfohlene Gruppen"
+    },
+    "users": {
       "title": "Empfohlene Personen"
     }
   },
