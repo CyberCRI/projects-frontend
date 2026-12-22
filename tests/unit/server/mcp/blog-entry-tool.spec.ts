@@ -11,17 +11,18 @@ mockNuxtImport('useRuntimeConfig', () => () => ({
   app: { baseURL: '/', buildAssetsDir: '/_nuxt/', cdnURL: '' },
   public: { appApiOrgCode: 'test-org' },
   appMcpServerTrace: false,
+  appMcpServerUrl: 'https://example.org/mcp',
 }))
 
-const { getProject, clientAPI } = vi.hoisted(() => ({
+const { getProject, postBlogEntry } = vi.hoisted(() => ({
   getProject: vi.fn(),
-  clientAPI: vi.fn(),
+  postBlogEntry: vi.fn(),
 }))
 
 vi.mock('shared-projects-frontend/apis', async (importOriginal) => ({
   ...(await importOriginal<object>()),
   getProject,
-  clientAPI,
+  postBlogEntry,
 }))
 
 const PROJECT = { id: 42, slug: 'my-project', title: 'My Project' }
@@ -54,9 +55,16 @@ const ARGS = {
   content: '<p>Some <strong>text</strong></p>',
 }
 
-const accepted = (content: Record<string, unknown>) => ({
-  confirm: { action: 'accept', content },
+// a valid answer to the confirmation form
+const ANSWER = { title: 'Hello', content: ARGS.content, date: '2026-01-15', publish: true }
+
+const accepted = (overrides: Record<string, unknown> = {}) => ({
+  confirm: { action: 'accept', content: { ...ANSWER, ...overrides } },
 })
+
+const UNSAFE_HTML = '<p onclick="x()">Hi</p><script>alert(1)</script>'
+
+const formSchema = (result: any) => result.inputRequests.confirm.params.requestedSchema
 
 describe('resultFromTool', () => {
   it('passes an inputRequired result through untouched', async () => {
@@ -81,7 +89,7 @@ describe('resultFromTool', () => {
 describe('create-blog-entry tool', () => {
   beforeEach(() => {
     getProject.mockReset().mockResolvedValue(PROJECT)
-    clientAPI.mockReset().mockResolvedValue({ id: 7, title: 'Hello', content: '<p>x</p>' })
+    postBlogEntry.mockReset().mockResolvedValue({ id: 7, title: 'Hello', content: '<p>x</p>' })
   })
 
   it('fails without a token', async () => {
@@ -95,13 +103,13 @@ describe('create-blog-entry tool', () => {
     const result = await getHandler()(ARGS, ctxWith())
     expect(result.isError).toBe(true)
     expect(result.content[0].text).toContain('404')
-    expect(clientAPI).not.toHaveBeenCalled()
+    expect(postBlogEntry).not.toHaveBeenCalled()
   })
 
   it('rejects a content without visible text', async () => {
     const result = await getHandler()({ ...ARGS, content: '<p>&nbsp;</p><p></p>' }, ctxWith())
     expect(result.isError).toBe(true)
-    expect(clientAPI).not.toHaveBeenCalled()
+    expect(postBlogEntry).not.toHaveBeenCalled()
   })
 
   it('asks the user to confirm, showing the project, and does not post yet', async () => {
@@ -110,66 +118,70 @@ describe('create-blog-entry tool', () => {
     const request = JSON.stringify(result)
     expect(request).toContain('My Project')
     expect(request).toContain('my-project')
-    expect(request).toContain('Some text')
-    expect(request).toContain('"required":["title","publish"]')
-    expect(clientAPI).not.toHaveBeenCalled()
+    const schema = formSchema(result)
+    expect(schema.properties.title.default).toBe(ARGS.title)
+    expect(schema.properties.content.default).toBe(ARGS.content)
+    expect(schema.required).toEqual(['title', 'content', 'date', 'publish'])
+    expect(postBlogEntry).not.toHaveBeenCalled()
   })
 
-  it('posts as the user once confirmed, with the title edited by the user', async () => {
+  it('posts as the user once confirmed, with the values edited by the user', async () => {
+    const content = '<p>Edited content</p>'
     const result = await getHandler()(
       ARGS,
-      ctxWith({ inputResponses: accepted({ title: 'Edited title', publish: true }) })
+      ctxWith({ inputResponses: accepted({ title: 'Edited title', content }) })
     )
-    expect(clientAPI).toHaveBeenCalledTimes(1)
-    const [url, options] = clientAPI.mock.calls[0]
-    expect(url).toBe('project/42/blog-entry/')
-    expect(options.method).toBe('POST')
+    expect(postBlogEntry).toHaveBeenCalledTimes(1)
+    const [projectId, body, options] = postBlogEntry.mock.calls[0]
+    expect(projectId).toBe(42)
     expect(options.headers.Authorization).toBe('Bearer tok')
-    expect(options.body).toMatchObject({
+    expect(body).toMatchObject({
       title: 'Edited title',
-      content: ARGS.content,
+      content,
+      created_at: '2026-01-15T12:00:00.000Z',
       images_ids: [],
     })
-    expect(JSON.parse(result.content[0].text)).toMatchObject({ status: 'published', id: 7 })
+    expect(JSON.parse(result.content[0].text)).toMatchObject({
+      status: 'published',
+      id: 7,
+      link_url: 'https://example.org/projects/my-project/blogs',
+    })
   })
 
   it.each([
     ['declined', { confirm: { action: 'decline' } }],
     ['cancelled', { confirm: { action: 'cancel' } }],
-    ['publish unchecked', accepted({ title: 'Hello', publish: false })],
+    ['publish unchecked', accepted({ publish: false })],
   ])('does not post when %s', async (_label, inputResponses) => {
     const result = await getHandler()(ARGS, ctxWith({ inputResponses }))
-    expect(clientAPI).not.toHaveBeenCalled()
+    expect(postBlogEntry).not.toHaveBeenCalled()
     expect(JSON.parse(result.content[0].text).status).toBe('cancelled')
   })
 
-  it('asks again when the answer is accepted but invalid (empty title)', async () => {
-    const result = await getHandler()(
-      ARGS,
-      ctxWith({ inputResponses: accepted({ title: '  ', publish: true }) })
-    )
-    expect(JSON.stringify(result)).toContain('"required":["title","publish"]')
-    expect(clientAPI).not.toHaveBeenCalled()
+  it.each([
+    ['empty title', { title: '  ' }],
+    ['emptied content', { content: '<p></p>' }],
+    ['missing date', { date: undefined }],
+  ])('asks again when the answer is accepted but invalid (%s)', async (_label, overrides) => {
+    const result = await getHandler()(ARGS, ctxWith({ inputResponses: accepted(overrides) }))
+    expect(formSchema(result).required).toEqual(['title', 'content', 'date', 'publish'])
+    expect(postBlogEntry).not.toHaveBeenCalled()
   })
 
   it('surfaces a backend refusal (403)', async () => {
-    clientAPI.mockRejectedValue(Object.assign(new Error('Forbidden'), { statusCode: 403 }))
-    const result = await getHandler()(
-      ARGS,
-      ctxWith({ inputResponses: accepted({ title: 'Hello', publish: true }) })
-    )
+    postBlogEntry.mockRejectedValue(Object.assign(new Error('Forbidden'), { statusCode: 403 }))
+    const result = await getHandler()(ARGS, ctxWith({ inputResponses: accepted() }))
     expect(result.isError).toBe(true)
     expect(result.content[0].text).toContain('403')
   })
 
-  it('removes active content from the html', async () => {
-    await getHandler()(
-      { ...ARGS, content: '<p onclick="x()">Hi</p><script>alert(1)</script>' },
-      ctxWith({ inputResponses: accepted({ title: 'Hello', publish: true }) })
-    )
-    const html = clientAPI.mock.calls[0][1].body.content
-    expect(html).not.toContain('script')
-    expect(html).not.toContain('onclick')
-    expect(html).toContain('Hi')
+  it('removes active content from the html proposed to the user', async () => {
+    const result = await getHandler()({ ...ARGS, content: UNSAFE_HTML }, ctxWith())
+    expect(formSchema(result).properties.content.default).toBe('<p>Hi</p>')
+  })
+
+  it('removes active content from the html sent back by the user', async () => {
+    await getHandler()(ARGS, ctxWith({ inputResponses: accepted({ content: UNSAFE_HTML }) }))
+    expect(postBlogEntry.mock.calls[0][1].content).toBe('<p>Hi</p>')
   })
 })
