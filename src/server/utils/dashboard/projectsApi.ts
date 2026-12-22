@@ -7,16 +7,15 @@ export interface ProjectsClientOptions {
   authorization: string
 }
 
+// Seuls les champs utiles au tableau de bord sont conservés : les réponses brutes (descriptions,
+// images…) sont libérées page par page, ce qui borne la mémoire sur les grands portails.
 export interface ApiUser {
-  id: number
   keycloak_id: string
-  email: string
+  email: string // en minuscules
   given_name: string
   family_name: string
   email_verified: boolean
   last_login: string | null
-  created_at: string
-  current_org_role: string
 }
 export interface ApiProject {
   id: string
@@ -24,18 +23,48 @@ export interface ApiProject {
   title: string
   publication_status: 'public' | 'org' | 'private' | string
   created_at: string
-  categories: Array<{ id: number; slug: string; name: string }>
+  categories: Array<{ slug: string; name: string }>
 }
-export interface ApiProjectDetail {
-  id: string
-  views: number
-  modules?: Record<string, number>
+export interface ApiComment {
+  author: string // keycloak_id, ou « id:<pk> » à défaut
+  created_at: string
 }
 export interface ApiGroupNode {
   id: number
   slug: string
   name: string
   children?: ApiGroupNode[]
+}
+
+const toUser = (u: any): ApiUser => ({
+  keycloak_id: u.keycloak_id,
+  email: String(u.email ?? '').toLowerCase(),
+  given_name: u.given_name ?? '',
+  family_name: u.family_name ?? '',
+  email_verified: !!u.email_verified,
+  last_login: u.last_login ?? null,
+})
+const toProject = (p: any): ApiProject => ({
+  id: p.id,
+  slug: p.slug,
+  title: p.title,
+  publication_status: p.publication_status,
+  created_at: p.created_at,
+  categories: (p.categories ?? []).map((c: any) => ({ slug: c.slug, name: c.name })),
+})
+const toGroupId = (x: any): number => (x.people_group ?? x.group ?? x).id
+/** Aplatit un commentaire et ses réponses, sans les supprimés ni ceux sans auteur. */
+const toComments = (c: any): ApiComment[] => {
+  const out: ApiComment[] = []
+  const visit = (x: any) => {
+    if (!x.deleted_at) {
+      const a = x.author?.keycloak_id ?? (x.author?.id != null ? `id:${x.author.id}` : null)
+      if (a) out.push({ author: a, created_at: x.created_at })
+    }
+    for (const r of x.replies ?? []) visit(r)
+  }
+  visit(c)
+  return out
 }
 
 export function createProjectsClient(opts: ProjectsClientOptions) {
@@ -46,12 +75,13 @@ export function createProjectsClient(opts: ProjectsClientOptions) {
     return await $fetch<T>(url, { headers, retry: 2, retryDelay: 500 })
   }
 
-  async function getAll<T>(path: string): Promise<T[]> {
-    const out: T[] = []
+  // Parcourt toutes les pages ; `map` réduit chaque élément dès réception.
+  async function getAll<R>(path: string, map: (x: any) => R): Promise<R[]> {
+    const out: R[] = []
     let next: string | null = path
     while (next) {
-      const page: { results: T[]; next: string | null } = await get(next)
-      out.push(...page.results)
+      const page: { results: any[]; next: string | null } = await get(next)
+      for (const x of page.results) out.push(map(x))
       next = page.next
     }
     return out
@@ -61,14 +91,15 @@ export function createProjectsClient(opts: ProjectsClientOptions) {
     organization: (code: string) =>
       get<{ id: number; code: string; title?: string; name?: string }>(`/v1/organization/${code}/`),
     users: (orgPk: number) =>
-      getAll<ApiUser>(
-        `/v1/user/admin-list/?current_org_role=admins,facilitators,users,viewers&ordering=-created_at&current_org_pk=${orgPk}&limit=100&offset=0`
+      getAll(
+        `/v1/user/admin-list/?current_org_role=admins,facilitators,users,viewers&ordering=-created_at&current_org_pk=${orgPk}&limit=100&offset=0`,
+        toUser
       ),
-    projects: (code: string) => getAll<ApiProject>(`/v1/project/?organizations=${code}&limit=100`),
-    projectDetail: (id: string) => get<ApiProjectDetail>(`/v1/project/${id}/`),
-    projectGroups: (id: string) => getAll<any>(`/v1/project/${id}/group/?limit=100`),
-    // Commentaires d'une fiche (auteur.keycloak_id = $user_id de l'outil de mesure)
-    projectComments: (id: string) => getAll<any>(`/v1/project/${id}/comment/?limit=100`),
+    projects: (code: string) => getAll(`/v1/project/?organizations=${code}&limit=100`, toProject),
+    projectGroups: (id: string) => getAll(`/v1/project/${id}/group/?limit=100`, toGroupId),
+    // Commentaires d'une fiche, réponses comprises (auteur = $user_id de l'outil de mesure)
+    projectComments: async (id: string) =>
+      (await getAll(`/v1/project/${id}/comment/?limit=100`, toComments)).flat(),
     groupHierarchy: (code: string) =>
       get<ApiGroupNode>(`/v1/organization/${code}/people-groups-hierarchy/?depth=6`),
   }

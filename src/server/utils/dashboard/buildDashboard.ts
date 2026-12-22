@@ -9,7 +9,13 @@ import {
   type SegmentationParams,
   type SegValues,
 } from './mixpanelApi'
-import { createProjectsClient, mapLimit, type ApiGroupNode, type ApiProject } from './projectsApi'
+import {
+  createProjectsClient,
+  mapLimit,
+  type ApiComment,
+  type ApiGroupNode,
+  type ApiProject,
+} from './projectsApi'
 import type { DashboardData, NamedViews, Pair } from './types'
 
 export interface BuildOptions {
@@ -75,23 +81,44 @@ function monthsBetween(fromYm: string, toYm: string): string[] {
   return out
 }
 
-/** Lit la clé de segment de properties["page"] : objet JSON {name,url} ou, à défaut, une URL. */
-function parsePage(key: string): { name: string; url: string } {
-  try {
-    const p = JSON.parse(key)
-    if (p && typeof p === 'object') return { name: String(p.name ?? ''), url: String(p.url ?? '') }
-  } catch (err) {
-    console.error('parsePage error', err)
+const JSON_OBJECT_RE = /^\s*\{/
+/**
+ * Lit la clé de segment de properties["page"] : objet JSON {name,url} ou, à défaut, une URL.
+ * Les clés qui ne ressemblent pas à un objet ne sont pas analysées (une URL n'est pas du JSON) ;
+ * onError est appelé pour un objet illisible, sans journaliser chaque clé.
+ */
+function parsePage(key: string, onError?: () => void): { name: string; url: string } {
+  if (JSON_OBJECT_RE.test(key)) {
+    try {
+      const p = JSON.parse(key)
+      if (p && typeof p === 'object')
+        return { name: String(p.name ?? ''), url: String(p.url ?? '') }
+    } catch {
+      onError?.()
+    }
   }
   return { name: '', url: key }
 }
-const slugFrom = (url: string, seg: string) => url.match(new RegExp(`/${seg}/([^/?#]+)`))?.[1]
+const PROJECT_RE = /\/projects\/([^/?#]+)/
+const GROUP_RE = /\/group\/([^/?#]+)/
+const EDIT_URL_RE = /\/edit(\b|\/|\?|$)/i
+const EDIT_NAME_RE = /edit/i
+const slugFrom = (url: string, re: RegExp) => url.match(re)?.[1]
+// Au plus un événement d'avancement par intervalle au sein d'une même étape (flux SSE)
+const PROGRESS_MIN_GAP_MS = 200
 
 export async function buildDashboard(o: BuildOptions): Promise<DashboardData> {
   const warnings: string[] = []
   // Un écouteur défaillant ne doit jamais interrompre le calcul
+  // Limité dans le temps : sur un grand portail, un événement par fiche inonderait le flux SSE.
+  let lastStep: DashboardStep | null = null
+  let lastAt = 0
   const report = (step: DashboardStep, done: number, total: number) => {
     if (!o.onProgress) return
+    const now = Date.now()
+    if (step === lastStep && done < total && now - lastAt < PROGRESS_MIN_GAP_MS) return
+    lastStep = step
+    lastAt = now
     const [a, b] = STEP_RANGE[step]
     const percent = Math.round(a + (b - a) * (total > 0 ? Math.min(1, done / total) : 1))
     try {
@@ -125,14 +152,18 @@ export async function buildDashboard(o: BuildOptions): Promise<DashboardData> {
   if (projects.length < allProjects.length)
     warnings.push(`${allProjects.length - projects.length} fiche(s) de test exclue(s).`)
 
-  const excludedSet = new Set(o.excludedEmails.map((e) => e.trim().toLowerCase()).filter(Boolean))
-  const excludedUsers = users.filter((u) => excludedSet.has((u.email || '').toLowerCase()))
+  const excludedEmails = new Set(
+    o.excludedEmails.map((e) => e.trim().toLowerCase()).filter(Boolean)
+  )
+  const excludedUsers = users.filter((u) => excludedEmails.has(u.email))
   const excludedIds = excludedUsers.map((u) => u.keycloak_id)
-  if (excludedUsers.length < excludedSet.size)
+  if (excludedUsers.length < excludedEmails.size)
     warnings.push(
-      `${excludedSet.size - excludedUsers.length} compte(s) à exclure introuvable(s) dans l'organisation.`
+      `${excludedEmails.size - excludedUsers.length} compte(s) à exclure introuvable(s) dans l'organisation.`
     )
-  const isExcl = (id: string) => excludedIds.includes(id)
+  const excludedIdSet = new Set(excludedIds)
+  const hasExcl = excludedIds.length > 0
+  const isExcl = (id: string) => excludedIdSet.has(id)
 
   // Hiérarchie des groupes : id -> { slug, name, level1 }
   const groups = new Map<number, { slug: string; name: string; l1: string }>()
@@ -155,21 +186,14 @@ export async function buildDashboard(o: BuildOptions): Promise<DashboardData> {
     report('projects', ++projectsDone, projects.length)
     return r
   })
+  // Groupes porteurs et commentaires (auteurs exacts, réponses comprises). La liste des
+  // commentaires d'une fiche qui n'en a pas est une réponse vide : bien plus légère que le détail
+  // complet de la fiche, qui n'était lu que pour savoir s'il y en avait.
   async function projectDetails(p: ApiProject) {
-    const [d, g] = await Promise.all([P.projectDetail(p.id), P.projectGroups(p.id)])
-    const gids = [...new Set(g.map((x: any) => (x.people_group ?? x.group ?? x).id as number))]
-    // Commentaires : appelés seulement si la fiche en a (auteurs exacts, réponses comprises)
-    const nb = d.modules?.comments ?? 0
-    const comments: Array<{ author: string; created_at: string }> = []
-    if (nb > 0) {
-      const flat = (list: any[]): any[] => list.flatMap((c) => [c, ...flat(c.replies ?? [])])
-      for (const c of flat(await P.projectComments(p.id))) {
-        if (c.deleted_at) continue
-        const a = c.author?.keycloak_id ?? (c.author?.id != null ? `id:${c.author.id}` : null)
-        if (a) comments.push({ author: a, created_at: c.created_at })
-      }
-    }
-    return { p, comments, groupIds: gids }
+    const [g, c] = await Promise.all([P.projectGroups(p.id), P.projectComments(p.id)])
+    // Seul le mois de chaque commentaire est utile
+    const comments = c.map((x: ApiComment) => ({ author: x.author, m: ym(x.created_at) }))
+    return { p, comments, groupIds: [...new Set(g)] }
   }
   const fiche = new Map(details.map((d) => [d.p.slug, d]))
 
@@ -210,36 +234,25 @@ export async function buildDashboard(o: BuildOptions): Promise<DashboardData> {
         where,
       })
     )
-  // Requêtes sautées (pas de comptes exclus) : comptées comme faites
-  const skip = () => tick(Promise.resolve(null))
   const W_FICHES = `"/projects/" in properties["$current_url"]`
-  const [readersAll, readersExcl] = await Promise.all([
-    readersQ(and(W.conn, W_FICHES)),
-    excludedIds.length ? readersQ(and(W.connExcl, W_FICHES)) : skip(),
-  ])
-
-  const [pvAll, visAll, perUser, pagesAll, pagesExcl, editUsers, ...contrib] = await Promise.all([
-    seg('page_viewed', { where: W.all }),
-    seg('page_viewed', { where: W.all, type: 'unique' }),
-    seg('page_viewed', { where: W.conn, on: 'properties["$user_id"]' }),
-    seg('page_viewed', { where: and(W.conn, W.content), on: 'properties["page"]' }),
-    excludedIds.length
-      ? seg('page_viewed', { where: and(W.connExcl, W.content), on: 'properties["page"]' })
-      : skip(),
-    seg('page_viewed', { where: and(W.conn, W.edit), on: 'properties["$user_id"]' }),
-    ...CONTRIB_EVENTS.map((c) => seg(c.event, { where: W.conn, on: 'properties["$user_id"]' })),
-  ])
-  report('compute', 0, 1)
-
-  // Mois : de l'ouverture (premier mois avec des pages vues) au mois courant
   const series = (v: SegValues) => {
     const s = Object.values(v)[0] ?? {}
     const m: Record<string, number> = {}
     for (const [d, n] of Object.entries(s)) m[ym(d)] = (m[ym(d)] ?? 0) + n
     return m
   }
-  const pvByM = series(pvAll)
-  const visByM = series(visAll)
+
+  // Les réponses Mixpanel (surtout celles segmentées par page) sont volumineuses : chacune est
+  // réduite dès réception dans les accumulateurs ci-dessous, puis libérée. Les appels étant de
+  // toute façon sérialisés par le client Mixpanel, l'ordre ci-dessous ne coûte pas de temps.
+
+  // a) Pages vues et visiteurs par mois : fixent l'axe des mois, nécessaire aux autres réductions
+  const [pvByM, visByM] = await Promise.all([
+    seg('page_viewed', { where: W.all }).then(series),
+    seg('page_viewed', { where: W.all, type: 'unique' }).then(series),
+  ])
+
+  // Mois : de l'ouverture (premier mois avec des pages vues) au mois courant
   // Sans Mixpanel : premier mois où une fiche a été créée
   const firstActive =
     (M
@@ -250,21 +263,171 @@ export async function buildDashboard(o: BuildOptions): Promise<DashboardData> {
   const months = monthsBetween(openingMonth, ym(to))
   const idx = new Map(months.map((m, i) => [m, i]))
   const zeros = () => months.map(() => 0)
+  const inRange = (byDate: Record<string, number>) => {
+    let n = 0
+    for (const d in byDate) if (idx.has(ym(d))) n += byDate[d]
+    return n
+  }
   if (M)
     for (const m of months)
       if (!pvByM[m])
         warnings.push(`Aucune page vue mesurée en ${m} (interruption possible du suivi).`)
 
-  // Activité mensuelle par compte connecté
+  // b) Activité mensuelle par compte connecté (+ pages vues connectées par mois)
   const activity = new Map<string, Set<string>>() // userId -> mois actifs
-  for (const [uid, byDate] of Object.entries(perUser)) {
-    if (!uid || uid === 'undefined' || uid === '$overall') continue
-    for (const [d, n] of Object.entries(byDate))
-      if (n > 0 && idx.has(ym(d))) {
-        if (!activity.has(uid)) activity.set(uid, new Set())
-        activity.get(uid)!.add(ym(d))
+  const connPvByM: Record<string, number> = {}
+  const foldActivity = (vals: SegValues) => {
+    for (const [uid, byDate] of Object.entries(vals)) {
+      const counted = !!uid && uid !== 'undefined' && uid !== '$overall'
+      for (const [d, n] of Object.entries(byDate)) {
+        const m = ym(d)
+        connPvByM[m] = (connPvByM[m] ?? 0) + n
+        if (counted && n > 0 && idx.has(m)) {
+          let ms = activity.get(uid)
+          if (!ms) activity.set(uid, (ms = new Set()))
+          ms.add(m)
+        }
       }
+    }
   }
+
+  // c) Pages de contenu des membres connectés : fiches, 404, pages de groupes
+  const ficheViews = new Map<string, Pair>()
+  const groupPageViews = new Map<number, Pair>()
+  const consAll = zeros(),
+    consExcl = zeros()
+  let unknownGroupViews = 0 // pages de groupes dont le slug n'existe plus (groupe renommé ou supprimé)
+  let pageKeysAll = 0 // clés de la requête « toutes pages », et parmi elles les objets JSON
+  let pageObjectKeysAll = 0
+  let badPageKeys = 0
+  const onBadPage = () => void badPageKeys++
+  const blocked = pair(0, 0)
+  const cause = { org: pair(0, 0), private: pair(0, 0), deleted: pair(0, 0) }
+  const scan = (vals: SegValues, key: 'all' | 'excl') => {
+    const cons = key === 'all' ? consAll : consExcl
+    for (const k in vals) {
+      const byDate = vals[k]
+      if (key === 'all') {
+        pageKeysAll++
+        if (k.startsWith('{')) pageObjectKeysAll++
+      }
+      const pg = parsePage(k, onBadPage)
+      const is404 = pg.name === 'page404'
+      // pages d'édition : pas des consultations
+      if (!is404 && (EDIT_NAME_RE.test(pg.name) || EDIT_URL_RE.test(pg.url))) continue
+      const pslug = slugFrom(pg.url, PROJECT_RE)
+      if (pslug) {
+        const f = fiche.get(pslug)
+        if (is404) {
+          const n = inRange(byDate)
+          if (!n) continue
+          blocked[key] += n
+          const vis = f?.p.publication_status
+          ;(vis === 'private' ? cause.private : vis ? cause.org : cause.deleted)[key] += n
+        } else if (f) {
+          let n = 0
+          for (const d in byDate) {
+            const i = idx.get(ym(d))
+            if (i === undefined) continue
+            n += byDate[d]
+            cons[i] += byDate[d]
+          }
+          if (!n) continue
+          const cur = ficheViews.get(pslug) ?? pair(0, 0)
+          cur[key] += n
+          ficheViews.set(pslug, cur)
+        }
+        continue
+      }
+      if (is404) continue
+      const gslug = slugFrom(pg.url, GROUP_RE)
+      if (!gslug) continue
+      const n = inRange(byDate)
+      if (!n) continue
+      // L'URL d'un groupe peut contenir son slug ou son identifiant numérique
+      const gid = /^\d+$/.test(gslug)
+        ? groups.has(Number(gslug))
+          ? Number(gslug)
+          : undefined
+        : bySlug.get(gslug)
+      if (gid === undefined) {
+        if (key === 'all') unknownGroupViews += n
+        continue
+      }
+      const cur = groupPageViews.get(gid) ?? pair(0, 0)
+      cur[key] += n
+      groupPageViews.set(gid, cur)
+    }
+  }
+
+  // d) Lecteurs par fiche : une fiche a plusieurs onglets (pages) ; on retient l'onglet le plus lu
+  // pour ne compter personne deux fois (estimation basse).
+  const readers = new Map<string, Pair>()
+  const scanReaders = (vals: SegValues, key: 'all' | 'excl') => {
+    for (const k in vals) {
+      const pg = parsePage(k, onBadPage)
+      const slug = slugFrom(pg.url, PROJECT_RE)
+      if (!slug || !fiche.has(slug) || pg.name === 'page404' || EDIT_NAME_RE.test(pg.name)) continue
+      let n = 0
+      for (const d in vals[k]) n += vals[k][d]
+      const cur = readers.get(slug) ?? pair(0, 0)
+      cur[key] = Math.max(cur[key], n)
+      readers.set(slug, cur)
+    }
+  }
+
+  // e) Contributeurs par action
+  const actions = new Map<string, { label: string; users: Set<string>; exact?: boolean }>()
+  const allContrib = new Set<string>()
+  // Ordre d'affichage des actions fixé d'avance, quel que soit l'ordre d'arrivée des réponses
+  if (M)
+    for (const c of CONTRIB_EVENTS)
+      if (!actions.has(c.group)) actions.set(c.group, { label: c.label, users: new Set() })
+  const addUsers = (group: string, vals: SegValues) => {
+    const a = actions.get(group)!
+    for (const [uid, byDate] of Object.entries(vals)) {
+      if (!uid || uid === 'undefined' || uid === '$overall') continue
+      if (Object.entries(byDate).some(([d, n]) => n > 0 && idx.has(ym(d)))) {
+        a.users.add(uid)
+        allContrib.add(uid)
+      }
+    }
+  }
+
+  // Requêtes sautées (pas de comptes exclus) : comptées comme faites
+  const skip = () => tick(Promise.resolve())
+  const byUser = 'properties["$user_id"]'
+  const byPage = 'properties["page"]'
+  await Promise.all([
+    readersQ(and(W.conn, W_FICHES)).then((v) => scanReaders(v, 'all')),
+    hasExcl ? readersQ(and(W.connExcl, W_FICHES)).then((v) => scanReaders(v, 'excl')) : skip(),
+    seg('page_viewed', { where: W.conn, on: byUser }).then(foldActivity),
+    seg('page_viewed', { where: and(W.conn, W.content), on: byPage }).then((v) => scan(v, 'all')),
+    hasExcl
+      ? seg('page_viewed', { where: and(W.connExcl, W.content), on: byPage }).then((v) =>
+          scan(v, 'excl')
+        )
+      : skip(),
+    // Sans Mixpanel, seule l'action « Commentaire » (lue dans la base) est renseignée
+    seg('page_viewed', { where: and(W.conn, W.edit), on: byUser }).then(
+      (v) => M && addUsers('edit', v)
+    ),
+    ...CONTRIB_EVENTS.map((c) =>
+      seg(c.event, { where: W.conn, on: byUser }).then((v) => M && addUsers(c.group, v))
+    ),
+  ])
+  // Sans comptes exclus, les valeurs « excl » sont celles de « all »
+  if (!hasExcl) {
+    for (const v of ficheViews.values()) v.excl = v.all
+    for (const v of groupPageViews.values()) v.excl = v.all
+    for (const v of readers.values()) v.excl = v.all
+    for (const v of [blocked, cause.org, cause.private, cause.deleted]) v.excl = v.all
+    consAll.forEach((v, i) => (consExcl[i] = v))
+  }
+  if (badPageKeys) console.warn(`[dashboard] ${badPageKeys} clé(s) « page » illisible(s)`)
+  report('compute', 0, 1)
+
+  // Membres connectés par mois, nouveaux et fidèles
   const connAll = zeros(),
     connExcl = zeros(),
     newAll = zeros(),
@@ -327,72 +490,13 @@ export async function buildDashboard(o: BuildOptions): Promise<DashboardData> {
 
   // Anonymes (bruts) : visiteurs et pages vues hors comptes identifiés
   const anonVisitors = months.map((m, i) => Math.max(0, (visByM[m] ?? 0) - connAll[i]))
-  const connPvByM: Record<string, number> = {}
-  for (const byDate of Object.values(perUser))
-    for (const [d, n] of Object.entries(byDate)) connPvByM[ym(d)] = (connPvByM[ym(d)] ?? 0) + n
   const anonPv = months.map((m) => Math.max(0, (pvByM[m] ?? 0) - (connPvByM[m] ?? 0)))
 
-  // Pages de contenu des membres connectés : fiches, 404, pages de groupes
-  const ficheViews = new Map<string, Pair>()
-  const groupPageViews = new Map<number, Pair>()
-  const consAll = zeros(),
-    consExcl = zeros()
-  let unknownGroupViews = 0 // pages de groupes dont le slug n'existe plus (groupe renommé ou supprimé)
-  const blocked = pair(0, 0)
-  const cause = { org: pair(0, 0), private: pair(0, 0), deleted: pair(0, 0) }
-  const scan = (vals: SegValues | null, key: 'all' | 'excl') => {
-    if (!vals) return
-    for (const [k, byDate] of Object.entries(vals)) {
-      const pg = parsePage(k)
-      const n = Object.entries(byDate).reduce((s, [d, v]) => (idx.has(ym(d)) ? s + v : s), 0)
-      if (!n) continue
-      const pslug = slugFrom(pg.url, 'projects')
-      const gslug = slugFrom(pg.url, 'group')
-      const isEdit = /edit/i.test(pg.name) || /\/edit(\b|\/|\?|$)/i.test(pg.url) // pages d'édition : pas des consultations
-      if (isEdit && pg.name !== 'page404') continue
-      if (pslug) {
-        const f = fiche.get(pslug)
-        if (pg.name === 'page404') {
-          blocked[key] += n
-          const vis = f?.p.publication_status
-          ;(vis === 'private' ? cause.private : vis ? cause.org : cause.deleted)[key] += n
-        } else if (f) {
-          const cur = ficheViews.get(pslug) ?? pair(0, 0)
-          cur[key] += n
-          ficheViews.set(pslug, cur)
-          for (const [d, v] of Object.entries(byDate)) {
-            const i = idx.get(ym(d))
-            if (i !== undefined) (key === 'all' ? consAll : consExcl)[i] += v
-          }
-        }
-      } else if (gslug && pg.name !== 'page404') {
-        // L'URL d'un groupe peut contenir son slug ou son identifiant numérique
-        const gid = /^\d+$/.test(gslug)
-          ? groups.has(Number(gslug))
-            ? Number(gslug)
-            : undefined
-          : bySlug.get(gslug)
-        if (gid === undefined) {
-          if (key === 'all') unknownGroupViews += n
-          continue
-        }
-        const cur = groupPageViews.get(gid) ?? pair(0, 0)
-        cur[key] += n
-        groupPageViews.set(gid, cur)
-      }
-    }
-  }
-  scan(pagesAll, 'all')
-  scan(pagesExcl ?? pagesAll, 'excl')
   if (unknownGroupViews)
     warnings.push(
       `${unknownGroupViews} visites de pages de groupes non rattachées (ancien slug de groupe renommé ou supprimé).`
     )
-  if (
-    pagesAll &&
-    Object.keys(pagesAll).length &&
-    Object.keys(pagesAll).every((k) => !k.startsWith('{'))
-  )
+  if (pageKeysAll && !pageObjectKeysAll)
     warnings.push(
       "La propriété « page » n'est pas renvoyée comme objet : les pages 404 ne peuvent pas être distinguées."
     )
@@ -429,30 +533,11 @@ export async function buildDashboard(o: BuildOptions): Promise<DashboardData> {
     add(pL1, g.l1, g.l1, v)
   }
 
-  // Contributeurs
-  const actions = new Map<string, { label: string; users: Set<string>; exact?: boolean }>()
-  const allContrib = new Set<string>()
-  const addUsers = (group: string, label: string, vals: SegValues) => {
-    const a = actions.get(group) ?? { label, users: new Set<string>() }
-    for (const [uid, byDate] of Object.entries(vals)) {
-      if (!uid || uid === 'undefined' || uid === '$overall') continue
-      if (Object.entries(byDate).some(([d, n]) => n > 0 && idx.has(ym(d)))) {
-        a.users.add(uid)
-        allContrib.add(uid)
-      }
-    }
-    actions.set(group, a)
-  }
-  // Sans Mixpanel, seule l'action « Commentaire » (lue dans la base) est renseignée
-  if (M) {
-    CONTRIB_EVENTS.forEach((c, i) => addUsers(c.group, c.label, contrib[i] as SegValues))
-    addUsers('edit', 'Modification de fiche', editUsers)
-  }
-  // Commentaires : auteurs exacts lus dans la base (remplacent l'outil de mesure pour cette action)
+  // Contributeurs. Commentaires : auteurs exacts lus dans la base (remplacent l'outil de mesure pour cette action)
   const commenters = new Set<string>()
   for (const d of details)
     for (const c of d.comments)
-      if (idx.has(ym(c.created_at))) {
+      if (idx.has(c.m)) {
         commenters.add(c.author)
         allContrib.add(c.author)
       }
@@ -467,27 +552,18 @@ export async function buildDashboard(o: BuildOptions): Promise<DashboardData> {
     if (i !== undefined) createdByMonth[i]++
   }
   const vis = { public: 0, org: 0, private: 0 }
+  const neverViewed = pair(0, 0)
+  let fichesWithComments = 0,
+    commentsTotal = 0
   for (const d of details) {
     const s = d.p.publication_status as keyof typeof vis
     if (s in vis) vis[s]++
+    const v = ficheViews.get(d.p.slug)
+    if (!v?.all) neverViewed.all++
+    if (!v?.excl) neverViewed.excl++
+    if (d.comments.length) fichesWithComments++
+    commentsTotal += d.comments.length
   }
-  // Lecteurs par fiche : une fiche a plusieurs onglets (pages) ; on retient l'onglet le plus lu
-  // pour ne compter personne deux fois (estimation basse).
-  const readers = new Map<string, Pair>()
-  const scanReaders = (vals: SegValues | null, key: 'all' | 'excl') => {
-    if (!vals) return
-    for (const [k, byDate] of Object.entries(vals)) {
-      const pg = parsePage(k)
-      const slug = slugFrom(pg.url, 'projects')
-      if (!slug || !fiche.has(slug) || pg.name === 'page404' || /edit/i.test(pg.name)) continue
-      const n = Object.values(byDate).reduce((a, b) => a + b, 0)
-      const cur = readers.get(slug) ?? pair(0, 0)
-      cur[key] = Math.max(cur[key], n)
-      readers.set(slug, cur)
-    }
-  }
-  scanReaders(readersAll, 'all')
-  scanReaders(readersExcl ?? readersAll, 'excl')
   const ficheItem = (slug: string) => ({
     key: slug,
     label: fiche.get(slug)!.p.title,
@@ -550,13 +626,10 @@ export async function buildDashboard(o: BuildOptions): Promise<DashboardData> {
       total: details.length,
       byVisibility: vis,
       createdByMonth,
-      neverViewed: pair(
-        details.filter((d) => !ficheViews.get(d.p.slug)?.all).length,
-        details.filter((d) => !ficheViews.get(d.p.slug)?.excl).length
-      ),
+      neverViewed,
     },
     interest: {
-      consultationsByMonth: { all: consAll, excl: excludedIds.length ? consExcl : consAll },
+      consultationsByMonth: { all: consAll, excl: hasExcl ? consExcl : consAll },
       topFiches: top,
       topFichesByReaders: topByReaders,
       categories: sortTop(cats),
@@ -572,10 +645,7 @@ export async function buildDashboard(o: BuildOptions): Promise<DashboardData> {
         users: countPair(a.users),
         ...(a.exact ? { exact: true } : {}),
       })),
-      comments: {
-        fichesWithComments: details.filter((d) => d.comments.length > 0).length,
-        total: details.reduce((s, d) => s + d.comments.length, 0),
-      },
+      comments: { fichesWithComments, total: commentsTotal },
     },
   }
 }
