@@ -21,10 +21,21 @@ import registerSdgTool from './projects/sdg-tool'
 
 function createMCPServer() {
   // Create an MCP server
-  const server = new McpServer({
-    name: 'lpi-projects-mcp',
-    version: '1.0.0',
-  })
+  const server = new McpServer(
+    {
+      name: 'lpi-projects-mcp',
+      version: '1.0.0',
+    },
+    {
+      // The tools and prompts never change at runtime. Advertising `listChanged` (the SDK default)
+      // makes clients open a long-lived `subscriptions/listen` stream, which times out
+      // behind a buffering proxy.
+      capabilities: {
+        tools: { listChanged: false },
+        prompts: { listChanged: false },
+      },
+    }
+  )
 
   // console.log(
   //   'Sorbobot config',
