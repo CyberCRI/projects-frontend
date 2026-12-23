@@ -261,6 +261,7 @@ export default defineNuxtConfig({
       appNewCommentDisabled: 0,
       appIsEuFunded: '',
       appDashboardEnabled: '',
+      appMixpanelDebug: '',
     },
   },
   i18n: {

@@ -10,15 +10,27 @@
 // Le portail est identifié par runtimeConfig.public.appApiOrgCode.
 // Accès : version simple, un jeton est exigé (401 sinon). Le contrôle « admin du portail » (403)
 // est à brancher par l'équipe Projects (voir TODO ci-dessous).
+import {
+  createDashboardDebug,
+  describeError,
+  describeMemory,
+  startHeartbeat,
+} from '~/server/utils/dashboard/debugLog'
 import { buildDashboard, type DashboardProgress } from '~/server/utils/dashboard/buildDashboard'
 import type { DashboardData } from '~/server/utils/dashboard/types'
+import jwtDebugInfo from '~/server/utils/token-safe-log'
 
 interface InflightBuild {
+  runId: string // identifiant de la requête à l'origine du calcul (journal de diagnostic)
   promise: Promise<DashboardData>
   last?: DashboardProgress // dernier avancement connu, renvoyé aux clients arrivés en cours de route
   listeners: Set<(p: DashboardProgress) => void>
 }
 const inflight = new Map<string, InflightBuild>()
+
+const tokenExpiry = (authorization: string) =>
+  (jwtDebugInfo(authorization.replace(/^Bearer\s+/i, '')) as { expiresAt?: string }).expiresAt ??
+  'unknown'
 
 export default defineEventHandler(async (event) => {
   const cfg = useRuntimeConfig(event)
@@ -36,6 +48,10 @@ export default defineEventHandler(async (event) => {
   const userAuth = getRequestHeader(event, 'authorization')
   if (!userAuth) throw createError({ statusCode: 401, statusMessage: 'Authentification requise' })
 
+  // Journal de diagnostic, désactivé par défaut (NUXT_PUBLIC_APP_MIXPANEL_DEBUG)
+  const runId = Math.random().toString(36).slice(2, 8)
+  const debug = createDashboardDebug(pub.appMixpanelDebug, runId)
+
   // --- Cache en mémoire (POINT D'ÉVOLUTION : remplacer par un stockage en base) ---
   const storage = useStorage('dashboard') // driver mémoire par défaut de Nitro
   const key = `org:${orgCode}`
@@ -47,10 +63,22 @@ export default defineEventHandler(async (event) => {
   const cached = await storage.getItem<{ at: number; data: DashboardData }>(key)
   const fresh = !refresh && cached && Date.now() - cached.at < ttlMs ? cached.data : null
 
+  debug?.('request', {
+    mode: wantsStream ? 'sse' : 'json',
+    refresh,
+    cache: fresh ? 'fresh' : cached ? 'not used' : 'empty',
+    cacheAgeMin: cached ? Math.round((Date.now() - cached.at) / 60_000) : null,
+    pid: process.pid,
+    uptimeS: Math.round(process.uptime()),
+  })
+
   // Lance le calcul, ou rejoint celui déjà en cours pour ce portail
   const startOrJoin = (): InflightBuild => {
     const existing = inflight.get(key)
-    if (existing) return existing
+    if (existing) {
+      debug?.('build joined', { buildRunId: existing.runId, last: existing.last })
+      return existing
+    }
     const portalHost = getRequestHost(event, { xForwardedHost: true })
     // Mixpanel est optionnel : sans identifiants, seules les données de l'API Projects sont calculées.
     const mpProjectId = String(cfg.appDashboardMixpanelProjectId ?? '').trim()
@@ -65,7 +93,19 @@ export default defineEventHandler(async (event) => {
             serviceSecret: mpSecret,
           }
         : undefined
-    const build: InflightBuild = { promise: null as any, listeners: new Set() }
+    const build: InflightBuild = { runId, promise: null as any, listeners: new Set() }
+    debug?.('build start', {
+      orgCode,
+      portalHost,
+      mixpanel: !!mixpanel,
+      tokenExpiresAt: tokenExpiry(userAuth),
+      memory: describeMemory(),
+    })
+    const buildStartedAt = Date.now()
+    const stopHeartbeat = startHeartbeat(debug, () => ({
+      progress: build.last,
+      listeners: build.listeners.size,
+    }))
     build.promise = buildDashboard({
       orgCode,
       portalHost,
@@ -82,18 +122,34 @@ export default defineEventHandler(async (event) => {
         build.last = p
         for (const fn of build.listeners) fn(p)
       },
+      debug,
     })
       .then(async (data) => {
+        debug?.('build computed', { ms: Date.now() - buildStartedAt })
         await storage.setItem(key, { at: Date.now(), data })
+        debug?.('build cached', { ms: Date.now() - buildStartedAt, memory: describeMemory() })
         return data
       })
-      .finally(() => inflight.delete(key))
+      .catch((e) => {
+        debug?.('build failed', {
+          ms: Date.now() - buildStartedAt,
+          last: build.last,
+          ...describeError(e),
+          memory: describeMemory(),
+        })
+        throw e
+      })
+      .finally(() => {
+        stopHeartbeat()
+        inflight.delete(key)
+      })
     inflight.set(key, build)
     return build
   }
 
   // Si une API est indisponible, on préfère montrer les derniers chiffres connus plutôt qu'une erreur
   const staleFallback = (e: unknown) => {
+    debug?.('stale fallback', { available: !!cached })
     if (!cached) return null
     console.warn(
       '[dashboard] recalcul impossible, données précédentes renvoyées :',
@@ -116,13 +172,20 @@ export default defineEventHandler(async (event) => {
 
   // --- Flux SSE ---
   const stream = createEventStream(event)
-  const send = (name: string, payload: unknown) =>
-    stream.push({ event: name, data: JSON.stringify(payload) }).catch(() => {})
+  let completed = false // résultat ou erreur transmis : la fermeture qui suit est normale
+  const send = (name: string, payload: unknown) => {
+    const data = JSON.stringify(payload)
+    if (name !== 'progress') debug?.(`sse send ${name}`, { chars: data.length })
+    return stream
+      .push({ event: name, data })
+      .catch((e) => debug?.(`sse push ${name} failed`, describeError(e)))
+  }
 
   // La connexion fermée par le client n'interrompt pas le calcul : il alimente quand même le cache.
   let listener: ((p: DashboardProgress) => void) | undefined
   let build: InflightBuild | undefined
   stream.onClosed(() => {
+    debug?.('sse closed', { completed, last: build?.last })
     if (build && listener) build.listeners.delete(listener)
   })
 
@@ -149,7 +212,11 @@ export default defineEventHandler(async (event) => {
           })
         }
       }
+    } catch (e) {
+      debug?.('sse handler failed', describeError(e))
+      throw e
     } finally {
+      completed = true
       if (build && listener) build.listeners.delete(listener)
       await stream.close()
     }
