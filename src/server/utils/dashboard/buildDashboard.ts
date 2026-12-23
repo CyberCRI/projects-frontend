@@ -16,6 +16,7 @@ import {
   type ApiGroupNode,
   type ApiProject,
 } from './projectsApi'
+import { describeError, describeMemory, type DashboardDebug } from './debugLog'
 import type { DashboardData, NamedViews, Pair } from './types'
 
 export interface BuildOptions {
@@ -29,6 +30,7 @@ export interface BuildOptions {
   searchFrom?: string // borne basse de recherche de l'ouverture (défaut 2023-01-01)
   testProjectPattern?: string // fiches de test exclues (regex sur le titre, défaut '^\\s*test')
   onProgress?: (p: DashboardProgress) => void // avancement du calcul (flux SSE)
+  debug?: DashboardDebug // journal de diagnostic (absent : désactivé)
 }
 
 export type DashboardStep = 'organization' | 'directory' | 'projects' | 'mixpanel' | 'compute'
@@ -106,9 +108,27 @@ const EDIT_NAME_RE = /edit/i
 const slugFrom = (url: string, re: RegExp) => url.match(re)?.[1]
 // Au plus un événement d'avancement par intervalle au sein d'une même étape (flux SSE)
 const PROGRESS_MIN_GAP_MS = 200
+// Journal de diagnostic : une trace toutes les N fiches
+const DEBUG_PROJECTS_EVERY = 50
 
 export async function buildDashboard(o: BuildOptions): Promise<DashboardData> {
   const warnings: string[] = []
+  const debug = o.debug
+  let stepAt = Date.now()
+  const stepDone = (step: DashboardStep, meta: () => Record<string, unknown>) => {
+    if (!debug) return
+    debug(`step ${step} done`, { ms: Date.now() - stepAt, ...meta(), memory: describeMemory() })
+    stepAt = Date.now()
+  }
+  // Nomme l'appel en cause : Promise.all ne remonte que la première erreur, sans son origine
+  const traced = async <T>(call: string, p: Promise<T>, meta?: Record<string, unknown>) => {
+    try {
+      return await p
+    } catch (e) {
+      debug?.(`${call} failed`, { ...meta, ...describeError(e) })
+      throw e
+    }
+  }
   // Un écouteur défaillant ne doit jamais interrompre le calcul
   // Limité dans le temps : sur un grand portail, un événement par fiche inonderait le flux SSE.
   let lastStep: DashboardStep | null = null
@@ -127,25 +147,29 @@ export async function buildDashboard(o: BuildOptions): Promise<DashboardData> {
       console.error('[dashboard] onProgress error', err)
     }
   }
-  const P = createProjectsClient({
-    baseUrl: o.projectsApiUrl,
-    authorization: o.projectsAuthorization,
-  })
-  const M = o.mixpanel ? createMixpanelClient(o.mixpanel) : null
+  const P = createProjectsClient(
+    {
+      baseUrl: o.projectsApiUrl,
+      authorization: o.projectsAuthorization,
+    },
+    debug
+  )
+  const M = o.mixpanel ? createMixpanelClient(o.mixpanel, debug) : null
   // Sans Mixpanel, chaque requête renvoie un résultat vide : la suite tourne sans appel réseau.
-  const segmentation = (p: SegmentationParams): Promise<SegValues> =>
-    M ? M.segmentation(p) : Promise.resolve({})
+  const segmentation = (p: SegmentationParams, label?: string): Promise<SegValues> =>
+    M ? M.segmentation(p, label) : Promise.resolve({})
   if (!M)
     warnings.push("Mixpanel non configuré : seules les données de l'API Projects sont affichées.")
 
   // ---------- 1. API Projects ----------
   report('organization', 0, 1)
-  const org = await P.organization(o.orgCode)
+  const org = await traced('organization', P.organization(o.orgCode))
+  stepDone('organization', () => ({}))
   report('directory', 0, 1)
   const [users, allProjects, hierarchy] = await Promise.all([
-    P.users(org.id),
-    P.projects(o.orgCode),
-    P.groupHierarchy(o.orgCode),
+    traced('users', P.users(org.id)),
+    traced('projects', P.projects(o.orgCode)),
+    traced('groupHierarchy', P.groupHierarchy(o.orgCode)),
   ])
   const testRe = new RegExp(o.testProjectPattern ?? '^\\s*test', 'i')
   const projects = allProjects.filter((p) => !testRe.test(p.title ?? ''))
@@ -177,6 +201,13 @@ export async function buildDashboard(o: BuildOptions): Promise<DashboardData> {
     }
   }
   walk(hierarchy, null, 0)
+  stepDone('directory', () => ({
+    users: users.length,
+    projects: allProjects.length,
+    keptProjects: projects.length,
+    groups: groups.size,
+    excludedAccounts: excludedIds.length,
+  }))
 
   // Détail et groupes porteurs de chaque fiche (5 appels simultanés au plus)
   let projectsDone = 0
@@ -184,18 +215,31 @@ export async function buildDashboard(o: BuildOptions): Promise<DashboardData> {
   const details = await mapLimit(projects, 5, async (p: ApiProject) => {
     const r = await projectDetails(p)
     report('projects', ++projectsDone, projects.length)
+    if (projectsDone % DEBUG_PROJECTS_EVERY === 0)
+      debug?.('projects progress', {
+        done: projectsDone,
+        total: projects.length,
+        memory: describeMemory(),
+      })
     return r
   })
   // Groupes porteurs et commentaires (auteurs exacts, réponses comprises). La liste des
   // commentaires d'une fiche qui n'en a pas est une réponse vide : bien plus légère que le détail
   // complet de la fiche, qui n'était lu que pour savoir s'il y en avait.
   async function projectDetails(p: ApiProject) {
-    const [g, c] = await Promise.all([P.projectGroups(p.id), P.projectComments(p.id)])
+    const [g, c] = await Promise.all([
+      traced('projectGroups', P.projectGroups(p.id), { project: p.id }),
+      traced('projectComments', P.projectComments(p.id), { project: p.id }),
+    ])
     // Seul le mois de chaque commentaire est utile
     const comments = c.map((x: ApiComment) => ({ author: x.author, m: ym(x.created_at) }))
     return { p, comments, groupIds: [...new Set(g)] }
   }
   const fiche = new Map(details.map((d) => [d.p.slug, d]))
+  stepDone('projects', () => ({
+    projects: details.length,
+    comments: details.reduce((n, d) => n + d.comments.length, 0),
+  }))
 
   // ---------- 2. Mixpanel ----------
   const from = o.openingDate ?? o.searchFrom ?? '2023-01-01'
@@ -217,22 +261,25 @@ export async function buildDashboard(o: BuildOptions): Promise<DashboardData> {
       return v
     })
   if (M) report('mixpanel', 0, mpTotal)
-  const seg = (event: string, extra: Partial<SegmentationParams> = {}) =>
-    tick(segmentation({ event, from, to, unit: 'month', type: 'general', ...extra }))
+  const seg = (event: string, extra: Partial<SegmentationParams> = {}, label = event) =>
+    tick(segmentation({ event, from, to, unit: 'month', type: 'general', ...extra }, label))
 
   // Lecteurs distincts par page de fiche sur toute la période : comptes uniques sur une seule tranche
   const spanDays = Math.round((Date.parse(to) - Date.parse(from)) / 86400000) + 1
-  const readersQ = (where: string) =>
+  const readersQ = (where: string, label: string) =>
     tick(
-      segmentation({
-        event: 'page_viewed',
-        from,
-        to,
-        type: 'unique',
-        interval: spanDays,
-        on: 'properties["page"]',
-        where,
-      })
+      segmentation(
+        {
+          event: 'page_viewed',
+          from,
+          to,
+          type: 'unique',
+          interval: spanDays,
+          on: 'properties["page"]',
+          where,
+        },
+        label
+      )
     )
   const W_FICHES = `"/projects/" in properties["$current_url"]`
   const series = (v: SegValues) => {
@@ -248,8 +295,8 @@ export async function buildDashboard(o: BuildOptions): Promise<DashboardData> {
 
   // a) Pages vues et visiteurs par mois : fixent l'axe des mois, nécessaire aux autres réductions
   const [pvByM, visByM] = await Promise.all([
-    seg('page_viewed', { where: W.all }).then(series),
-    seg('page_viewed', { where: W.all, type: 'unique' }).then(series),
+    seg('page_viewed', { where: W.all }, 'page views').then(series),
+    seg('page_viewed', { where: W.all, type: 'unique' }, 'visitors').then(series),
   ])
 
   // Mois : de l'ouverture (premier mois avec des pages vues) au mois courant
@@ -399,17 +446,23 @@ export async function buildDashboard(o: BuildOptions): Promise<DashboardData> {
   const byUser = 'properties["$user_id"]'
   const byPage = 'properties["page"]'
   await Promise.all([
-    readersQ(and(W.conn, W_FICHES)).then((v) => scanReaders(v, 'all')),
-    hasExcl ? readersQ(and(W.connExcl, W_FICHES)).then((v) => scanReaders(v, 'excl')) : skip(),
-    seg('page_viewed', { where: W.conn, on: byUser }).then(foldActivity),
-    seg('page_viewed', { where: and(W.conn, W.content), on: byPage }).then((v) => scan(v, 'all')),
+    readersQ(and(W.conn, W_FICHES), 'readers (all)').then((v) => scanReaders(v, 'all')),
     hasExcl
-      ? seg('page_viewed', { where: and(W.connExcl, W.content), on: byPage }).then((v) =>
-          scan(v, 'excl')
-        )
+      ? readersQ(and(W.connExcl, W_FICHES), 'readers (excl)').then((v) => scanReaders(v, 'excl'))
+      : skip(),
+    seg('page_viewed', { where: W.conn, on: byUser }, 'activity by user').then(foldActivity),
+    seg('page_viewed', { where: and(W.conn, W.content), on: byPage }, 'content pages (all)').then(
+      (v) => scan(v, 'all')
+    ),
+    hasExcl
+      ? seg(
+          'page_viewed',
+          { where: and(W.connExcl, W.content), on: byPage },
+          'content pages (excl)'
+        ).then((v) => scan(v, 'excl'))
       : skip(),
     // Sans Mixpanel, seule l'action « Commentaire » (lue dans la base) est renseignée
-    seg('page_viewed', { where: and(W.conn, W.edit), on: byUser }).then(
+    seg('page_viewed', { where: and(W.conn, W.edit), on: byUser }, 'edit pages by user').then(
       (v) => M && addUsers('edit', v)
     ),
     ...CONTRIB_EVENTS.map((c) =>
@@ -425,6 +478,13 @@ export async function buildDashboard(o: BuildOptions): Promise<DashboardData> {
     consAll.forEach((v, i) => (consExcl[i] = v))
   }
   if (badPageKeys) console.warn(`[dashboard] ${badPageKeys} clé(s) « page » illisible(s)`)
+  stepDone('mixpanel', () => ({
+    enabled: !!M,
+    months: months.length,
+    activeUsers: activity.size,
+    viewedProjects: ficheViews.size,
+    badPageKeys,
+  }))
   report('compute', 0, 1)
 
   // Membres connectés par mois, nouveaux et fidèles
@@ -585,6 +645,7 @@ export async function buildDashboard(o: BuildOptions): Promise<DashboardData> {
   const factor = consTot
     ? consAll.reduce((a, v, i) => a + v * factorByMonth[i], 0) / consTot
     : toFactor(ratio)
+  stepDone('compute', () => ({ warnings: warnings.length }))
 
   return {
     schemaVersion: 1,

@@ -3,6 +3,8 @@
 // Limite Mixpanel : 60 requêtes / heure / projet, partagée par tous les portails.
 // D'où : une file d'attente unique par processus et le cache 24 h côté route.
 
+import { describeBody, describeError, describeMemory, type DashboardDebug } from './debugLog'
+
 export interface MixpanelOptions {
   host: string // 'https://eu.mixpanel.com' pour un projet en résidence EU
   projectId: string
@@ -28,11 +30,11 @@ export type SegValues = Record<string, Record<string, number>>
 let queue: Promise<unknown> = Promise.resolve()
 const MIN_GAP_MS = 400 // < 3 requêtes / seconde
 
-export function createMixpanelClient(opts: MixpanelOptions) {
+export function createMixpanelClient(opts: MixpanelOptions, debug?: DashboardDebug) {
   const auth =
     'Basic ' + Buffer.from(`${opts.serviceUser}:${opts.serviceSecret}`).toString('base64')
 
-  async function call(p: SegmentationParams): Promise<SegValues> {
+  async function call(p: SegmentationParams, label: string): Promise<SegValues> {
     const query: Record<string, string> = {
       project_id: opts.projectId,
       event: p.event,
@@ -53,14 +55,46 @@ export function createMixpanelClient(opts: MixpanelOptions) {
         retry: 2,
         retryDelay: 2000,
         retryStatusCodes: [429, 500, 502, 503, 504],
+        // Appelés à chaque tentative : les nouvelles tentatives masquent sinon les 429 et 5xx
+        onRequestError: ({ error }) =>
+          debug?.('mixpanel attempt failed', { label, ...describeError(error) }),
+        onResponseError: ({ response }) =>
+          debug?.('mixpanel attempt rejected', {
+            label,
+            status: response.status,
+            retryAfter: response.headers.get('retry-after'),
+            body: describeBody(response._data),
+          }),
       }
     )
     return res.data?.values ?? {}
   }
 
   // Sérialise tous les appels du processus (tous portails confondus).
-  function segmentation(p: SegmentationParams): Promise<SegValues> {
-    const run = queue.then(() => call(p))
+  // `label` n'est utilisé que par le journal de diagnostic.
+  function segmentation(p: SegmentationParams, label = p.event): Promise<SegValues> {
+    const queuedAt = Date.now()
+    const run = queue.then(async () => {
+      const startedAt = Date.now()
+      debug?.('mixpanel query start', { label, queuedMs: startedAt - queuedAt })
+      try {
+        const values = await call(p, label)
+        debug?.('mixpanel query done', {
+          label,
+          ms: Date.now() - startedAt,
+          segments: Object.keys(values).length,
+          memory: describeMemory(),
+        })
+        return values
+      } catch (e) {
+        debug?.('mixpanel query failed', {
+          label,
+          ms: Date.now() - startedAt,
+          ...describeError(e),
+        })
+        throw e
+      }
+    })
     queue = run.catch(() => undefined).then(() => new Promise((r) => setTimeout(r, MIN_GAP_MS)))
     return run
   }

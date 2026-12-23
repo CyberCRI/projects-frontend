@@ -2,6 +2,8 @@
 // Authentification : jeton du compte de service (runtimeConfig.dashboard.projectsApiToken) si présent,
 // sinon le jeton de l'admin qui consulte le tableau de bord (en-tête Authorization relayé).
 
+import { describeBody, describeError, type DashboardDebug } from './debugLog'
+
 export interface ProjectsClientOptions {
   baseUrl: string
   authorization: string
@@ -67,12 +69,27 @@ const toComments = (c: any): ApiComment[] => {
   return out
 }
 
-export function createProjectsClient(opts: ProjectsClientOptions) {
+export function createProjectsClient(opts: ProjectsClientOptions, debug?: DashboardDebug) {
   const headers = { Authorization: opts.authorization, Accept: 'application/json' }
 
   async function get<T>(path: string): Promise<T> {
     const url = path.startsWith('http') ? path : `${opts.baseUrl}${path}`
-    return await $fetch<T>(url, { headers, retry: 2, retryDelay: 500 })
+    // Chemin seul, sans paramètres
+    const where = () => url.replace(/^https?:\/\/[^/]+/, '').split('?')[0]
+    return await $fetch<T>(url, {
+      headers,
+      retry: 2,
+      retryDelay: 500,
+      // Appelés à chaque tentative, y compris celles suivies d'une nouvelle tentative
+      onRequestError: ({ error }) =>
+        debug?.('projects api attempt failed', { path: where(), ...describeError(error) }),
+      onResponseError: ({ response }) =>
+        debug?.('projects api attempt rejected', {
+          path: where(),
+          status: response.status,
+          body: describeBody(response._data),
+        }),
+    })
   }
 
   // Parcourt toutes les pages ; `map` réduit chaque élément dès réception.
