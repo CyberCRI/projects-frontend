@@ -1,6 +1,7 @@
 // Calcule le JSON du tableau de bord d'un portail à partir de l'API Projects et de Mixpanel.
 import {
   createMixpanelClient,
+  MixpanelUnavailableError,
   whereHost,
   whereConnected,
   whereNotUsers,
@@ -111,8 +112,30 @@ const PROGRESS_MIN_GAP_MS = 200
 // Journal de diagnostic : une trace toutes les N fiches
 const DEBUG_PROJECTS_EVERY = 50
 
+type MixpanelClient = ReturnType<typeof createMixpanelClient>
+type BuildContext = ReturnType<typeof createContext>
+type ProjectsData = Awaited<ReturnType<typeof loadProjectsData>>
+
+/**
+ * Calcule le tableau de bord. Si Mixpanel est indisponible, renvoie un résultat partiel
+ * (meta.sources.mixpanelError) : seuls les chiffres de l'API Projects sont remplis.
+ */
 export async function buildDashboard(o: BuildOptions): Promise<DashboardData> {
-  const warnings: string[] = []
+  const ctx = createContext(o)
+  const api = await loadProjectsData(o, ctx)
+  const client = o.mixpanel ? createMixpanelClient(o.mixpanel, o.debug) : null
+  try {
+    return await computeDashboard(o, ctx, api, client)
+  } catch (e) {
+    if (!(e instanceof MixpanelUnavailableError)) throw e
+    console.warn(`[dashboard] ${e.message} : calcul sans les données de Mixpanel`)
+    // Tout est recalculé : aucune mesure reçue avant l'échec ne doit rester dans le résultat
+    return await computeDashboard(o, ctx, api, null, true)
+  }
+}
+
+/** Avancement et journal de diagnostic, communs à toutes les étapes d'un calcul. */
+function createContext(o: BuildOptions) {
   const debug = o.debug
   let stepAt = Date.now()
   const stepDone = (step: DashboardStep, meta: () => Record<string, unknown>) => {
@@ -147,6 +170,15 @@ export async function buildDashboard(o: BuildOptions): Promise<DashboardData> {
       console.error('[dashboard] onProgress error', err)
     }
   }
+  return { debug, stepDone, traced, report }
+}
+
+// ---------- 1. API Projects ----------
+async function loadProjectsData(
+  o: BuildOptions,
+  { debug, stepDone, traced, report }: BuildContext
+) {
+  const warnings: string[] = []
   const P = createProjectsClient(
     {
       baseUrl: o.projectsApiUrl,
@@ -154,14 +186,6 @@ export async function buildDashboard(o: BuildOptions): Promise<DashboardData> {
     },
     debug
   )
-  const M = o.mixpanel ? createMixpanelClient(o.mixpanel, debug) : null
-  // Sans Mixpanel, chaque requête renvoie un résultat vide : la suite tourne sans appel réseau.
-  const segmentation = (p: SegmentationParams, label?: string): Promise<SegValues> =>
-    M ? M.segmentation(p, label) : Promise.resolve({})
-  if (!M)
-    warnings.push("Mixpanel non configuré : seules les données de l'API Projects sont affichées.")
-
-  // ---------- 1. API Projects ----------
   report('organization', 0, 1)
   const org = await traced('organization', P.organization(o.orgCode))
   stepDone('organization', () => ({}))
@@ -185,9 +209,6 @@ export async function buildDashboard(o: BuildOptions): Promise<DashboardData> {
     warnings.push(
       `${excludedEmails.size - excludedUsers.length} compte(s) à exclure introuvable(s) dans l'organisation.`
     )
-  const excludedIdSet = new Set(excludedIds)
-  const hasExcl = excludedIds.length > 0
-  const isExcl = (id: string) => excludedIdSet.has(id)
 
   // Hiérarchie des groupes : id -> { slug, name, level1 }
   const groups = new Map<number, { slug: string; name: string; l1: string }>()
@@ -235,13 +256,39 @@ export async function buildDashboard(o: BuildOptions): Promise<DashboardData> {
     const comments = c.map((x: ApiComment) => ({ author: x.author, m: ym(x.created_at) }))
     return { p, comments, groupIds: [...new Set(g)] }
   }
-  const fiche = new Map(details.map((d) => [d.p.slug, d]))
   stepDone('projects', () => ({
     projects: details.length,
     comments: details.reduce((n, d) => n + d.comments.length, 0),
   }))
 
-  // ---------- 2. Mixpanel ----------
+  return { org, users, excludedUsers, excludedIds, groups, bySlug, details, warnings }
+}
+
+// ---------- 2. Mixpanel et agrégations ----------
+/** `M` absent : Mixpanel non configuré ou, si `mixpanelError`, indisponible. */
+async function computeDashboard(
+  o: BuildOptions,
+  { stepDone, report }: BuildContext,
+  api: ProjectsData,
+  M: MixpanelClient | null,
+  mixpanelError = false
+): Promise<DashboardData> {
+  const { org, users, excludedUsers, excludedIds, groups, bySlug, details } = api
+  const warnings = [...api.warnings]
+  if (!M)
+    warnings.unshift(
+      mixpanelError
+        ? "Mixpanel indisponible : seules les données de l'API Projects sont affichées."
+        : "Mixpanel non configuré : seules les données de l'API Projects sont affichées."
+    )
+  // Sans Mixpanel, chaque requête renvoie un résultat vide : la suite tourne sans appel réseau.
+  const segmentation = (p: SegmentationParams, label?: string): Promise<SegValues> =>
+    M ? M.segmentation(p, label) : Promise.resolve({})
+  const excludedIdSet = new Set(excludedIds)
+  const hasExcl = excludedIds.length > 0
+  const isExcl = (id: string) => excludedIdSet.has(id)
+  const fiche = new Map(details.map((d) => [d.p.slug, d]))
+
   const from = o.openingDate ?? o.searchFrom ?? '2023-01-01'
   const to = today()
   const host = whereHost(o.portalHost)
@@ -660,7 +707,7 @@ export async function buildDashboard(o: BuildOptions): Promise<DashboardData> {
         labels: excludedUsers.map((u) => `${u.given_name} ${u.family_name}`.trim()),
         resolved: excludedUsers.length,
       },
-      sources: { mixpanel: !!M },
+      sources: { mixpanel: !!M, ...(mixpanelError ? { mixpanelError } : {}) },
       coverage: {
         apiLoggedIn: loggedIn.length,
         mixpanelSeen: seen,

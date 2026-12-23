@@ -3740,6 +3740,7 @@
       "periodYtd": "Any en curs",
       "hideTeam": "Amaga l'activitat de l'equip de dinamització ({names})",
       "notice": "Una part de les visites escapa a la nostra eina de mesura d'audiència, per exemple a causa dels bloquejadors de publicitat o de la configuració d'alguns navegadors: el {year}, només veu al voltant del {pct} % dels membres connectats. Les xifres precedides de «≈» són estimacions que tenen en compte aquesta diferència, any per any.",
+      "mixpanelUnavailable": "Les dades d'audiència no estan disponibles temporalment: només es mostren les xifres de la base de dades (comptes, projectes, comentaris).",
       "noMixpanel": "La mesura d'audiència no està configurada en aquest portal: només es mostren les xifres de la base de dades (comptes, projectes, comentaris)."
     },
     "chart": {

@@ -3740,6 +3740,7 @@
       "periodYtd": "Año en curso",
       "hideTeam": "Ocultar la actividad del equipo de dinamización ({names})",
       "notice": "Una parte de las visitas escapa a nuestra herramienta de medición de audiencia, por ejemplo por los bloqueadores de publicidad o la configuración de algunos navegadores: en {year}, solo ve alrededor del {pct} % de los miembros conectados. Las cifras precedidas de «≈» son estimaciones que tienen en cuenta esta diferencia, año por año.",
+      "mixpanelUnavailable": "Los datos de audiencia no están disponibles temporalmente: solo se muestran las cifras procedentes de la base de datos (cuentas, proyectos, comentarios).",
       "noMixpanel": "La medición de audiencia no está configurada en este portal: solo se muestran las cifras procedentes de la base de datos (cuentas, proyectos, comentarios)."
     },
     "chart": {

@@ -3740,6 +3740,7 @@
       "periodYtd": "Jooksev aasta",
       "hideTeam": "Peida korraldusmeeskonna tegevus ({names})",
       "notice": "Osa külastustest jääb meie külastusmõõtmise tööriistale märkamatuks, näiteks reklaamiblokeerijate või mõne brauseri seadete tõttu: {year}. aastal näeb see vaid umbes {pct}% sisse loginud liikmetest. „≈“-märgiga numbrid on hinnangud, mis arvestavad seda erinevust aasta kaupa.",
+      "mixpanelUnavailable": "Külastusandmed pole ajutiselt saadaval: kuvatakse ainult andmebaasist pärit numbrid (kontod, projektid, kommentaarid).",
       "noMixpanel": "Külastusmõõtmine pole selles portaalis seadistatud: kuvatakse ainult andmebaasist pärit numbrid (kontod, projektid, kommentaarid)."
     },
     "chart": {
