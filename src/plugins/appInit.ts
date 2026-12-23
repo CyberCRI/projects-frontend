@@ -7,7 +7,9 @@ export default defineNuxtPlugin(async () => {
   // see https://github.com/nuxt/test-utils/issues/526
   const process = await import('node:process')
   const isTest = String(process.env?.TEST) === 'true'
-  if (!isTest) {
+  // in Storybook, components are rendered in isolation: no API/keycloak/sentry bootstrap
+  const isStorybook = String(import.meta.env.STORYBOOK) === 'true'
+  if (!isTest && !isStorybook) {
     await main()
   }
 })

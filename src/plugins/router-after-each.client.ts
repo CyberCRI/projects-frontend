@@ -1,6 +1,7 @@
 export default defineNuxtPlugin(async () => {
   const router = useRouter()
-  if (!router) {
+  // no auth guards / analytics when rendering components in Storybook
+  if (!router || String(import.meta.env.STORYBOOK) === 'true') {
     return
   }
   router.afterEach((to) => {
