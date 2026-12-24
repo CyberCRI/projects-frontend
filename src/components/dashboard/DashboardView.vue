@@ -23,6 +23,7 @@ const meta = computed(() => props.data.meta)
 const hasExcl = computed(() => meta.value.excludedAccounts.resolved > 0)
 // Sans Mixpanel, les blocs fondés sur la mesure d'audience sont masqués
 const hasMixpanel = computed(() => meta.value.sources?.mixpanel !== false)
+const mixpanelError = computed(() => !!meta.value.sources?.mixpanelError)
 const lastYear = computed(
   () =>
     Object.keys(meta.value.coverage.byYear ?? {})
@@ -94,7 +95,10 @@ const updated = computed(() =>
       }}
     </p>
 
-    <p v-if="!hasMixpanel" class="db-notice">{{ t('dashboard.header.noMixpanel') }}</p>
+    <p v-if="mixpanelError" class="db-notice">
+      {{ t('dashboard.header.mixpanelUnavailable') }}
+    </p>
+    <p v-else-if="!hasMixpanel" class="db-notice">{{ t('dashboard.header.noMixpanel') }}</p>
 
     <DashboardFunnel :data="data" :state="state" />
     <template v-if="hasMixpanel">

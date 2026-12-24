@@ -3740,6 +3740,7 @@
       "periodYtd": "Lopend jaar",
       "hideTeam": "Activiteit van het begeleidingsteam verbergen ({names})",
       "notice": "Een deel van de bezoeken ontgaat onze tool voor bezoekersmeting, bijvoorbeeld door advertentieblokkers of de instellingen van sommige browsers: in {year} ziet de tool slechts ongeveer {pct}% van de ingelogde leden. Cijfers met “≈” ervoor zijn schattingen die jaar na jaar rekening houden met dit verschil.",
+      "mixpanelUnavailable": "Bezoekersgegevens zijn tijdelijk niet beschikbaar: alleen cijfers uit de database (accounts, projecten, reacties) worden getoond.",
       "noMixpanel": "Bezoekersmeting is niet ingesteld op dit portaal: alleen cijfers uit de database (accounts, projecten, reacties) worden getoond."
     },
     "chart": {

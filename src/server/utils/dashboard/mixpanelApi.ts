@@ -27,6 +27,18 @@ export interface SegmentationParams {
 // segment -> { 'YYYY-MM-DD': valeur }
 export type SegValues = Record<string, Record<string, number>>
 
+/** Mixpanel ne répond pas ou refuse la requête, nouvelles tentatives comprises. */
+export class MixpanelUnavailableError extends Error {
+  statusCode?: number
+  constructor(cause: unknown) {
+    const status = (cause as any)?.statusCode ?? (cause as any)?.status
+    // Sans reprendre le message d'origine : l'URL qu'il contient porte les filtres
+    super(`Mixpanel indisponible (${status ? `HTTP ${status}` : 'erreur réseau'})`, { cause })
+    this.name = 'MixpanelUnavailableError'
+    this.statusCode = status
+  }
+}
+
 let queue: Promise<unknown> = Promise.resolve()
 const MIN_GAP_MS = 400 // < 3 requêtes / seconde
 
@@ -70,11 +82,21 @@ export function createMixpanelClient(opts: MixpanelOptions, debug?: DashboardDeb
     return res.data?.values ?? {}
   }
 
+  // Premier échec de ce client (donc de ce calcul) : les requêtes encore en file sont abandonnées,
+  // inutile d'insister auprès d'un service qui refuse de répondre.
+  let failure: MixpanelUnavailableError | null = null
+
   // Sérialise tous les appels du processus (tous portails confondus).
   // `label` n'est utilisé que par le journal de diagnostic.
   function segmentation(p: SegmentationParams, label = p.event): Promise<SegValues> {
     const queuedAt = Date.now()
+    let called = false
     const run = queue.then(async () => {
+      if (failure) {
+        debug?.('mixpanel query skipped', { label })
+        throw failure
+      }
+      called = true
       const startedAt = Date.now()
       debug?.('mixpanel query start', { label, queuedMs: startedAt - queuedAt })
       try {
@@ -92,10 +114,13 @@ export function createMixpanelClient(opts: MixpanelOptions, debug?: DashboardDeb
           ms: Date.now() - startedAt,
           ...describeError(e),
         })
-        throw e
+        failure = new MixpanelUnavailableError(e)
+        throw failure
       }
     })
-    queue = run.catch(() => undefined).then(() => new Promise((r) => setTimeout(r, MIN_GAP_MS)))
+    queue = run
+      .catch(() => undefined)
+      .then(() => (called ? new Promise((r) => setTimeout(r, MIN_GAP_MS)) : undefined))
     return run
   }
 

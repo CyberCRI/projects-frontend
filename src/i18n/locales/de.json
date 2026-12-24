@@ -3740,6 +3740,7 @@
       "periodYtd": "Laufendes Jahr",
       "hideTeam": "Aktivität des Moderationsteams ausblenden ({names})",
       "notice": "Ein Teil der Besuche entgeht unserem Tool zur Reichweitenmessung, zum Beispiel wegen Werbeblockern oder bestimmter Browsereinstellungen: {year} erfasst es nur etwa {pct} % der angemeldeten Mitglieder. Mit „≈“ gekennzeichnete Zahlen sind Schätzungen, die diese Lücke Jahr für Jahr berücksichtigen.",
+      "mixpanelUnavailable": "Die Reichweitendaten sind vorübergehend nicht verfügbar: Es werden nur Zahlen aus der Datenbank (Konten, Projekte, Kommentare) angezeigt.",
       "noMixpanel": "Die Reichweitenmessung ist auf diesem Portal nicht eingerichtet: Es werden nur Zahlen aus der Datenbank (Konten, Projekte, Kommentare) angezeigt."
     },
     "chart": {

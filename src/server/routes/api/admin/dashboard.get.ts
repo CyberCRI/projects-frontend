@@ -26,6 +26,20 @@ interface InflightBuild {
   last?: DashboardProgress // dernier avancement connu, renvoyé aux clients arrivés en cours de route
   listeners: Set<(p: DashboardProgress) => void>
 }
+
+interface CacheEntry {
+  at: number
+  data: DashboardData
+}
+interface Reply {
+  data: DashboardData
+  stale?: true
+}
+// Résultat partiel (Mixpanel indisponible) : gardé peu de temps, pour se rétablir vite sans
+// solliciter Mixpanel à chaque visite
+const PARTIAL_TTL_MS = 10 * 60_000
+const isPartial = (data: DashboardData) => !!data.meta.sources?.mixpanelError
+
 const inflight = new Map<string, InflightBuild>()
 
 const tokenExpiry = (authorization: string) =>
@@ -54,19 +68,32 @@ export default defineEventHandler(async (event) => {
 
   // --- Cache en mémoire (POINT D'ÉVOLUTION : remplacer par un stockage en base) ---
   const storage = useStorage('dashboard') // driver mémoire par défaut de Nitro
-  const key = `org:${orgCode}`
+  const key = `org:${orgCode}` // dernier résultat complet
+  const partialKey = `${key}:partial` // dernier résultat partiel, qui n'écrase jamais le complet
   const ttlMs = Number(d.cacheTtlHours ?? 24) * 3600_000
   const query = getQuery(event)
   const refresh = query.refresh === '1'
   const wantsStream =
     query.stream === '1' || (getRequestHeader(event, 'accept') ?? '').includes('text/event-stream')
-  const cached = await storage.getItem<{ at: number; data: DashboardData }>(key)
-  const fresh = !refresh && cached && Date.now() - cached.at < ttlMs ? cached.data : null
+  const cached = await storage.getItem<CacheEntry>(key)
+  const partial = await storage.getItem<CacheEntry>(partialKey)
+  const isFresh = (c: CacheEntry | null, ttl: number) => !!c && Date.now() - c.at < ttl
+  // Des chiffres complets, même anciens, valent mieux qu'un résultat partiel
+  const preferFull = (data: DashboardData): Reply =>
+    isPartial(data) && cached ? { data: cached.data, stale: true } : { data }
+  const fresh: Reply | null = refresh
+    ? null
+    : cached && isFresh(cached, ttlMs)
+      ? { data: cached.data }
+      : partial && isFresh(partial, PARTIAL_TTL_MS)
+        ? preferFull(partial.data)
+        : null
 
   debug?.('request', {
     mode: wantsStream ? 'sse' : 'json',
     refresh,
     cache: fresh ? 'fresh' : cached ? 'not used' : 'empty',
+    partialCache: !!partial,
     cacheAgeMin: cached ? Math.round((Date.now() - cached.at) / 60_000) : null,
     pid: process.pid,
     uptimeS: Math.round(process.uptime()),
@@ -125,8 +152,9 @@ export default defineEventHandler(async (event) => {
       debug,
     })
       .then(async (data) => {
-        debug?.('build computed', { ms: Date.now() - buildStartedAt })
-        await storage.setItem(key, { at: Date.now(), data })
+        debug?.('build computed', { ms: Date.now() - buildStartedAt, partial: isPartial(data) })
+        await storage.setItem(isPartial(data) ? partialKey : key, { at: Date.now(), data })
+        if (!isPartial(data)) await storage.removeItem(partialKey)
         debug?.('build cached', { ms: Date.now() - buildStartedAt, memory: describeMemory() })
         return data
       })
@@ -160,9 +188,9 @@ export default defineEventHandler(async (event) => {
 
   // --- Réponse JSON classique ---
   if (!wantsStream) {
-    if (fresh) return fresh
+    if (fresh) return fresh.data
     try {
-      return await startOrJoin().promise
+      return preferFull(await startOrJoin().promise).data
     } catch (e) {
       const stale = staleFallback(e)
       if (stale) return stale
@@ -192,7 +220,7 @@ export default defineEventHandler(async (event) => {
   ;(async () => {
     try {
       if (fresh) {
-        await send('result', { data: fresh })
+        await send('result', fresh)
         return
       }
       build = startOrJoin()
@@ -200,7 +228,7 @@ export default defineEventHandler(async (event) => {
       build.listeners.add(listener)
       if (build.last) await send('progress', build.last)
       try {
-        await send('result', { data: await build.promise })
+        await send('result', preferFull(await build.promise))
       } catch (e) {
         const stale = staleFallback(e)
         if (stale) await send('result', { data: stale, stale: true })

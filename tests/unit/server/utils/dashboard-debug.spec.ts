@@ -156,9 +156,42 @@ describe('buildDashboard debug', () => {
     expectNoSecret()
   }, 40_000)
 
+  // hors date et avertissements, propres à chaque calcul
+  const figures = ({ meta, ...rest }: Awaited<ReturnType<typeof buildDashboard>>) => ({
+    ...rest,
+    meta: { ...meta, generatedAt: '', sources: undefined, warnings: [] },
+  })
+  it.each([
+    ['first', '/segmentation', 1],
+    ['later', 'event=add_goal', 0],
+  ])(
+    'falls back to the projects figures when the %s query is refused',
+    async (_, part, calls) => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+      const without = await buildDashboard(options(false, false))
+      hits.length = 0
+      failures[part] = 403
+      const data = await buildDashboard(options(true))
+      expect(figures(data)).toEqual(figures(without))
+      expect(data.meta.sources).toEqual({ mixpanel: false, mixpanelError: true })
+      expect(data.meta.warnings[0]).toContain('Mixpanel indisponible')
+      expect(warn).toHaveBeenCalledTimes(1)
+      expect(warn.mock.calls[0][0]).toContain('HTTP 403')
+      // aucune requête après celle refusée
+      const queries = hits.filter((u) => u.includes('/segmentation'))
+      if (calls) expect(queries).toHaveLength(calls)
+      expect(queries.at(-1)).toContain(part)
+      // l'API Projects n'est pas relue
+      expect(hits.filter((u) => u.includes('/comment/'))).toHaveLength(1)
+      expectNoSecret()
+    },
+    20_000
+  )
+
   it('logs every mixpanel attempt, including retried ones', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {})
     failures['/segmentation'] = 429
-    await expect(buildDashboard(options(true))).rejects.toThrow()
+    await buildDashboard(options(true))
     const attempts = output()
       .split('\n')
       .filter((l) => l.includes('mixpanel attempt rejected') && l.includes('"page views"'))

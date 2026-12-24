@@ -3747,6 +3747,7 @@
       "periodYtd": "This year",
       "hideTeam": "Hide the activity of the facilitation team ({names})",
       "notice": "Some visits are missed by our audience measurement tool, for example because of ad blockers or some browser settings: in {year}, it only sees about {pct}% of logged-in members. Figures preceded by “≈” are estimates that take this gap into account, year by year.",
+      "mixpanelUnavailable": "Audience data is temporarily unavailable: only figures from the database (accounts, projects, comments) are shown.",
       "noMixpanel": "Audience measurement is not set up on this portal: only figures from the database (accounts, projects, comments) are shown."
     },
     "chart": {
